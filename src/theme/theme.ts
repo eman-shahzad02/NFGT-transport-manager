@@ -52,17 +52,6 @@ export const Colors = {
     tintWarning: '#F7EADD',
     /** Selected transporter role-card fill (type-selection screen). */
     selectedCard: '#FFF6E8',
-    // Flat side-view truck illustration (transporter type-selection cards).
-    /** Truck trailer body — near-white. */
-    truckTrailer: '#FFFDF9',
-    /** Truck trailer outline. */
-    truckTrailerStroke: '#CDBBA5',
-    /** Truck trailer ribs. */
-    truckRib: '#EADBC5',
-    /** Truck headlight. */
-    truckHeadlight: '#F5D98B',
-    /** Muted cab colour of the fleet trio's back truck. */
-    truckCabMuted: '#B9A58C',
     // Role-specific accent colors (kept warm — deep brown tiles come from roleTile)
     roleAdmin: '#5B3E22',
     roleCustomer: '#7A6A52',
@@ -114,13 +103,8 @@ export const Colors = {
     tintSuccess: '#1E2A22',
     tintInfo: '#1C2229',
     tintWarning: '#2A2119',
-    // Structural counterparts of the type-selection / truck-artwork tokens.
+    // Structural counterpart of the type-selection token.
     selectedCard: '#3A2E22',
-    truckTrailer: '#2C2A26',
-    truckTrailerStroke: '#4A3B2B',
-    truckRib: '#3A2E22',
-    truckHeadlight: '#F6E05E',
-    truckCabMuted: '#8B7355',
   },
 };
 

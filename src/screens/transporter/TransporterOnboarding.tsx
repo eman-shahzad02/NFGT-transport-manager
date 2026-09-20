@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -17,8 +17,8 @@ import { Layout, Typography } from '../../theme/theme';
  * The approved "brand sheet" design: a quiet beige top area with the NFGT
  * emblem, wordmark and tagline, then an ivory bottom sheet that fills the rest
  * of the screen. The sheet holds ONLY a compact header row, the "Are you
- * a..." prompt, two equal side-by-side role cards (flat truck artwork drawn
- * straight onto the card — no panel, no chips, no radio circles) and a
+ * a..." prompt, two equal side-by-side role cards (client truck artwork
+ * rendered directly on the card — no panel, no chips, no radio circles) and a
  * bottom-pinned Continue button that is never dimmed. Tapping Continue without
  * a choice shows a small inline "Select a role to continue" message instead.
  *
@@ -61,11 +61,8 @@ const FLEET_OPTIONS: FleetOptionDef[] = [
 const CARD_GAP = 10;
 /** Horizontal card padding — the truck artwork must fit inside it. */
 const CARD_PADDING_X = 8;
-/** Illustration height — ~70px, squeezed only on genuinely narrow cards. */
-const ART_MAX_HEIGHT = 70;
-const ART_MIN_HEIGHT = 56;
-/** Truck drawing aspect (viewBox 0 0 130 62) used to fit narrow cards. */
-const TRUCK_ASPECT = 62 / 130;
+/** Truck artwork height on the role cards (client PNG illustrations). */
+const ART_HEIGHT = 70;
 
 const TransporterOnboarding: React.FC<{
   /** Called with the chosen type; the navigator swaps to the tab layout. */
@@ -83,20 +80,9 @@ const TransporterOnboarding: React.FC<{
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
-  const { width: windowWidth } = useWindowDimensions();
   const [selected, setSelected] = useState<TransporterType | null>(null);
   const [saving, setSaving] = useState(false);
   const [showHint, setShowHint] = useState(false);
-
-  // Truck artwork height: ~70px, squeezed only when a narrow card could not
-  // fit the 130-unit-wide drawing without clipping.
-  const containerWidth = Math.min(windowWidth, Layout.contentMaxWidth);
-  const cardInnerWidth =
-    (containerWidth - Layout.screenPadding * 2 - CARD_GAP) / 2 - CARD_PADDING_X * 2;
-  const artHeight = Math.min(
-    ART_MAX_HEIGHT,
-    Math.max(ART_MIN_HEIGHT, Math.round(cardInnerWidth * TRUCK_ASPECT))
-  );
 
   const handleContinue = async () => {
     if (saving) return;
@@ -189,9 +175,9 @@ const TransporterOnboarding: React.FC<{
                 ]}
               >
                 {option.art === 'single' ? (
-                  <TruckArtwork cabColor={colors.primary} height={artHeight} />
+                  <TruckArtwork height={ART_HEIGHT} />
                 ) : (
-                  <TruckFleetArtwork height={artHeight} />
+                  <TruckFleetArtwork height={ART_HEIGHT} />
                 )}
                 <Text numberOfLines={2} style={[styles.cardTitle, { color: colors.text }]}>
                   {option.title}
