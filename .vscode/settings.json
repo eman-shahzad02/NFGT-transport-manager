@@ -1,0 +1,14 @@
+{
+  // NOTE: TS-version pinning keys (typescript.tsdk etc.) are intentionally NOT set
+  // here because their names vary across VS Code builds and can raise
+  // deprecation hints. To make the IDE use this repo's TypeScript:
+  //   Ctrl+Shift+P -> "TypeScript: Select TypeScript Version..." -> Use Workspace Version
+  //
+  // Only universally-stable keys below:
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.expo": true
+  }
+}
+

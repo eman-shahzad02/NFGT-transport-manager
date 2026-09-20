@@ -1,0 +1,1376 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  Vehicle,
+  Driver,
+  Customer,
+  Transporter,
+  Load,
+  Order,
+  Trip,
+  Expense,
+  Payment,
+  Bid,
+  DriverDocument,
+  Invoice,
+  LedgerEntry,
+  Notification,
+  AppSettings,
+  Document,
+  Complaint,
+  AdminUser,
+  CompanySettings,
+} from '../types/data';
+
+// Storage keys matching the web application
+const STORAGE_KEYS = {
+  vehicles: 'vehicles',
+  drivers: 'drivers',
+  customers: 'customers',
+  transporters: 'transporters',
+  loads: 'transportLoads',
+  orders: 'orders',
+  trips: 'trips',
+  expenses: 'expenses',
+  payments: 'payments',
+  driverDocuments: 'driverDocuments',
+  bids: 'bids',
+  invoices: 'invoices',
+  ledger: 'ledger',
+  notifications: 'notifications',
+  settings: 'appSettings',
+  documents: 'documents',
+  complaints: 'complaints',
+  users: 'adminUsers',
+  companySettings: 'companySettings',
+};
+
+class DataRepository {
+  // Generic methods for data operations
+  private async getData<T>(key: string): Promise<T[]> {
+    try {
+      const data = await AsyncStorage.getItem(key);
+      return data ? JSON.parse(data) : [];
+    } catch (error) {
+      console.error(`Error reading ${key}:`, error);
+      return [];
+    }
+  }
+
+  private async setData<T>(key: string, data: T[]): Promise<void> {
+    try {
+      await AsyncStorage.setItem(key, JSON.stringify(data));
+    } catch (error) {
+      console.error(`Error saving ${key}:`, error);
+      throw error;
+    }
+  }
+
+  // Vehicle operations
+  async getVehicles(): Promise<Vehicle[]> {
+    return this.getData<Vehicle>(STORAGE_KEYS.vehicles);
+  }
+
+  async saveVehicles(vehicles: Vehicle[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.vehicles, vehicles);
+  }
+
+  async addVehicle(vehicle: Omit<Vehicle, 'id'>): Promise<Vehicle> {
+    const vehicles = await this.getVehicles();
+    const newId = `VH-${String(vehicles.length + 1).padStart(3, '0')}`;
+    const newVehicle = { ...vehicle, id: newId };
+    await this.saveVehicles([...vehicles, newVehicle]);
+    return newVehicle;
+  }
+
+  async updateVehicle(id: string, updates: Partial<Vehicle>): Promise<void> {
+    const vehicles = await this.getVehicles();
+    const updated = vehicles.map(v => v.id === id ? { ...v, ...updates } : v);
+    await this.saveVehicles(updated);
+  }
+
+  async deleteVehicle(id: string): Promise<void> {
+    const vehicles = await this.getVehicles();
+    const filtered = vehicles.filter(v => v.id !== id);
+    await this.saveVehicles(filtered);
+  }
+
+  // Driver operations
+  async getDrivers(): Promise<Driver[]> {
+    return this.getData<Driver>(STORAGE_KEYS.drivers);
+  }
+
+  async saveDrivers(drivers: Driver[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.drivers, drivers);
+  }
+
+  async addDriver(driver: Omit<Driver, 'id'>): Promise<Driver> {
+    const drivers = await this.getDrivers();
+    const newId = `DR-${String(drivers.length + 1).padStart(3, '0')}`;
+    const newDriver = { ...driver, id: newId };
+    await this.saveDrivers([...drivers, newDriver]);
+    return newDriver;
+  }
+
+  async updateDriver(id: string, updates: Partial<Driver>): Promise<void> {
+    const drivers = await this.getDrivers();
+    const updated = drivers.map(d => d.id === id ? { ...d, ...updates } : d);
+    await this.saveDrivers(updated);
+  }
+
+  async deleteDriver(id: string): Promise<void> {
+    const drivers = await this.getDrivers();
+    const filtered = drivers.filter(d => d.id !== id);
+    await this.saveDrivers(filtered);
+  }
+
+  // Customer operations
+  async getCustomers(): Promise<Customer[]> {
+    return this.getData<Customer>(STORAGE_KEYS.customers);
+  }
+
+  async saveCustomers(customers: Customer[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.customers, customers);
+  }
+
+  async addCustomer(customer: Omit<Customer, 'id'>): Promise<Customer> {
+    const customers = await this.getCustomers();
+    const newId = `CU-${String(customers.length + 1).padStart(3, '0')}`;
+    const newCustomer = { ...customer, id: newId };
+    await this.saveCustomers([...customers, newCustomer]);
+    return newCustomer;
+  }
+
+  async updateCustomer(id: string, updates: Partial<Customer>): Promise<void> {
+    const customers = await this.getCustomers();
+    const updated = customers.map(c => c.id === id ? { ...c, ...updates } : c);
+    await this.saveCustomers(updated);
+  }
+
+  async deleteCustomer(id: string): Promise<void> {
+    const customers = await this.getCustomers();
+    const filtered = customers.filter(c => c.id !== id);
+    await this.saveCustomers(filtered);
+  }
+
+  // Transporter operations
+  async getTransporters(): Promise<Transporter[]> {
+    return this.getData<Transporter>(STORAGE_KEYS.transporters);
+  }
+
+  async saveTransporters(transporters: Transporter[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.transporters, transporters);
+  }
+
+  async addTransporter(transporter: Omit<Transporter, 'id'>): Promise<Transporter> {
+    const transporters = await this.getTransporters();
+    const newId = `TP-${String(transporters.length + 1).padStart(3, '0')}`;
+    const newTransporter = { ...transporter, id: newId, earnings: 0 };
+    await this.saveTransporters([...transporters, newTransporter]);
+    return newTransporter;
+  }
+
+  async updateTransporter(id: string, updates: Partial<Transporter>): Promise<void> {
+    const transporters = await this.getTransporters();
+    const updated = transporters.map(t => t.id === id ? { ...t, ...updates } : t);
+    await this.saveTransporters(updated);
+  }
+
+  async deleteTransporter(id: string): Promise<void> {
+    const transporters = await this.getTransporters();
+    const filtered = transporters.filter(t => t.id !== id);
+    await this.saveTransporters(filtered);
+  }
+
+  // Load operations
+  async getLoads(): Promise<Load[]> {
+    return this.getData<Load>(STORAGE_KEYS.loads);
+  }
+
+  async saveLoads(loads: Load[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.loads, loads);
+  }
+
+  async addLoad(load: Omit<Load, 'id'>): Promise<Load> {
+    const loads = await this.getLoads();
+    const newId = `LD-${String(loads.length + 1).padStart(3, '0')}`;
+    const newLoad = { ...load, id: newId };
+    await this.saveLoads([...loads, newLoad]);
+    return newLoad;
+  }
+
+  async updateLoad(id: string, updates: Partial<Load>): Promise<void> {
+    const loads = await this.getLoads();
+    const updated = loads.map(l => l.id === id ? { ...l, ...updates } : l);
+    await this.saveLoads(updated);
+  }
+
+  async deleteLoad(id: string): Promise<void> {
+    const loads = await this.getLoads();
+    const filtered = loads.filter(l => l.id !== id);
+    await this.saveLoads(filtered);
+  }
+
+  // Order operations
+  async getOrders(): Promise<Order[]> {
+    return this.getData<Order>(STORAGE_KEYS.orders);
+  }
+
+  async saveOrders(orders: Order[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.orders, orders);
+  }
+
+  async addOrder(order: Omit<Order, 'id'>): Promise<Order> {
+    const orders = await this.getOrders();
+    const newId = `ORD-${String(orders.length + 1).padStart(3, '0')}`;
+    const newOrder = { ...order, id: newId };
+    await this.saveOrders([...orders, newOrder]);
+    return newOrder;
+  }
+
+  async updateOrder(id: string, updates: Partial<Order>): Promise<void> {
+    const orders = await this.getOrders();
+    const updated = orders.map(o => o.id === id ? { ...o, ...updates } : o);
+    await this.saveOrders(updated);
+  }
+
+  async getOrderById(id: string): Promise<Order | null> {
+    const orders = await this.getOrders();
+    return orders.find(o => o.id === id) ?? null;
+  }
+
+  async deleteOrder(id: string): Promise<void> {
+    const orders = await this.getOrders();
+    const filtered = orders.filter(o => o.id !== id);
+    await this.saveOrders(filtered);
+  }
+
+  // Trip operations
+  async getTrips(): Promise<Trip[]> {
+    return this.getData<Trip>(STORAGE_KEYS.trips);
+  }
+
+  async saveTrips(trips: Trip[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.trips, trips);
+  }
+
+  async addTrip(trip: Omit<Trip, 'id'>): Promise<Trip> {
+    const trips = await this.getTrips();
+    const newId = `TR-${String(trips.length + 1).padStart(3, '0')}`;
+    const newTrip = { ...trip, id: newId };
+    await this.saveTrips([...trips, newTrip]);
+    return newTrip;
+  }
+
+  async updateTrip(id: string, updates: Partial<Trip>): Promise<void> {
+    const trips = await this.getTrips();
+    const updated = trips.map(t => t.id === id ? { ...t, ...updates } : t);
+    await this.saveTrips(updated);
+  }
+
+  async deleteTrip(id: string): Promise<void> {
+    const trips = await this.getTrips();
+    const filtered = trips.filter(t => t.id !== id);
+    await this.saveTrips(filtered);
+  }
+
+  // Expense operations
+  async getExpenses(): Promise<Expense[]> {
+    return this.getData<Expense>(STORAGE_KEYS.expenses);
+  }
+
+  async saveExpenses(expenses: Expense[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.expenses, expenses);
+  }
+
+  async addExpense(expense: Omit<Expense, 'id'>): Promise<Expense> {
+    const expenses = await this.getExpenses();
+    const newId = `EX-${String(expenses.length + 1).padStart(3, '0')}`;
+    const newExpense = { ...expense, id: newId };
+    await this.saveExpenses([...expenses, newExpense]);
+    return newExpense;
+  }
+
+  async updateExpense(id: string, updates: Partial<Expense>): Promise<void> {
+    const expenses = await this.getExpenses();
+    const updated = expenses.map(e => e.id === id ? { ...e, ...updates } : e);
+    await this.saveExpenses(updated);
+  }
+
+  async deleteExpense(id: string): Promise<void> {
+    const expenses = await this.getExpenses();
+    const filtered = expenses.filter(e => e.id !== id);
+    await this.saveExpenses(filtered);
+  }
+
+  // Payment operations
+  async getPayments(): Promise<Payment[]> {
+    return this.getData<Payment>(STORAGE_KEYS.payments);
+  }
+
+  async savePayments(payments: Payment[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.payments, payments);
+  }
+
+  async addPayment(payment: Omit<Payment, 'id'>): Promise<Payment> {
+    const payments = await this.getPayments();
+    const newId = `PAY-${String(payments.length + 1).padStart(3, '0')}`;
+    const newPayment = { ...payment, id: newId };
+    await this.savePayments([...payments, newPayment]);
+    return newPayment;
+  }
+
+  async updatePayment(id: string, updates: Partial<Payment>): Promise<void> {
+    const payments = await this.getPayments();
+    const updated = payments.map(p => p.id === id ? { ...p, ...updates } : p);
+    await this.savePayments(updated);
+  }
+
+  async deletePayment(id: string): Promise<void> {
+    const payments = await this.getPayments();
+    const filtered = payments.filter(p => p.id !== id);
+    await this.savePayments(filtered);
+  }
+
+  // Driver document operations (driver panel)
+  async getDriverDocuments(): Promise<DriverDocument[]> {
+    return this.getData<DriverDocument>(STORAGE_KEYS.driverDocuments);
+  }
+
+  async saveDriverDocuments(documents: DriverDocument[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.driverDocuments, documents);
+  }
+
+  async addDriverDocument(
+    document: Omit<DriverDocument, 'id'>
+  ): Promise<DriverDocument> {
+    const documents = await this.getDriverDocuments();
+    const newId = `DOC-${Date.now().toString(36).toUpperCase()}-${String(
+      documents.length + 1
+    ).padStart(3, '0')}`;
+    const newDocument = { ...document, id: newId };
+    await this.saveDriverDocuments([...documents, newDocument]);
+    return newDocument;
+  }
+
+  async deleteDriverDocument(id: string): Promise<void> {
+    const documents = await this.getDriverDocuments();
+    const filtered = documents.filter(d => d.id !== id);
+    await this.saveDriverDocuments(filtered);
+  }
+
+  // Bid operations (transporter panel quotations)
+  async getBids(): Promise<Bid[]> {
+    return this.getData<Bid>(STORAGE_KEYS.bids);
+  }
+
+  async saveBids(bids: Bid[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.bids, bids);
+  }
+
+  async addBid(bid: Omit<Bid, 'id'>): Promise<Bid> {
+    const bids = await this.getBids();
+    const newId = `BD-${String(bids.length + 1).padStart(3, '0')}`;
+    const newBid = { ...bid, id: newId };
+    await this.saveBids([...bids, newBid]);
+    return newBid;
+  }
+
+  async updateBid(id: string, updates: Partial<Bid>): Promise<void> {
+    const bids = await this.getBids();
+    const updated = bids.map(b => (b.id === id ? { ...b, ...updates } : b));
+    await this.saveBids(updated);
+  }
+
+  async deleteBid(id: string): Promise<void> {
+    const bids = await this.getBids();
+    const filtered = bids.filter(b => b.id !== id);
+    await this.saveBids(filtered);
+  }
+
+  // Invoice operations
+  async getInvoices(): Promise<Invoice[]> {
+    return this.getData<Invoice>(STORAGE_KEYS.invoices);
+  }
+
+  async saveInvoices(invoices: Invoice[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.invoices, invoices);
+  }
+
+  async addInvoice(invoice: Omit<Invoice, 'id'>): Promise<Invoice> {
+    const invoices = await this.getInvoices();
+    const newId = `INV-${String(invoices.length + 1).padStart(4, '0')}`;
+    const newInvoice = { ...invoice, id: newId };
+    await this.saveInvoices([...invoices, newInvoice]);
+    return newInvoice;
+  }
+
+  async updateInvoice(id: string, updates: Partial<Invoice>): Promise<void> {
+    const invoices = await this.getInvoices();
+    const updated = invoices.map(i => i.id === id ? { ...i, ...updates } : i);
+    await this.saveInvoices(updated);
+  }
+
+  async deleteInvoice(id: string): Promise<void> {
+    const invoices = await this.getInvoices();
+    const filtered = invoices.filter(i => i.id !== id);
+    await this.saveInvoices(filtered);
+  }
+
+  // Ledger operations
+  async getLedger(): Promise<LedgerEntry[]> {
+    return this.getData<LedgerEntry>(STORAGE_KEYS.ledger);
+  }
+
+  async saveLedger(ledger: LedgerEntry[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.ledger, ledger);
+  }
+
+  async addLedgerEntry(entry: Omit<LedgerEntry, 'id'>): Promise<LedgerEntry> {
+    const ledger = await this.getLedger();
+    const newId = `LED-${String(ledger.length + 1).padStart(4, '0')}`;
+    const currentBalance = ledger.length > 0 ? ledger[ledger.length - 1].balance || 0 : 0;
+    const newBalance = entry.type === 'credit' 
+      ? currentBalance + entry.amount 
+      : currentBalance - entry.amount;
+    const newEntry = { ...entry, id: newId, balance: newBalance };
+    await this.saveLedger([...ledger, newEntry]);
+    return newEntry;
+  }
+
+  async updateLedgerEntry(id: string, updates: Partial<LedgerEntry>): Promise<void> {
+    const ledger = await this.getLedger();
+    const updated = ledger.map(l => l.id === id ? { ...l, ...updates } : l);
+    await this.saveLedger(updated);
+  }
+
+  async deleteLedgerEntry(id: string): Promise<void> {
+    const ledger = await this.getLedger();
+    const filtered = ledger.filter(l => l.id !== id);
+    await this.saveLedger(filtered);
+  }
+
+  // Notification operations
+  async getNotifications(): Promise<Notification[]> {
+    return this.getData<Notification>(STORAGE_KEYS.notifications);
+  }
+
+  async saveNotifications(notifications: Notification[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.notifications, notifications);
+  }
+
+  async addNotification(notification: Omit<Notification, 'id'>): Promise<Notification> {
+    const notifications = await this.getNotifications();
+    const newId = `NOT-${Date.now().toString(36).toUpperCase()}`;
+    const newNotification = { ...notification, id: newId };
+    await this.saveNotifications([newNotification, ...notifications]);
+    return newNotification;
+  }
+
+  async markNotificationAsRead(id: string): Promise<void> {
+    const notifications = await this.getNotifications();
+    const updated = notifications.map(n => n.id === id ? { ...n, isRead: true } : n);
+    await this.saveNotifications(updated);
+  }
+
+  /** Mark every notification owned by a user as read (used by the admin centre). */
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    const notifications = await this.getNotifications();
+    const updated = notifications.map(n =>
+      n.userId === userId ? { ...n, isRead: true } : n
+    );
+    await this.saveNotifications(updated);
+  }
+
+  async clearNotifications(): Promise<void> {
+    await this.saveNotifications([]);
+  }
+
+  // Settings operations
+  async getSettings(): Promise<AppSettings> {
+    try {
+      const settings = await AsyncStorage.getItem(STORAGE_KEYS.settings);
+      return settings ? JSON.parse(settings) : { language: 'en', theme: 'light', notifications: true };
+    } catch (error) {
+      console.error('Error reading settings:', error);
+      return { language: 'en', theme: 'light', notifications: true };
+    }
+  }
+
+  async saveSettings(settings: AppSettings): Promise<void> {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+    } catch (error) {
+      console.error('Error saving settings:', error);
+      throw error;
+    }
+  }
+
+  // Document operations
+  async getDocuments(): Promise<Document[]> {
+    return this.getData<Document>(STORAGE_KEYS.documents);
+  }
+
+  async saveDocuments(documents: Document[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.documents, documents);
+  }
+
+  async addDocument(document: Omit<Document, 'id'>): Promise<Document> {
+    const documents = await this.getDocuments();
+    const newId = `DOC-${Date.now().toString(36).toUpperCase()}`;
+    const newDocument = { ...document, id: newId };
+    await this.saveDocuments([...documents, newDocument]);
+    return newDocument;
+  }
+
+  async deleteDocument(id: string): Promise<void> {
+    const documents = await this.getDocuments();
+    const filtered = documents.filter(d => d.id !== id);
+    await this.saveDocuments(filtered);
+  }
+
+  async getDocumentsByEntity(entityType: string, entityId: string): Promise<Document[]> {
+    const documents = await this.getDocuments();
+    return documents.filter(d => d.entityType === entityType && d.entityId === entityId);
+  }
+
+  async updateDocument(id: string, updates: Partial<Document>): Promise<void> {
+    const documents = await this.getDocuments();
+    const updated = documents.map(d => (d.id === id ? { ...d, ...updates } : d));
+    await this.saveDocuments(updated);
+  }
+
+  // Complaint / ticket / dispute operations (support module)
+  async getComplaints(): Promise<Complaint[]> {
+    return this.getData<Complaint>(STORAGE_KEYS.complaints);
+  }
+
+  async saveComplaints(complaints: Complaint[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.complaints, complaints);
+  }
+
+  async addComplaint(complaint: Omit<Complaint, 'id'>): Promise<Complaint> {
+    const complaints = await this.getComplaints();
+    const newId = `CPL-${String(complaints.length + 1).padStart(4, '0')}`;
+    const newComplaint: Complaint = { ...complaint, id: newId };
+    await this.saveComplaints([newComplaint, ...complaints]);
+    return newComplaint;
+  }
+
+  async updateComplaint(id: string, updates: Partial<Complaint>): Promise<void> {
+    const complaints = await this.getComplaints();
+    const updated = complaints.map(c =>
+      c.id === id ? { ...c, ...updates, updatedAt: new Date().toISOString() } : c
+    );
+    await this.saveComplaints(updated);
+  }
+
+  async deleteComplaint(id: string): Promise<void> {
+    const complaints = await this.getComplaints();
+    const filtered = complaints.filter(c => c.id !== id);
+    await this.saveComplaints(filtered);
+  }
+
+  // Admin user operations (users & permissions)
+  async getUsers(): Promise<AdminUser[]> {
+    return this.getData<AdminUser>(STORAGE_KEYS.users);
+  }
+
+  async saveUsers(users: AdminUser[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.users, users);
+  }
+
+  async addUser(user: Omit<AdminUser, 'id'>): Promise<AdminUser> {
+    const users = await this.getUsers();
+    const newId = `AU-${String(users.length + 1).padStart(3, '0')}`;
+    const newUser: AdminUser = { ...user, id: newId };
+    await this.saveUsers([...users, newUser]);
+    return newUser;
+  }
+
+  async updateUser(id: string, updates: Partial<AdminUser>): Promise<void> {
+    const users = await this.getUsers();
+    const updated = users.map(u => (u.id === id ? { ...u, ...updates } : u));
+    await this.saveUsers(updated);
+  }
+
+  async deleteUser(id: string): Promise<void> {
+    const users = await this.getUsers();
+    const filtered = users.filter(u => u.id !== id);
+    await this.saveUsers(filtered);
+  }
+
+  // Company settings (company / pricing / workflow configuration)
+  async getCompanySettings(): Promise<CompanySettings> {
+    try {
+      const raw = await AsyncStorage.getItem(STORAGE_KEYS.companySettings);
+      if (raw) return JSON.parse(raw);
+    } catch (error) {
+      console.error('Error reading company settings:', error);
+    }
+    return {
+      companyName: 'NFGT Transport Manager',
+      shortName: 'NFGT',
+      email: 'support@nfgt.pk',
+      phone: '+92 300 1234567',
+      address: 'Lahore, Pakistan',
+      currency: 'PKR',
+      commissionPercent: 8,
+      taxPercent: 0,
+      minLoadPrice: 5000,
+      paymentTermsDays: 14,
+      allowBids: true,
+      bidWindowHours: 48,
+      loadExpiryDays: 7,
+      autoAssignTrips: false,
+      requirePOD: true,
+      requiredDriverDocs: ['CNIC', 'Driving License'],
+      requiredVehicleDocs: ['Vehicle Registration', 'Insurance'],
+      documentExpiryAlertDays: 30,
+      notifyNewLoad: true,
+      notifyBidReceived: true,
+      notifyPaymentReceived: true,
+      notifyComplaintRaised: true,
+    };
+  }
+
+  async saveCompanySettings(settings: CompanySettings): Promise<void> {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.companySettings, JSON.stringify(settings));
+    } catch (error) {
+      console.error('Error saving company settings:', error);
+      throw error;
+    }
+  }
+
+  // Initialize with sample data if empty
+  async initializeSampleData(): Promise<void> {
+    const vehicles = await this.getVehicles();
+    if (vehicles.length === 0) {
+      await this.saveVehicles([
+        {
+          id: 'VH-001',
+          number: 'LEA-102',
+          type: 'Truck',
+          driver: 'Ali Raza',
+          status: 'active',
+        },
+        {
+          id: 'VH-002',
+          number: 'LEB-205',
+          type: 'Trailer',
+          driver: 'Usman Khan',
+          status: 'available',
+          transporterId: 'TP-001',
+          transporterName: 'Punjab Haulage',
+        },
+        {
+          id: 'VH-003',
+          number: 'LEC-118',
+          type: 'Truck',
+          driver: 'Ahmed Ali',
+          status: 'maintenance',
+          transporterId: 'TP-001',
+          transporterName: 'Punjab Haulage',
+        },
+      ]);
+    }
+
+    const drivers = await this.getDrivers();
+    if (drivers.length === 0) {
+      await this.saveDrivers([
+        {
+          id: 'DR-001',
+          name: 'Ali Raza',
+          phone: '0300-1234567',
+          license: 'LIC-1001',
+          status: 'active',
+          address: 'Shahdara, Lahore',
+          rating: 4.8,
+        },
+        {
+          id: 'DR-002',
+          name: 'Usman Khan',
+          phone: '0311-7654321',
+          license: 'LIC-1002',
+          status: 'active',
+          address: 'Kohat, KPK',
+          rating: 4.6,
+          transporterId: 'TP-001',
+          transporterName: 'Punjab Haulage',
+        },
+        {
+          id: 'DR-003',
+          name: 'Ahmed Ali',
+          phone: '0322-9876543',
+          license: 'LIC-1003',
+          status: 'available',
+          address: 'Gulberg, Lahore',
+          rating: 4.9,
+          transporterId: 'TP-001',
+          transporterName: 'Punjab Haulage',
+        },
+      ]);
+    }
+
+    const customers = await this.getCustomers();
+    if (customers.length === 0) {
+      await this.saveCustomers([
+        {
+          id: 'CU-001',
+          name: 'ABC Logistics',
+          phone: '0300-1112233',
+          email: 'abc@gmail.com',
+          address: 'Lahore',
+          status: 'active',
+        },
+        {
+          id: 'CU-002',
+          name: 'XYZ Traders',
+          phone: '0311-2223344',
+          email: 'xyz@gmail.com',
+          address: 'Faisalabad',
+          status: 'active',
+        },
+      ]);
+    }
+
+    const transporters = await this.getTransporters();
+    if (transporters.length === 0) {
+      const licenceExpiry = new Date(Date.now() + 21 * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+      await this.saveTransporters([
+        {
+          id: 'TP-001',
+          name: 'Punjab Haulage',
+          contact: 'Fleet Operations',
+          phone: '042-35778901',
+          email: 'fleet@punjabhaulage.pk',
+          city: 'Lahore',
+          documents: 'TLD-8891-KHI',
+          documentsExpiry: licenceExpiry,
+          status: 'active',
+          earnings: 0,
+        },
+        {
+          id: 'TP-002',
+          name: 'Karachi Movers',
+          contact: 'Dispatch Desk',
+          phone: '021-34567123',
+          email: 'dispatch@karachimovers.pk',
+          city: 'Karachi',
+          documents: 'TLD-4412-KHI',
+          status: 'active',
+          earnings: 0,
+        },
+      ]);
+    }
+
+    const loads = await this.getLoads();
+    if (loads.length === 0) {
+      await this.saveLoads([
+        {
+          id: 'LD-001',
+          from: 'Abu Dhabi',
+          to: 'Riyadh',
+          date: '30 Jan, 11:45 AM',
+          price: 'AED 675 - 800',
+          minPrice: 675,
+          truckType: 'Flatbed 2 Axle-12M',
+          trucks: 7,
+          cargo: 'Building & Construction Items - Concrete',
+          category: 'Cross Border',
+          state: 'Abu Dhabi',
+          status: 'Available',
+        },
+        {
+          id: 'LD-002',
+          from: 'Dubai',
+          to: 'Madinah',
+          date: '30 Jan, 11:45 AM',
+          price: 'AED 700 - 820',
+          minPrice: 700,
+          truckType: 'Box - 2 Axle',
+          trucks: 7,
+          cargo: 'Building & Construction Items - Concrete',
+          category: 'Cross Border',
+          state: 'Dubai',
+          status: 'Available',
+        },
+        // Customer-scoped sample request (visible in the customer panel)
+        {
+          id: 'LD-003',
+          from: 'Faisalabad',
+          to: 'Karachi',
+          date: '22 Aug, 09:00 AM',
+          price: 'Pending Quote',
+          minPrice: 0,
+          truckType: 'Box - 2 Axle',
+          trucks: 2,
+          cargo: 'Textiles - Fabric Bales',
+          category: 'Domestic',
+          state: 'Punjab',
+          status: 'Submitted',
+          customerId: 'CU-001',
+          customerName: 'ABC Logistics',
+          pickupDate: '2026-08-28',
+          weightTons: 12,
+          notes: 'Load between 9 AM and 11 AM. Loading dock available.',
+          createdAt: '2026-08-22T09:00:00.000Z',
+        },
+      ]);
+    }
+
+    const orders = await this.getOrders();
+    if (orders.length === 0) {
+      await this.saveOrders([
+        {
+          id: 'ORD-001',
+          customer: 'ABC Logistics',
+          orderDate: '2026-08-10',
+          pickup: 'Lahore',
+          delivery: 'Islamabad',
+          cargo: 'Electronics',
+          quantity: '10 Tons',
+          amount: '250000',
+          status: 'completed',
+          customerId: 'CU-001',
+          driverName: 'Ali Raza',
+          vehicleNumber: 'LEA-102',
+          paymentStatus: 'paid',
+          workflowStatus: 'Completed',
+          progressPct: 100,
+          distanceKm: 380,
+          statusHistory: [
+            { status: 'Order Created', at: '2026-08-10 08:30' },
+            { status: 'Vehicle Assigned', at: '2026-08-10 10:15' },
+            { status: 'Driver Assigned', at: '2026-08-11 08:00' },
+            { status: 'Loaded', at: '2026-08-11 13:40' },
+            { status: 'In Transit', at: '2026-08-11 14:05' },
+            { status: 'Delivered', at: '2026-08-12 09:20' },
+            { status: 'Completed', at: '2026-08-12 11:00' },
+          ],
+        },
+        {
+          id: 'ORD-002',
+          customer: 'XYZ Traders',
+          orderDate: '2026-08-12',
+          pickup: 'Faisalabad',
+          delivery: 'Lahore',
+          cargo: 'Textiles',
+          quantity: '5 Tons',
+          amount: '150000',
+          status: 'in-transit',
+          customerId: 'CU-002',
+          driverName: 'Usman Khan',
+          vehicleNumber: 'LEB-205',
+          transporterId: 'TP-001',
+          transporterName: 'Punjab Haulage',
+          paymentStatus: 'pending',
+          workflowStatus: 'In Transit',
+          eta: 'Today, 6:30 PM',
+          progressPct: 64,
+          distanceKm: 185,
+          statusHistory: [
+            { status: 'Order Created', at: '2026-08-12 09:00' },
+            { status: 'Vehicle Assigned', at: '2026-08-12 10:30' },
+            { status: 'Driver Assigned', at: '2026-08-12 11:45' },
+            { status: 'Loading Pending', at: '2026-08-12 13:00' },
+            { status: 'In Transit', at: '2026-08-12 15:10' },
+          ],
+        },
+        // Driver-panel demo job: assigned to Ali Raza awaiting acceptance.
+        {
+          id: 'ORD-003',
+          customer: 'ABC Logistics',
+          orderDate: '2026-08-24',
+          pickup: 'Lahore',
+          delivery: 'Multan',
+          cargo: 'Industrial Machinery',
+          quantity: '8 Tons',
+          amount: '180000',
+          status: 'confirmed',
+          customerId: 'CU-001',
+          driverName: 'Ali Raza',
+          vehicleNumber: 'LEA-102',
+          paymentStatus: 'pending',
+          workflowStatus: 'Driver Assigned',
+          eta: 'Tomorrow, 5:00 PM',
+          progressPct: 27,
+          distanceKm: 340,
+          jobState: 'pending',
+          statusHistory: [
+            { status: 'Order Created', at: '2026-08-24 09:15' },
+            { status: 'Vehicle Assigned', at: '2026-08-24 10:40' },
+            { status: 'Driver Assigned', at: '2026-08-25 08:05' },
+          ],
+        },
+        // Transporter-panel demo history: fulfilled by Punjab Haulage.
+        {
+          id: 'ORD-004',
+          customer: 'XYZ Traders',
+          orderDate: '2026-07-17',
+          pickup: 'Lahore',
+          delivery: 'Multan',
+          cargo: 'FMCG - Palletized Goods',
+          quantity: '9 Tons',
+          amount: '165000',
+          status: 'completed',
+          customerId: 'CU-002',
+          driverName: 'Usman Khan',
+          vehicleNumber: 'LEB-205',
+          paymentStatus: 'paid',
+          workflowStatus: 'Completed',
+          progressPct: 100,
+          distanceKm: 420,
+          transporterId: 'TP-001',
+          transporterName: 'Punjab Haulage',
+          statusHistory: [
+            { status: 'Order Created', at: '2026-07-17 09:40' },
+            { status: 'Vehicle Assigned', at: '2026-07-17 11:20' },
+            { status: 'Driver Assigned', at: '2026-07-18 06:00' },
+            { status: 'Loaded', at: '2026-07-18 06:15' },
+            { status: 'In Transit', at: '2026-07-18 06:30' },
+            { status: 'Delivered', at: '2026-07-19 11:45' },
+            { status: 'Completed', at: '2026-07-19 13:00' },
+          ],
+        },
+      ]);
+    }
+
+    const trips = await this.getTrips();
+    if (trips.length === 0) {
+      await this.saveTrips([
+        {
+          id: 'TR-001',
+          customer: 'ABC Logistics',
+          driver: 'Ali Raza',
+          vehicle: 'LEA-102',
+          pickup: 'Lahore',
+          delivery: 'Islamabad',
+          status: 'completed',
+          orderId: 'ORD-001',
+          progressPct: 100,
+          distanceKm: 380,
+          startedAt: '2026-08-11T14:05:00.000Z',
+          completedAt: '2026-08-12T09:20:00.000Z',
+          driverEarnings: 87500,
+          updatedAt: '2026-08-12T11:00:00.000Z',
+        },
+        {
+          id: 'TR-002',
+          customer: 'XYZ Traders',
+          driver: 'Usman Khan',
+          transporterId: 'TP-001',
+          transporterName: 'Punjab Haulage',
+          vehicle: 'LEB-205',
+          pickup: 'Faisalabad',
+          delivery: 'Lahore',
+          status: 'in-transit',
+          orderId: 'ORD-002',
+          eta: 'Today, 6:30 PM',
+          progressPct: 64,
+          distanceKm: 185,
+          updatedAt: '2026-08-25T10:00:00.000Z',
+        },
+        {
+          id: 'TR-003',
+          customer: 'ABC Logistics',
+          driver: 'Ali Raza',
+          vehicle: 'LEA-102',
+          pickup: 'Lahore',
+          delivery: 'Multan',
+          status: 'pending',
+          orderId: 'ORD-003',
+          eta: 'Tomorrow, 5:00 PM',
+          progressPct: 27,
+          distanceKm: 340,
+          updatedAt: '2026-08-25T08:05:00.000Z',
+        },
+        {
+          id: 'TR-004',
+          customer: 'XYZ Traders',
+          driver: 'Usman Khan',
+          vehicle: 'LEB-205',
+          pickup: 'Lahore',
+          delivery: 'Multan',
+          status: 'completed',
+          orderId: 'ORD-004',
+          progressPct: 100,
+          distanceKm: 420,
+          startedAt: '2026-07-18T06:30:00.000Z',
+          completedAt: '2026-07-19T11:45:00.000Z',
+          driverEarnings: 57750,
+          updatedAt: '2026-07-19T13:00:00.000Z',
+          transporterId: 'TP-001',
+          transporterName: 'Punjab Haulage',
+        },
+      ]);
+    }
+
+    const payments = await this.getPayments();
+    if (payments.length === 0) {
+      await this.savePayments([
+        {
+          id: 'PAY-001',
+          customer: 'ABC Logistics',
+          amount: 250000,
+          date: '2026-08-14',
+          status: 'paid',
+        },
+        {
+          id: 'PAY-002',
+          customer: 'XYZ Traders',
+          amount: 165000,
+          date: '2026-07-20',
+          status: 'paid',
+        },
+        {
+          id: 'PAY-003',
+          customer: 'XYZ Traders',
+          amount: 150000,
+          date: '2026-08-16',
+          status: 'pending',
+        },
+      ]);
+    }
+
+    const bids = await this.getBids();
+    if (bids.length === 0) {
+      await this.saveBids([
+        {
+          id: 'BD-001',
+          loadId: 'LD-003',
+          transporterId: 'TP-001',
+          transporterName: 'Punjab Haulage',
+          amount: 96000,
+          truckType: 'Box - 2 Axle',
+          trucks: 2,
+          etaDays: 3,
+          message:
+            'Box trucks available in Faisalabad; can load same day as scheduled.',
+          status: 'pending',
+          createdAt: '2026-08-22T10:30:00.000Z',
+        },
+        {
+          id: 'BD-002',
+          loadId: 'LD-001',
+          transporterId: 'TP-001',
+          transporterName: 'Punjab Haulage',
+          amount: 705,
+          truckType: 'Flatbed 2 Axle-12M',
+          trucks: 3,
+          etaDays: 6,
+          message: 'Flatbeds staged at Abu Dhabi yard, ready for border run.',
+          status: 'pending',
+          createdAt: '2026-08-25T09:20:00.000Z',
+        },
+      ]);
+    }
+
+    const invoices = await this.getInvoices();
+    if (invoices.length === 0) {
+      await this.saveInvoices([
+        {
+          id: 'INV-0001',
+          orderId: 'ORD-001',
+          customerId: 'CU-001',
+          customerName: 'ABC Logistics',
+          amount: 250000,
+          status: 'paid',
+          dueDate: '2026-08-20',
+          createdAt: '2026-08-10',
+          paidAt: '2026-08-14',
+          items: [
+            { description: 'Transportation Lahore to Islamabad', quantity: 1, rate: 250000, amount: 250000 }
+          ]
+        },
+        {
+          id: 'INV-0002',
+          orderId: 'ORD-002',
+          customerId: 'CU-002',
+          customerName: 'XYZ Traders',
+          amount: 150000,
+          status: 'pending',
+          dueDate: '2026-08-25',
+          createdAt: '2026-08-12',
+          items: [
+            { description: 'Transportation Faisalabad to Lahore', quantity: 1, rate: 150000, amount: 150000 }
+          ]
+        }
+      ]);
+    }
+
+    const ledger = await this.getLedger();
+    if (ledger.length === 0) {
+      await this.saveLedger([
+        {
+          id: 'LED-0001',
+          type: 'credit',
+          description: 'Payment received from ABC Logistics',
+          amount: 250000,
+          date: '2026-08-14',
+          reference: 'PAY-001',
+          entityId: 'ORD-001',
+          entityType: 'order',
+          balance: 250000
+        },
+        {
+          id: 'LED-0002',
+          type: 'credit',
+          description: 'Payment received from XYZ Traders',
+          amount: 165000,
+          date: '2026-07-20',
+          reference: 'PAY-002',
+          entityId: 'ORD-004',
+          entityType: 'order',
+          balance: 415000
+        },
+        {
+          id: 'LED-0003',
+          type: 'debit',
+          description: 'Driver payment - Ali Raza',
+          amount: 87500,
+          date: '2026-08-13',
+          reference: 'TR-001',
+          entityId: 'TR-001',
+          entityType: 'expense',
+          balance: 327500
+        }
+      ]);
+    }
+
+    const notifications = await this.getNotifications();
+    if (notifications.length === 0) {
+      await this.saveNotifications([
+        {
+          id: 'NOT-001',
+          userId: 'admin',
+          userRole: 'admin',
+          title: 'New Load Posted',
+          message: 'Customer ABC Logistics posted a new load from Faisalabad to Karachi',
+          type: 'info',
+          entityType: 'load',
+          entityId: 'LD-003',
+          isRead: false,
+          createdAt: '2026-08-22T09:30:00.000Z',
+          action: 'view_load'
+        },
+        {
+          id: 'NOT-002',
+          userId: 'CU-001',
+          userRole: 'customer',
+          title: 'Bid Received',
+          message: 'Punjab Haulage submitted a bid for your load',
+          type: 'success',
+          entityType: 'bid',
+          entityId: 'BD-001',
+          isRead: false,
+          createdAt: '2026-08-22T10:35:00.000Z',
+          action: 'view_bid'
+        },
+        {
+          id: 'NOT-003',
+          userId: 'DR-001',
+          userRole: 'driver',
+          title: 'New Assignment',
+          message: 'You have been assigned to order ORD-003',
+          type: 'info',
+          entityType: 'order',
+          entityId: 'ORD-003',
+          isRead: false,
+          createdAt: '2026-08-25T08:10:00.000Z',
+          action: 'view_order'
+        }
+      ]);
+    }
+
+    const documents = await this.getDocuments();
+    if (documents.length === 0) {
+      const in20 = new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const in75 = new Date(Date.now() + 75 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const pastDate = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      await this.saveDocuments([
+        {
+          id: 'DOC-001',
+          entityType: 'vehicle',
+          entityId: 'VH-001',
+          type: 'Vehicle Registration',
+          fileName: 'vehicle_reg_LEA102.pdf',
+          uri: 'mock://vehicle_reg_LEA102.pdf',
+          sizeKb: 245,
+          uploadedAt: '2026-08-01T10:00:00.000Z',
+          uploadedBy: 'admin',
+          issueDate: '2025-08-01',
+          expiryDate: in20,
+          verificationStatus: 'verified',
+          verifiedBy: 'AU-001',
+          verifiedAt: '2026-08-02T09:00:00.000Z',
+        },
+        {
+          id: 'DOC-002',
+          entityType: 'driver',
+          entityId: 'DR-001',
+          type: 'Driving License',
+          fileName: 'driver_license_ali.pdf',
+          uri: 'mock://driver_license_ali.pdf',
+          sizeKb: 180,
+          uploadedAt: '2026-08-01T10:15:00.000Z',
+          uploadedBy: 'admin',
+          issueDate: '2024-06-15',
+          expiryDate: pastDate,
+          verificationStatus: 'verified',
+          verifiedBy: 'AU-001',
+          verifiedAt: '2026-08-02T09:05:00.000Z',
+        },
+        {
+          id: 'DOC-003',
+          entityType: 'transporter',
+          entityId: 'TP-001',
+          type: 'Trade License',
+          fileName: 'punjab_haulage_trade_license.pdf',
+          uri: 'mock://punjab_haulage_trade_license.pdf',
+          sizeKb: 310,
+          uploadedAt: '2026-08-05T08:30:00.000Z',
+          uploadedBy: 'admin',
+          issueDate: '2025-01-10',
+          expiryDate: in75,
+          verificationStatus: 'pending',
+        },
+        {
+          id: 'DOC-004',
+          entityType: 'driver',
+          entityId: 'DR-001',
+          type: 'CNIC',
+          fileName: 'cnic_ali_raza.jpg',
+          uri: 'mock://cnic_ali_raza.jpg',
+          sizeKb: 120,
+          uploadedAt: '2026-08-10T14:00:00.000Z',
+          uploadedBy: 'admin',
+          verificationStatus: 'rejected',
+          rejectionReason: 'Photo is blurred, please re-upload a clear scan.',
+        },
+      ]);
+    }
+
+    const complaints = await this.getComplaints();
+    if (complaints.length === 0) {
+      await this.saveComplaints([
+        {
+          id: 'CPL-0001',
+          category: 'complaint',
+          raisedByRole: 'customer',
+          raisedById: 'CU-002',
+          raisedByName: 'XYZ Traders',
+          againstType: 'order',
+          againstId: 'ORD-002',
+          againstName: 'ORD-002',
+          subject: 'Delivery is two days late',
+          description:
+            'Our consignment from Faisalabad to Lahore was promised in 2 days but has not arrived yet. Please advise the revised ETA.',
+          priority: 'high',
+          status: 'open',
+          createdAt: '2026-08-24T09:15:00.000Z',
+          messages: [
+            {
+              id: 'MSG-1',
+              author: 'XYZ Traders',
+              authorRole: 'customer',
+              message: 'Please share the revised delivery time.',
+              at: '2026-08-24T09:16:00.000Z',
+            },
+          ],
+          statusHistory: [{ status: 'open', at: '2026-08-24T09:15:00.000Z' }],
+        },
+        {
+          id: 'CPL-0002',
+          category: 'dispute',
+          raisedByRole: 'transporter',
+          raisedById: 'TP-001',
+          raisedByName: 'Punjab Haulage',
+          againstType: 'order',
+          againstId: 'ORD-004',
+          againstName: 'ORD-004',
+          subject: 'Detention charges not reimbursed',
+          description:
+            'Truck waited 9 hours at the delivery point. Detention charges agreed with the customer were never paid.',
+          priority: 'medium',
+          status: 'in-progress',
+          assignedTo: 'AU-001',
+          assignedToName: 'Platform Owner',
+          createdAt: '2026-08-20T11:40:00.000Z',
+          messages: [
+            {
+              id: 'MSG-2',
+              author: 'Platform Owner',
+              authorRole: 'admin',
+              message: 'We are reviewing the trip logs and will revert within 48 hours.',
+              at: '2026-08-21T10:00:00.000Z',
+            },
+          ],
+          statusHistory: [
+            { status: 'open', at: '2026-08-20T11:40:00.000Z' },
+            { status: 'in-progress', at: '2026-08-21T10:00:00.000Z' },
+          ],
+        },
+        {
+          id: 'CPL-0003',
+          category: 'ticket',
+          raisedByRole: 'admin',
+          raisedByName: 'Platform Owner',
+          subject: 'Add export option for monthly invoice report',
+          description: 'Accounting needs the monthly invoice report exported for reconciliation.',
+          priority: 'low',
+          status: 'resolved',
+          resolution: 'Export is available from Reports using the share button.',
+          createdAt: '2026-08-12T08:00:00.000Z',
+          statusHistory: [
+            { status: 'open', at: '2026-08-12T08:00:00.000Z' },
+            { status: 'resolved', at: '2026-08-15T15:30:00.000Z' },
+          ],
+        },
+      ]);
+    }
+
+    const users = await this.getUsers();
+    if (users.length === 0) {
+      await this.saveUsers([
+        {
+          id: 'AU-001',
+          name: 'Platform Owner',
+          email: 'admin@company.com',
+          phone: '0300-1234567',
+          role: 'owner',
+          status: 'active',
+          permissions: ['*'],
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+        {
+          id: 'AU-002',
+          name: 'Ops Manager',
+          email: 'ops@company.com',
+          phone: '0301-7654321',
+          role: 'manager',
+          status: 'active',
+          permissions: [
+            'dashboard.view',
+            'operations.view',
+            'loads.view',
+            'loads.edit',
+            'orders.view',
+            'orders.edit',
+            'drivers.view',
+            'transporters.view',
+            'customers.view',
+            'documents.view',
+            'support.view',
+            'support.edit',
+          ],
+          createdAt: '2026-02-15T00:00:00.000Z',
+        },
+      ]);
+    }
+  }
+}
+
+export const dataRepository = new DataRepository();

@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "NFGT",
+    "slug": "nfg-transport-manager",
+    "version": "1.0.0",
+    "scheme": "nfgt",
+    "orientation": "portrait",
+    "icon": "./assets/branding/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.transportmanager.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F3EADF",
+        "foregroundImage": "./assets/branding/adaptive-icon.png"
+      },
+      "package": "com.transportmanager.app",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/branding/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/branding/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F3EADF"
+        }
+      ],
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "NFGT records your location while you are using the app so trip check-ins and delivery progress can be shared with operations and the customer."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "NFGT uses your photos to attach proof of delivery and upload required transport documents.",
+          "cameraPermission": "NFGT uses your camera to capture proof of delivery and required transport document photos."
+        }
+      ]
+    ]
+  }
+}

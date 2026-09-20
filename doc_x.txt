@@ -1,0 +1,4 @@
+Starting Metro Bundler
+
+Web Bundled 26392ms index.ts (1232 modules)
+iOS Bundled 30979ms index.ts (1381 modules)

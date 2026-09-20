@@ -1,0 +1,8 @@
+﻿.expo\web\cache\production\images\favicon\favicon-310f4418dfe6fbbac1ae6fcef6b26169bf4a20901874552754910b09049d8457-contain-transparent\favicon-48.png
+assets\adaptive-icon.png
+assets\android-icon-background.png
+assets\android-icon-foreground.png
+assets\android-icon-monochrome.png
+assets\favicon.png
+assets\icon.png
+assets\splash-icon.png

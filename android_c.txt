@@ -1,0 +1,3 @@
+npm warn "android" is being parsed as a normal command line argument.
+npm warn Unknown cli config "--platform". This will stop working in the next major version of npm.
+ConfigError: The expected package.json path: C:\transport-manager-mobile\android\package.json does not exist

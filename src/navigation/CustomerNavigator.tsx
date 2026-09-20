@@ -1,0 +1,100 @@
+import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  CustomerStackParamList,
+  CustomerTabParamList,
+} from '../types/navigation';
+import { useTheme } from '../contexts/ThemeContext';
+import { createTabBarStyles } from './createTabBarStyles';
+import Icon, { IconName } from '../components/Icon';
+import CustomerDashboard from '../screens/customer/CustomerDashboard';
+import CustomerLoads from '../screens/customer/CustomerLoads';
+import CustomerCreateLoad from '../screens/customer/CustomerCreateLoad';
+import CustomerOrders from '../screens/customer/CustomerOrders';
+import CustomerTracking from '../screens/customer/CustomerTracking';
+import CustomerTrackShipment from '../screens/customer/CustomerTrackShipment';
+import CustomerLoadDetails from '../screens/customer/CustomerLoadDetails';
+import CustomerAccount from '../screens/customer/CustomerAccount';
+import CustomerNotifications from '../screens/customer/CustomerNotifications';
+import CustomerSupport from '../screens/customer/CustomerSupport';
+
+const Tab = createBottomTabNavigator<CustomerTabParamList>();
+const Stack = createNativeStackNavigator<CustomerStackParamList>();
+
+const CustomerTabs: React.FC = () => {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  const icon = (name: IconName, focusedName: IconName) =>
+    ({ focused, color }: { focused: boolean; color: string }) => (
+      <Icon name={focused ? focusedName : name} size={23} color={color} />
+    );
+
+  return (
+    <Tab.Navigator
+      screenOptions={createTabBarStyles(
+        {
+          primary: colors.primary,
+          accent: colors.accent,
+          background: colors.background,
+          surface: colors.surface,
+          border: colors.border,
+          text: colors.text,
+          textSecondary: colors.textSecondary,
+        },
+        insets
+      )}
+    >
+      <Tab.Screen
+        name="CustomerHome"
+        component={CustomerDashboard}
+        options={{ title: 'Home', tabBarIcon: icon('home-outline', 'home') }}
+      />
+      <Tab.Screen
+        name="CustomerLoads"
+        component={CustomerLoads}
+        options={{ title: 'Loads', tabBarIcon: icon('loads-outline', 'loads') }}
+      />
+      <Tab.Screen
+        name="CustomerOrders"
+        component={CustomerOrders}
+        options={{ title: 'Orders', tabBarIcon: icon('orders-outline', 'orders') }}
+      />
+      <Tab.Screen
+        name="CustomerTracking"
+        component={CustomerTracking}
+        options={{ title: 'Tracking', tabBarIcon: icon('location', 'tracking') }}
+      />
+      <Tab.Screen
+        name="CustomerAccount"
+        component={CustomerAccount}
+        options={{ title: 'More', tabBarIcon: icon('more-outline', 'more') }}
+      />
+    </Tab.Navigator>
+  );
+};
+
+const CustomerNavigator: React.FC = () => {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="CustomerTabs" component={CustomerTabs} />
+      <Stack.Screen
+        name="CustomerCreateLoad"
+        component={CustomerCreateLoad}
+        options={{ presentation: 'modal' }}
+      />
+      <Stack.Screen name="CustomerTrackShipment" component={CustomerTrackShipment} />
+      <Stack.Screen
+        name="CustomerLoadDetails"
+        component={CustomerLoadDetails}
+        options={{ presentation: 'modal' }}
+      />
+      <Stack.Screen name="CustomerNotifications" component={CustomerNotifications} />
+      <Stack.Screen name="CustomerSupport" component={CustomerSupport} />
+    </Stack.Navigator>
+  );
+};
+
+export default CustomerNavigator;
