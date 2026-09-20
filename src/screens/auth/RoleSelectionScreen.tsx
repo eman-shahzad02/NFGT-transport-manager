@@ -6,16 +6,14 @@ import {
   TouchableOpacity,
   ScrollView,
   SafeAreaView,
-  Dimensions,
 } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { ROLE_META, ROLES } from '../../constants/roles';
 import { UserRole } from '../../types/user';
-import Logo from '../../components/brand/Logo';
+import { BrandLogo } from '../../components/brand/Logo';
 import Icon from '../../components/Icon';
 import PrimaryButton from '../../components/ui/PrimaryButton';
-
-const { width, height } = Dimensions.get('window');
+import RoleCard from '../../components/ui/RoleCard';
 
 interface RoleSelectionScreenProps {
   onRoleSelect: (role: UserRole) => void;
@@ -24,21 +22,6 @@ interface RoleSelectionScreenProps {
 const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({ onRoleSelect }) => {
   const { colors } = useTheme();
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
-
-  const getRoleColor = (role: UserRole) => {
-    switch (role) {
-      case 'admin':
-        return colors.roleAdmin;
-      case 'customer':
-        return colors.roleCustomer;
-      case 'driver':
-        return colors.roleDriver;
-      case 'transporter':
-        return colors.roleTransporter;
-      default:
-        return colors.primary;
-    }
-  };
 
   const handleContinue = () => {
     if (selectedRole) {
@@ -52,12 +35,9 @@ const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({ onRoleSelect 
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header with logo */}
+        {/* Header */}
         <View style={styles.header}>
-          <View style={styles.logoContainer}>
-            <Logo variant="full" size="lg" showWordmark={false} />
-          </View>
-          <Text style={[styles.brandName, { color: colors.text }]}>NFGT</Text>
+          <BrandLogo size="login" showWordmark={true} />
           <Text style={[styles.tagline, { color: colors.textSecondary }]}>
             Logistics & Car Recovery
           </Text>
@@ -65,60 +45,26 @@ const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({ onRoleSelect 
 
         {/* Welcome Section */}
         <View style={styles.welcomeSection}>
-          <Text style={[styles.welcomeTitle, { color: colors.text }]}>Select Your Role</Text>
+          <Text style={[styles.welcomeTitle, { color: colors.text }]}>Choose Your Role</Text>
           <Text style={[styles.welcomeSubtitle, { color: colors.textSecondary }]}>
-            Choose how you want to use the platform
+            Select how you want to continue
           </Text>
         </View>
 
-        {/* Role Selection Grid */}
-        <View style={styles.roleGrid}>
+        {/* Role Selection - single column of full-width stacked cards */}
+        <View style={styles.roleList}>
           {ROLES.map((role) => {
             const isSelected = selectedRole === role;
-            const roleColor = getRoleColor(role);
-            
-            return (
-              <TouchableOpacity
-                key={role}
-                style={[
-                  styles.roleCard,
-                  {
-                    backgroundColor: isSelected 
-                      ? `${roleColor}08` 
-                      : colors.surface,
-                    borderColor: isSelected 
-                      ? roleColor 
-                      : colors.border,
-                    borderWidth: isSelected ? 2 : 1,
-                  },
-                ]}
-                onPress={() => setSelectedRole(role)}
-                activeOpacity={0.7}
-              >
-                <View style={styles.roleCardContent}>
-                  <View style={[styles.roleIconContainer, { backgroundColor: `${roleColor}10` }]}>
-                    <Icon name={ROLE_META[role].iconName} size={28} color={roleColor} />
-                  </View>
-                  
-                  <View style={styles.roleInfo}>
-                    <Text style={[styles.roleTitle, { color: colors.text }]}>
-                      {ROLE_META[role].title}
-                    </Text>
-                    <Text
-                      style={[styles.roleDescription, { color: colors.textSecondary }]}
-                      numberOfLines={2}
-                    >
-                      {ROLE_META[role].description}
-                    </Text>
-                  </View>
 
-                  {isSelected && (
-                    <View style={[styles.checkBadge, { backgroundColor: roleColor }]}>
-                      <Icon name="check" size={12} color="#FFFFFF" />
-                    </View>
-                  )}
-                </View>
-              </TouchableOpacity>
+            return (
+              <RoleCard
+                key={role}
+                title={ROLE_META[role].title}
+                description={ROLE_META[role].description}
+                icon={ROLE_META[role].iconName}
+                selected={isSelected}
+                onPress={() => setSelectedRole(role)}
+              />
             );
           })}
         </View>
@@ -131,7 +77,7 @@ const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({ onRoleSelect 
             disabled={!selectedRole}
             style={[
               styles.continueButton,
-              !selectedRole && { opacity: 0.5 }
+              !selectedRole && { opacity: 0.5 },
             ]}
           />
         </View>
@@ -165,20 +111,12 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 32,
   },
-  logoContainer: {
-    marginBottom: 16,
-  },
-  brandName: {
-    fontSize: 42,
-    fontWeight: '800',
-    letterSpacing: 3,
-    marginBottom: 8,
-  },
   tagline: {
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: 2,
     textTransform: 'uppercase',
+    textAlign: 'center',
   },
   welcomeSection: {
     alignItems: 'center',
@@ -194,62 +132,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 22,
   },
-  roleGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-    justifyContent: 'space-between',
-    marginBottom: 32,
-  },
-  roleCard: {
-    width: (width - 64) / 2,
-    borderRadius: 20,
-    padding: 20,
-    position: 'relative',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-  },
-  roleCardContent: {
-    alignItems: 'center',
-  },
-  roleIconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  roleInfo: {
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  roleTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    marginBottom: 4,
-    textAlign: 'center',
-  },
-  roleDescription: {
-    fontSize: 12,
-    lineHeight: 16,
-    textAlign: 'center',
-  },
-  checkBadge: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+  roleList: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: 12,
   },
   buttonContainer: {
-    marginTop: 16,
+    marginTop: 32,
   },
   continueButton: {
     borderRadius: 16,

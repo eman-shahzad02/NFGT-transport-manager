@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavigationContainer, LinkingOptions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import * as SplashScreen from 'expo-splash-screen';
 import { useAuth } from '../contexts/AuthContext';
 import { RootStackParamList } from '../types/navigation';
-import SplashScreen from '../screens/auth/SplashScreen';
+import ISplashScreen from '../screens/auth/SplashScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import AdminNavigator from './AdminNavigator';
 import CustomerNavigator from './CustomerNavigator';
@@ -106,10 +107,26 @@ const linking: LinkingOptions<RootStackParamList> = {
 };
 
 const AppNavigator: React.FC = () => {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
+  const [minSplashElapsed, setMinSplashElapsed] = useState(false);
 
-  if (isLoading) {
-    return <SplashScreen />;
+  // Enforce a minimum ~2s splash on cold start, even if auth restores faster.
+  useEffect(() => {
+    const timer = setTimeout(() => setMinSplashElapsed(true), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Hide the native splash once auth is ready AND the minimum has elapsed.
+  useEffect(() => {
+    if (!authLoading && minSplashElapsed) {
+      SplashScreen.hideAsync().catch(() => {
+        // noop - splash may already be hidden in some environments
+      });
+    }
+  }, [authLoading, minSplashElapsed]);
+
+  if (authLoading || !minSplashElapsed) {
+    return <ISplashScreen />;
   }
 
   return (

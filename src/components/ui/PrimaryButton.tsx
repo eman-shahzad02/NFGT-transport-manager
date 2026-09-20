@@ -1,6 +1,15 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, View } from 'react-native';
+import {
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  View,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { Layout, TypeScale } from '../../theme/theme';
 import Icon, { IconName } from '../Icon';
 
 interface PrimaryButtonProps {
@@ -8,10 +17,14 @@ interface PrimaryButtonProps {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  style?: any;
+  style?: StyleProp<ViewStyle>;
   icon?: IconName;
 }
 
+/**
+ * Filled brand button — #8B5A2B background with white text.
+ * Used for primary CTAs (Login, Bid, Create Load, etc.).
+ */
 const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   title,
   onPress,
@@ -27,17 +40,21 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       style={[
         styles.button,
         { backgroundColor: colors.primary },
-        disabled && styles.disabled,
+        (disabled || loading) && styles.disabled,
         style,
       ]}
       onPress={onPress}
       disabled={disabled || loading}
+      activeOpacity={0.85}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: disabled || loading }}
     >
       {loading ? (
-        <ActivityIndicator color="#FFFFFF" />
+        <ActivityIndicator color="#FFFFFF" size="small" />
       ) : (
         <View style={styles.buttonContent}>
-          {icon && <Icon name={icon} size={20} color="#FFFFFF" style={styles.buttonIcon} />}
+          {!!icon && <Icon name={icon} size={18} color="#FFFFFF" style={styles.buttonIcon} />}
           <Text style={styles.buttonText}>{title}</Text>
         </View>
       )}
@@ -47,25 +64,24 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
 
 const styles = StyleSheet.create({
   button: {
-    padding: 16,
-    borderRadius: 8,
+    paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 50,
+    minHeight: 48,
+    borderRadius: Layout.buttonRadius,
   },
   buttonContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     gap: 8,
   },
   buttonIcon: {
-    marginRight: 4,
+    marginRight: 2,
   },
   buttonText: {
     color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: TypeScale.body.fontSize,
+    fontWeight: '700',
   },
   disabled: {
     opacity: 0.6,

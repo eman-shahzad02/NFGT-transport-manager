@@ -7,11 +7,29 @@ import {
   Dimensions,
 } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
-import Logo from '../../components/brand/Logo';
-import { COMPANY_SHORT_NAME, COMPANY_TAGLINE, COMPANY_FULL_NAME } from '../../constants/branding';
+import { BrandLogo } from '../../components/brand/Logo';
+import Icon from '../../components/Icon';
+import {
+  COMPANY_FULL_NAME_LINES,
+  COMPANY_TAGLINE,
+} from '../../constants/branding';
 
 const { width, height } = Dimensions.get('window');
 
+/**
+ * In-app splash screen shown while auth is restoring AND for a minimum of
+ * ~2 seconds (enforced by AppNavigator). The native splash in app.json hands
+ * off to this screen seamlessly: same warm beige background, same centred
+ * logo-full.png.
+ *
+ * Layout (per reference design):
+ *   - warm beige #F3EADF, subtle lighter gradient at top
+ *   - large centred logo-full.png (~60% width, max 280px)
+ *   - FULL company name in bold dark brown, two lines
+ *   - tagline "LOGISTICS & CAR RECOVERY" in small taupe uppercase, letter-spaced
+ *   - faint city/truck watermark at bottom (placeholder - asset missing)
+ *   - thin brown animated progress bar near the bottom
+ */
 const SplashScreen: React.FC = () => {
   const { colors } = useTheme();
   const [fadeAnim] = useState(new Animated.Value(0));
@@ -19,11 +37,10 @@ const SplashScreen: React.FC = () => {
   const [loadingProgress, setLoadingProgress] = useState(0);
 
   useEffect(() => {
-    // Entrance animation
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 800,
+        duration: 600,
         useNativeDriver: true,
       }),
       Animated.spring(scaleAnim, {
@@ -34,14 +51,14 @@ const SplashScreen: React.FC = () => {
       }),
     ]).start();
 
-    // Simulate loading progress
+    // Loading bar animates to 100% over ~2 seconds.
     const interval = setInterval(() => {
       setLoadingProgress(prev => {
         if (prev >= 100) {
           clearInterval(interval);
           return 100;
         }
-        return prev + 2;
+        return prev + 5;
       });
     }, 50);
 
@@ -50,9 +67,27 @@ const SplashScreen: React.FC = () => {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Background elements */}
-      <View style={[styles.backgroundOverlay, { backgroundColor: colors.background }]} />
-      
+      {/* Subtle lighter gradient at the top of the warm background */}
+      <View style={[styles.topGradient, { backgroundColor: colors.chrome }]} />
+
+      {/* Faint city + truck watermark at the bottom (placeholder - asset missing) */}
+      <View style={styles.watermark}>
+        <View style={styles.watermarkRow}>
+          {[...Array(5)].map((_, i) => (
+            <View
+              key={i}
+              style={[
+                styles.watermarkBuilding,
+                { opacity: 0.05, backgroundColor: colors.primaryDark },
+              ]}
+            />
+          ))}
+          <Icon name="vehicle" size={32} color={colors.primary} style={{ opacity: 0.04, marginHorizontal: 10 }} />
+          <Icon name="vehicle" size={24} color={colors.primary} style={{ opacity: 0.03, marginHorizontal: 10 }} />
+          <Icon name="vehicle" size={28} color={colors.primary} style={{ opacity: 0.04, marginHorizontal: 10 }} />
+        </View>
+      </View>
+
       {/* Main content */}
       <Animated.View
         style={[
@@ -63,58 +98,41 @@ const SplashScreen: React.FC = () => {
           },
         ]}
       >
-        {/* Logo Section */}
+        {/* Large centred logo-full.png (~60% width, capped at 280px) */}
         <View style={styles.logoSection}>
-          <View style={styles.logoContainer}>
-            <Logo variant="full" size="lg" showWordmark={false} />
-          </View>
-          
-          <Text style={[styles.brandName, { color: colors.text }]}>
-            {COMPANY_SHORT_NAME}
-          </Text>
-          
-          <Text style={[styles.tagline, { color: colors.textSecondary }]}>
-            {COMPANY_TAGLINE}
-          </Text>
+          <BrandLogo size="splash" showWordmark={false} variant="full" />
         </View>
 
-        {/* Company full name */}
+        {/* Full company name - two lines, bold dark brown */}
         <View style={styles.companySection}>
-          <Text style={[styles.companyName, { color: colors.textMuted }]}>
-            {COMPANY_FULL_NAME}
-          </Text>
+          {COMPANY_FULL_NAME_LINES.map((line, idx) => (
+            <Text
+              key={idx}
+              style={[styles.companyName, { color: colors.primaryDark }]}
+            >
+              {line}
+            </Text>
+          ))}
         </View>
 
-        {/* Tagline */}
-        <View style={styles.taglineSection}>
-          <Text style={[styles.movingForward, { color: colors.primary }]}>
-            Moving Your Business Forward
-          </Text>
-        </View>
+        {/* Tagline - small taupe uppercase, letter-spaced */}
+        <Text style={[styles.tagline, { color: colors.textSecondary }]}>
+          {COMPANY_TAGLINE}
+        </Text>
 
-        {/* Premium logistics visual elements */}
-        <View style={styles.visualElements}>
-          <View style={[styles.visualLine, { backgroundColor: `${colors.primary}20` }]} />
-          <View style={[styles.visualDot, { backgroundColor: colors.primary }]} />
-          <View style={[styles.visualLine, { backgroundColor: `${colors.primary}20` }]} />
-        </View>
-
-        {/* Loading indicator */}
-        <View style={styles.loadingSection}>
-          <View style={styles.loadingBar}>
-            <View 
+        {/* Thin brown animated progress bar near the bottom */}
+        <View style={styles.progressSection}>
+          <View style={styles.progressBar}>
+            <Animated.View
               style={[
-                styles.loadingProgress, 
-                { 
+                styles.progressFill,
+                {
                   width: `${loadingProgress}%`,
-                  backgroundColor: colors.primary 
-                }
-              ]} 
+                  backgroundColor: colors.primary,
+                },
+              ]}
             />
           </View>
-          <Text style={[styles.loadingText, { color: colors.textMuted }]}>
-            Safe. Reliable. On Time.
-          </Text>
         </View>
       </Animated.View>
     </View>
@@ -127,96 +145,73 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  backgroundOverlay: {
+  topGradient: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    bottom: 0,
+    height: height * 0.22,
+    opacity: 0.5,
+  },
+  watermark: {
+    position: 'absolute',
+    bottom: height * 0.08,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  watermarkRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 2,
+  },
+  watermarkBuilding: {
+    width: 6,
+    height: 14,
+    borderRadius: 1,
+  },
+  logoSection: {
+    alignItems: 'center',
+    marginBottom: 48,
+  },
+  companySection: {
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  companyName: {
+    fontSize: 17,
+    fontWeight: '700',
+    textAlign: 'center',
+    lineHeight: 23,
+  },
+  tagline: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 2.5,
+    textAlign: 'center',
+  },
+  progressSection: {
+    position: 'absolute',
+    bottom: 80,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
   },
   content: {
     width: '100%',
     alignItems: 'center',
     paddingHorizontal: 32,
   },
-  logoSection: {
-    alignItems: 'center',
-    marginBottom: 32,
-  },
-  logoContainer: {
-    marginBottom: 20,
-  },
-  brandName: {
-    fontSize: 48,
-    fontWeight: '800',
-    letterSpacing: 4,
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  tagline: {
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 2.5,
-    textTransform: 'uppercase',
-    textAlign: 'center',
-  },
-  companySection: {
-    marginBottom: 32,
-  },
-  companyName: {
-    fontSize: 12,
-    fontWeight: '600',
-    letterSpacing: 0.5,
-    textAlign: 'center',
-    paddingHorizontal: 20,
-  },
-  taglineSection: {
-    marginBottom: 40,
-  },
-  movingForward: {
-    fontSize: 18,
-    fontWeight: '600',
-    letterSpacing: 1,
-    textAlign: 'center',
-  },
-  visualElements: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 60,
-    gap: 12,
-  },
-  visualLine: {
-    flex: 1,
-    height: 2,
-  },
-  visualDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  loadingSection: {
-    width: '100%',
-    alignItems: 'center',
-    marginTop: 'auto',
-    marginBottom: 40,
-  },
-  loadingBar: {
-    width: width * 0.6,
+  progressBar: {
+    width: width * 0.52,
     height: 3,
-    backgroundColor: 'rgba(139, 69, 19, 0.1)',
+    backgroundColor: 'rgba(139, 90, 43, 0.1)',
     borderRadius: 2,
-    marginBottom: 16,
     overflow: 'hidden',
   },
-  loadingProgress: {
+  progressFill: {
     height: '100%',
     borderRadius: 2,
-  },
-  loadingText: {
-    fontSize: 13,
-    fontWeight: '600',
-    letterSpacing: 1.5,
-    textAlign: 'center',
   },
 });
 

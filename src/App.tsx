@@ -1,38 +1,27 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SplashScreen from 'expo-splash-screen';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { LanguageProvider } from './contexts/LanguageContext';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { AuthProvider } from './contexts/AuthContext';
 import AppNavigator from './navigation/AppNavigator';
 import AppShell from './components/ui/AppShell';
 
-// Keep the native splash screen visible until the app content is ready.
-// Per Expo docs this must be called in global scope, without awaiting,
-// so it runs before the splash screen has a chance to auto-hide.
+// Keep the native splash screen visible until the in-app splash
+// (managed by AppNavigator, which enforces a minimum ~2s display)
+// is ready to hand off.
 SplashScreen.preventAutoHideAsync().catch(() => {
   // noop - splash may already be hidden in some environments
 });
 
 /**
- * Mounts once the ThemeProvider has finished loading stored preferences
- * (it gates its children while loading). We then wait for the auth
- * session to restore before hiding the splash screen, so the user never
- * sees a white flash or a theme flicker.
+ * Mounts the whole provider tree. SplashScreen timing (min 2s + auth ready)
+ * is handled by AppNavigator so the native and in-app splashes hand off
+ * seamlessly.
  */
 const Root: React.FC = () => {
-  const { isLoading } = useAuth();
-
-  useEffect(() => {
-    if (!isLoading) {
-      SplashScreen.hideAsync().catch(() => {
-        // noop - nothing to hide
-      });
-    }
-  }, [isLoading]);
-
   return (
     <AppShell>
       <StatusBar style="dark" />

@@ -54,14 +54,14 @@ interface FleetOptionDef {
 const FLEET_OPTIONS: FleetOptionDef[] = [
   {
     key: 'individual',
-    title: 'Single Fleet',
+    title: 'Individual / Single Fleet',
     subtitle: 'Owner Operator',
     description: 'For individuals managing their own truck.',
     art: 'single',
   },
   {
     key: 'fleet',
-    title: 'Multiple Fleet',
+    title: 'Fleet Owner / Multiple Fleet',
     subtitle: 'Fleet Company',
     description: 'For companies managing multiple trucks.',
     art: 'fleet',

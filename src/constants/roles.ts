@@ -13,25 +13,25 @@ export const ROLE_META: Record<UserRole, {
     label: 'Owner',
     title: 'Admin / Owner',
     iconName: 'admin',
-    description: 'Platform control, finance and operations',
+    description: 'Manage operations, users, finance and reports',
   },
   customer: {
     label: 'Customer',
     title: 'Customer',
     iconName: 'customers-outline',
-    description: 'Book, track and pay for shipments',
+    description: 'Create loads, track orders and manage shipments',
   },
   driver: {
     label: 'Driver',
     title: 'Driver',
     iconName: 'driver',
-    description: 'Jobs, trips, POD and earnings',
+    description: 'View trips, track routes and manage earnings',
   },
   transporter: {
     label: 'Fleet',
     title: 'Transporter / Fleet',
     iconName: 'transporter',
-    description: 'Fleet, drivers, quotations and trips',
+    description: 'Bid on loads, manage fleet and grow your business',
   },
 };
 

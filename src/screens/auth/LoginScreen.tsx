@@ -14,12 +14,14 @@ import {
 } from 'react-native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { ROLE_META, DEMO_USERS, ROLES } from '../../constants/roles';
+import { ROLE_META, DEMO_USERS } from '../../constants/roles';
+import { COMPANY_TAGLINE } from '../../constants/branding';
 import { TransporterType, UserRole } from '../../types/user';
 import { setTransporterType } from '../../services/transporterTypeService';
-import Logo from '../../components/brand/Logo';
+import { validateEmail } from '../../utils/validation';
+import { BrandLogo } from '../../components/brand/Logo';
 import Icon from '../../components/Icon';
-import FormInput from '../../components/forms/FormInput';
+import InputField from '../../components/ui/InputField';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import RoleSelectionScreen from './RoleSelectionScreen';
 import TransporterOnboarding from '../transporter/TransporterOnboarding';
@@ -31,7 +33,8 @@ const LoginScreen: React.FC = () => {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   // Pre-login fleet-type step (Transporter / Fleet only). Keeps the chosen
@@ -61,13 +64,25 @@ const LoginScreen: React.FC = () => {
   };
 
   const handleLogin = async () => {
-    if (!selectedRole) {
-      Alert.alert('Role Required', 'Please select your role to continue');
-      return;
+    // Inline validation: clear errors, then validate each field.
+    setEmailError('');
+    setPasswordError('');
+
+    const emailValid = validateEmail(email);
+    const passwordValid = password.trim().length === 0 ? 'Password is required' : null;
+
+    if (emailValid) {
+      setEmailError(emailValid);
+    }
+    if (passwordValid) {
+      setPasswordError(passwordValid);
     }
 
-    if (!email || !password) {
-      Alert.alert('Missing Information', 'Please enter both email and password');
+    if (emailValid || passwordValid) {
+      return;
+    }
+    if (!selectedRole) {
+      Alert.alert('Role Required', 'Please select your role to continue');
       return;
     }
 
@@ -156,12 +171,9 @@ const LoginScreen: React.FC = () => {
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
-            {/* Header with logo */}
+            {/* Header */}
             <View style={styles.header}>
-              <View style={styles.logoContainer}>
-                <Logo variant="full" size="lg" showWordmark={false} />
-              </View>
-              <Text style={[styles.brandName, { color: colors.text }]}>NFGT</Text>
+              <BrandLogo size="login" showWordmark={true} />
               <Text style={[styles.tagline, { color: colors.textSecondary }]}>
                 Logistics & Car Recovery
               </Text>
@@ -169,9 +181,9 @@ const LoginScreen: React.FC = () => {
 
             {/* Welcome Section */}
             <View style={styles.welcomeSection}>
-              <Text style={[styles.welcomeTitle, { color: colors.text }]}>Welcome Back!</Text>
+              <Text style={[styles.welcomeTitle, { color: colors.text }]}>Welcome Back</Text>
               <Text style={[styles.welcomeSubtitle, { color: colors.textSecondary }]}>
-                Sign in to manage your logistics operations
+                Sign in to your NFGT account
               </Text>
             </View>
 
@@ -203,35 +215,30 @@ const LoginScreen: React.FC = () => {
               <Text style={[styles.formTitle, { color: colors.text }]}>
                 Sign in as {ROLE_META[selectedRole!].title}
               </Text>
-              
-              <FormInput
-                label="Email or Phone Number"
+
+              <InputField
+                icon="profile"
                 value={email}
                 onChangeText={setEmail}
-                placeholder="Enter your email or phone number"
+                placeholder="Email or Mobile Number"
                 autoCapitalize="none"
-                keyboardType="email-address"
+                keyboardType="default"
+                error={emailError}
+                onSubmitEditing={() => {}}
               />
 
               <View style={styles.passwordWrap}>
-                <FormInput
-                  label="Password"
+                <InputField
+                  icon="lock"
                   value={password}
                   onChangeText={setPassword}
-                  placeholder="Enter your password"
-                  secureTextEntry={!showPassword}
+                  placeholder="Password"
+                  password
+                  autoCapitalize="none"
+                  autoComplete="password"
+                  error={passwordError}
+                  onSubmitEditing={handleLogin}
                 />
-                <TouchableOpacity
-                  style={styles.eyeButton}
-                  onPress={() => setShowPassword(!showPassword)}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                >
-                  <Icon
-                    name={showPassword ? 'eye-off' : 'eye'}
-                    size={20}
-                    color={colors.textMuted}
-                  />
-                </TouchableOpacity>
               </View>
 
               <View style={styles.formActions}>
@@ -265,7 +272,7 @@ const LoginScreen: React.FC = () => {
               </View>
 
               <PrimaryButton
-                title={isLoading ? 'Signing In...' : 'Sign In'}
+                title={isLoading ? 'Logging In...' : 'Login'}
                 onPress={handleLogin}
                 loading={isLoading}
                 style={styles.signInButton}
@@ -289,14 +296,14 @@ const LoginScreen: React.FC = () => {
                 <TouchableOpacity
                   onPress={() =>
                     Alert.alert(
-                      'Sign Up',
+                      'Register',
                       'New accounts are provisioned by the NFGT administrator. Please contact support@nfgt.pk to request access.'
                     )
                   }
                   activeOpacity={0.7}
                 >
                   <Text style={[styles.signUpLink, { color: colors.primary }]}>
-                    Sign Up
+                    Register
                   </Text>
                 </TouchableOpacity>
               </View>
