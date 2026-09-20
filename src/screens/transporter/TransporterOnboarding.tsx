@@ -1,35 +1,27 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Pressable,
-  ActivityIndicator,
-  useWindowDimensions,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import { TransporterType } from '../../types/user';
-import Logo from '../../components/brand/Logo';
+import { BrandLogo } from '../../components/brand/Logo';
 import Icon from '../../components/Icon';
-import { Shadows } from '../../theme/theme';
-import FleetArtwork, { FleetArtVariant } from '../../components/illustrations/FleetArtwork';
+import PrimaryButton from '../../components/ui/PrimaryButton';
+import { COMPANY_SHORT_NAME, COMPANY_TAGLINE } from '../../constants/branding';
+import TruckArtwork, { TruckFleetArtwork } from '../../components/illustrations/TruckArtwork';
+import { Layout, Typography } from '../../theme/theme';
 
 /**
- * Transporter onboarding — operating type selection ("How do you operate?").
+ * Transporter onboarding — transporter type selection.
  *
- * "YOUR JOURNEY STARTS HERE": every transporter picks between running a
- * business fleet (Multiple Fleet) or operating a single truck (Single Fleet).
- * The choice drives the whole panel (bottom navigation, home quick actions,
- * fleet vs my-truck screens).
+ * The approved "brand sheet" design: a quiet beige top area with the NFGT
+ * emblem, wordmark and tagline, then an ivory bottom sheet that fills the rest
+ * of the screen. The sheet holds ONLY a compact header row, the "Are you
+ * a..." prompt, two equal side-by-side role cards (flat truck artwork drawn
+ * straight onto the card — no panel, no chips, no radio circles) and a
+ * bottom-pinned Continue button that is never dimmed. Tapping Continue without
+ * a choice shows a small inline "Select a role to continue" message instead.
  *
- * UX note: the two choices render as COMPACT side-by-side visual cards —
- * NFGT vector artwork on top, title + one-line description below, no feature
- * lists. The whole card is the tap target; selection is shown with the NFGT
- * golden accent border plus a circular check indicator. Content is centered
- * into a phone-sized column so it never stretches into a desktop-wide form.
  * Only the presentation lives here — type mapping, persistence and navigation
  * stay owned by the caller / TransporterNavigator and are intentionally
  * untouched.
@@ -45,36 +37,35 @@ type FleetType = TransporterType;
 interface FleetOptionDef {
   key: FleetType;
   title: string;
-  subtitle: string;
   description: string;
-  /** Vector illustration variant rendered inside the card. */
-  art: FleetArtVariant;
+  /** Truck illustration drawn on the card: one truck or a three-truck trio. */
+  art: 'single' | 'trio';
 }
 
 const FLEET_OPTIONS: FleetOptionDef[] = [
   {
     key: 'individual',
     title: 'Individual / Single Fleet',
-    subtitle: 'Owner Operator',
-    description: 'For individuals managing their own truck.',
+    description: 'One truck. You can drive it yourself.',
     art: 'single',
   },
   {
     key: 'fleet',
     title: 'Fleet Owner / Multiple Fleet',
-    subtitle: 'Fleet Company',
-    description: 'For companies managing multiple trucks.',
-    art: 'fleet',
+    description: 'Multiple trucks and drivers.',
+    art: 'trio',
   },
 ];
 
-/** Mobile-first onboarding width — content stays phone-sized on web/tablet. */
-const CONTENT_MAX_WIDTH = 520;
-const HORIZONTAL_PADDING = 20;
 /** Gap between the two side-by-side cards. */
-const CARD_GAP = 12;
-/** Cards never grow beyond this, even on wide web/tablet screens. */
-const CARD_MAX_WIDTH = 190;
+const CARD_GAP = 10;
+/** Horizontal card padding — the truck artwork must fit inside it. */
+const CARD_PADDING_X = 8;
+/** Illustration height — ~70px, squeezed only on genuinely narrow cards. */
+const ART_MAX_HEIGHT = 70;
+const ART_MIN_HEIGHT = 56;
+/** Truck drawing aspect (viewBox 0 0 130 62) used to fit narrow cards. */
+const TRUCK_ASPECT = 62 / 130;
 
 const TransporterOnboarding: React.FC<{
   /** Called with the chosen type; the navigator swaps to the tab layout. */
@@ -95,18 +86,26 @@ const TransporterOnboarding: React.FC<{
   const { width: windowWidth } = useWindowDimensions();
   const [selected, setSelected] = useState<TransporterType | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showHint, setShowHint] = useState(false);
 
-  // Compact side-by-side card sizing: ~45-48% of a phone's width, capped so
-  // cards never balloon on wide screens; stack only on genuinely narrow ones.
-  const contentWidth = Math.min(windowWidth, CONTENT_MAX_WIDTH) - HORIZONTAL_PADDING * 2;
-  const stacked = contentWidth < 280;
-  const cardWidth = stacked
-    ? Math.min(contentWidth, 260)
-    : Math.min((contentWidth - CARD_GAP) / 2, CARD_MAX_WIDTH);
-  const artSize = Math.round(Math.min(Math.max(cardWidth * 0.6, 100), 124));
+  // Truck artwork height: ~70px, squeezed only when a narrow card could not
+  // fit the 130-unit-wide drawing without clipping.
+  const containerWidth = Math.min(windowWidth, Layout.contentMaxWidth);
+  const cardInnerWidth =
+    (containerWidth - Layout.screenPadding * 2 - CARD_GAP) / 2 - CARD_PADDING_X * 2;
+  const artHeight = Math.min(
+    ART_MAX_HEIGHT,
+    Math.max(ART_MIN_HEIGHT, Math.round(cardInnerWidth * TRUCK_ASPECT))
+  );
 
   const handleContinue = async () => {
-    if (!selected || saving) return;
+    if (saving) return;
+    if (!selected) {
+      // The button never looks faded/disabled — tapping it without a choice
+      // just asks for one with a small inline message.
+      setShowHint(true);
+      return;
+    }
     setSaving(true);
     try {
       await onSelect(selected);
@@ -122,101 +121,80 @@ const TransporterOnboarding: React.FC<{
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingBottom: 24 + insets.bottom }]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
+      {/* Brand area — beige, centred, quiet. */}
+      <View style={styles.brandArea}>
+        {/* Full NFGT emblem via the one shared logo component. */}
+        <BrandLogo size="header" showWordmark={false} />
+        <Text style={[styles.brandName, { color: colors.primaryDark }]}>
+          {COMPANY_SHORT_NAME}
+        </Text>
+        <Text style={[styles.brandTagline, { color: colors.textSecondary }]}>
+          {COMPANY_TAGLINE}
+        </Text>
+      </View>
+
+      {/* Bottom sheet — ivory, fills the rest of the screen. */}
+      <View
+        style={[
+          styles.sheet,
+          { backgroundColor: colors.surface, paddingBottom: 16 + insets.bottom },
+        ]}
       >
-        {/* Top app area */}
-        <View style={styles.header}>
-          {onBack && (
+        <View style={styles.sheetHeader}>
+          {!!onBack && (
             <Pressable
-              style={({ pressed }) => [
-                styles.backButton,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-                pressed && styles.backButtonPressed,
-              ]}
               onPress={onBack}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityRole="button"
               accessibilityLabel="Back to panel selection"
+              style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
             >
-              <Icon name="back" size={18} color={colors.textSecondary} />
+              <Icon name="back" size={20} color={colors.primaryDark} />
             </Pressable>
           )}
-          <Logo size="md" />
-        </View>
-
-        {/* Title block — compact */}
-        <View style={styles.titleBlock}>
-          <Text style={[styles.eyebrow, { color: colors.accent }]}>Transporter Setup</Text>
-          <Text style={[styles.title, { color: colors.text }]}>How do you operate?</Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Choose the option that best matches your transport business.
+          <Text style={[styles.sheetTitle, { color: colors.primaryDark }]}>
+            Transporter setup
           </Text>
-          <View style={styles.progressRow} accessibilityLabel="Step 1 of 3">
-            <View style={[styles.progressDot, { backgroundColor: colors.accent }]} />
-            <View style={[styles.progressDash, { backgroundColor: colors.border }]} />
-            <View
-              style={[styles.progressDot, styles.progressDotIdle, { borderColor: colors.border }]}
-            />
-            <View style={[styles.progressDash, { backgroundColor: colors.border }]} />
-            <View
-              style={[styles.progressDot, styles.progressDotIdle, { borderColor: colors.border }]}
-            />
-            <Text style={[styles.stepText, { color: colors.textMuted }]}>Step 1 of 3</Text>
-          </View>
         </View>
 
-        {/* Compact operating type cards — side-by-side on phones */}
-        <View style={[styles.cardsRow, stacked && styles.cardsStacked, { gap: CARD_GAP }]}>
+        {/* Prompt: muted lead-in + strong question. */}
+        <Text style={styles.prompt}>
+          <Text style={{ color: colors.textSecondary }}>Select role, </Text>
+          <Text style={[styles.promptStrong, { color: colors.primaryDark }]}>Are you a...</Text>
+        </Text>
+
+        {/* Two equal role cards — flat trucks drawn directly on the card. */}
+        <View style={styles.cardsRow}>
           {FLEET_OPTIONS.map(option => {
             const active = selected === option.key;
             return (
               <Pressable
                 key={option.key}
-                onPress={() => setSelected(option.key)}
+                onPress={() => {
+                  setSelected(option.key);
+                  setShowHint(false);
+                }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
-                accessibilityLabel={`${option.title} - ${option.subtitle}`}
-                accessibilityHint="Double tap to select this operating type"
+                accessibilityLabel={`${option.title}. ${option.description}`}
+                accessibilityHint="Double tap to select this transporter type"
                 style={({ pressed }) => [
                   styles.card,
-                  { width: cardWidth },
-                  active
-                    ? [
-                        { ...Shadows.medium, shadowColor: colors.accent },
-                        {
-                          backgroundColor: colors.surfaceLight,
-                          borderColor: colors.accent,
-                          borderWidth: 2,
-                        },
-                      ]
-                    : [
-                        Shadows.small,
-                        {
-                          backgroundColor: colors.surface,
-                          borderColor: colors.border,
-                          borderWidth: 1,
-                        },
-                      ],
                   pressed && styles.cardPressed,
+                  {
+                    backgroundColor: active ? colors.selectedCard : colors.surfaceLight,
+                    borderColor: active ? colors.primary : colors.border,
+                    borderWidth: active ? 2 : 1,
+                  },
                 ]}
               >
-                {active && (
-                  <View style={[styles.checkBadge, { backgroundColor: colors.accent }]}>
-                    <Icon name="check" size={12} color="#FFFFFF" />
-                  </View>
+                {option.art === 'single' ? (
+                  <TruckArtwork cabColor={colors.primary} height={artHeight} />
+                ) : (
+                  <TruckFleetArtwork height={artHeight} />
                 )}
-                <FleetArtwork variant={option.art} size={artSize} />
-                <Text style={[styles.cardTitle, { color: colors.text }]}>{option.title}</Text>
-                <Text
-                  style={[
-                    styles.cardSubtitle,
-                    { color: active ? colors.accent : colors.textMuted },
-                  ]}
-                >
-                  {option.subtitle}
+                <Text numberOfLines={2} style={[styles.cardTitle, { color: colors.text }]}>
+                  {option.title}
                 </Text>
                 <Text style={[styles.cardDesc, { color: colors.textSecondary }]}>
                   {option.description}
@@ -225,208 +203,126 @@ const TransporterOnboarding: React.FC<{
             );
           })}
         </View>
-        {/* Compact bottom CTA section */}
-        <View style={styles.ctaArea}>
-          <Pressable
-            onPress={handleContinue}
-            disabled={!selected || saving}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !selected || saving }}
-            accessibilityLabel={
-              selected
-                ? `Continue with ${selected === 'individual' ? 'Single Fleet' : 'Multiple Fleet'}`
-                : 'Select an operating type to continue'
-            }
-            style={({ pressed }) => [
-              styles.cta,
-              {
-                backgroundColor: colors.primary,
-                opacity: !selected || saving ? 0.5 : pressed ? 0.9 : 1,
-              },
-            ]}
-          >
-            {saving ? (
-              <>
-                <ActivityIndicator color="#FFFFFF" size="small" />
-                <Text style={styles.ctaText}>Setting up...</Text>
-              </>
-            ) : (
-              <>
-                <Text style={styles.ctaText}>Continue</Text>
-                <Icon name="arrow-right" size={18} color="#FFFFFF" />
-              </>
-            )}
-          </Pressable>
-          <View style={styles.helperRow}>
-            <Icon name="info" size={12} color={colors.textMuted} />
-            <Text style={[styles.helperText, { color: colors.textMuted }]}>
-              You can update this later in Settings.
-            </Text>
-          </View>
-        </View>
-      </ScrollView>
+
+        {/* Empty space — the Continue button stays pinned to the sheet bottom. */}
+        <View style={styles.spacer} />
+
+        {showHint && !selected && (
+          <Text style={[styles.hint, { color: colors.textSecondary }]}>
+            Select a role to continue
+          </Text>
+        )}
+
+        {/* Always solid — never dimmed; no choice → inline hint instead. */}
+        <PrimaryButton
+          title="Continue"
+          icon="arrow-right"
+          onPress={handleContinue}
+          textColor={colors.surface}
+          style={styles.cta}
+        />
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  // Centered phone-width column — prevents full-desktop stretch on Expo Web.
-  scroll: {
-    flexGrow: 1,
-    width: '100%',
-    maxWidth: CONTENT_MAX_WIDTH,
-    alignSelf: 'center',
-    paddingHorizontal: HORIZONTAL_PADDING,
-    paddingTop: 12,
-  },
-  header: {
-    position: 'relative',
+  // Brand area — generous air, everything centred.
+  brandArea: {
     alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 40,
-    marginBottom: 14,
+    paddingTop: 20,
+    paddingBottom: 22,
+  },
+  brandName: {
+    fontSize: 20,
+    fontWeight: Typography.fontWeight.medium,
+    marginTop: 10,
+  },
+  brandTagline: {
+    fontSize: 11,
+    letterSpacing: 1,
+    marginTop: 4,
+  },
+  // Bottom sheet — ivory, fills the rest of the screen.
+  sheet: {
+    flex: 1,
+    borderTopLeftRadius: Layout.sheetRadius,
+    borderTopRightRadius: Layout.sheetRadius,
+    paddingHorizontal: Layout.screenPadding,
+    paddingTop: 18,
+  },
+  sheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   backButton: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
+    width: 32,
+    height: 32,
+    marginLeft: -8,
+    marginRight: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backButtonPressed: {
+  pressed: {
     opacity: 0.7,
   },
-  titleBlock: {
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  eyebrow: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '800',
-    lineHeight: 32,
-    letterSpacing: -0.3,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: 14,
-    lineHeight: 19,
-    marginTop: 6,
-    textAlign: 'center',
-    maxWidth: 320,
-  },
-  progressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  progressDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  progressDotIdle: {
-    backgroundColor: 'transparent',
-    borderWidth: 1.5,
-  },
-  progressDash: {
-    width: 12,
-    height: 2,
-    borderRadius: 1,
-    marginHorizontal: 3,
-  },
-  stepText: {
-    fontSize: 10.5,
+  sheetTitle: {
+    fontSize: 15,
     fontWeight: '600',
-    letterSpacing: 0.3,
-    marginLeft: 8,
   },
+  prompt: {
+    marginTop: 26,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  promptStrong: {
+    fontWeight: Typography.fontWeight.medium,
+  },
+  // Two equal cards, 10px apart, 14px under the prompt.
   cardsRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'stretch',
-  },
-  cardsStacked: {
-    flexDirection: 'column',
-    alignItems: 'center',
+    gap: CARD_GAP,
+    marginTop: 14,
   },
   card: {
-    borderRadius: 18,
-    paddingTop: 18,
-    paddingHorizontal: 12,
-    paddingBottom: 16,
+    flex: 1,
+    borderRadius: Layout.cardRadius,
+    paddingVertical: 14,
+    paddingHorizontal: CARD_PADDING_X,
     alignItems: 'center',
   },
   cardPressed: {
     transform: [{ scale: 0.98 }],
   },
-  checkBadge: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  // Title may wrap to 2 lines; identical min-height keeps both cards aligned.
   cardTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-    marginTop: 14,
-    textAlign: 'center',
-  },
-  cardSubtitle: {
-    fontSize: 10.5,
-    fontWeight: '700',
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
-    marginTop: 3,
+    marginTop: 10,
+    fontSize: 14,
+    lineHeight: 19,
+    minHeight: 38,
+    fontWeight: Typography.fontWeight.medium,
     textAlign: 'center',
   },
   cardDesc: {
-    fontSize: 11.5,
-    lineHeight: 15.5,
-    marginTop: 8,
+    marginTop: 4,
+    fontSize: 11,
+    lineHeight: 15,
     textAlign: 'center',
   },
-  ctaArea: {
-    marginTop: 20,
+  // Empty space — pushes the button to the bottom of the sheet.
+  spacer: {
+    flex: 1,
+    minHeight: 16,
+  },
+  hint: {
+    fontSize: 11,
+    lineHeight: 15,
+    textAlign: 'center',
+    marginBottom: 8,
   },
   cta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    minHeight: 54,
-    borderRadius: 15,
-  },
-  ctaText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  helperRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    marginTop: 10,
-  },
-  helperText: {
-    fontSize: 11,
-    lineHeight: 14,
+    width: '100%',
   },
 });
 

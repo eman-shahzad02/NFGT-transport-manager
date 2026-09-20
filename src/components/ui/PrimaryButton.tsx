@@ -19,6 +19,8 @@ interface PrimaryButtonProps {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   icon?: IconName;
+  /** Label + icon colour. Defaults to white; pass a theme token for a tint (e.g. ivory). */
+  textColor?: string;
 }
 
 /**
@@ -32,6 +34,7 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   disabled = false,
   style,
   icon,
+  textColor = '#FFFFFF',
 }) => {
   const { colors } = useTheme();
 
@@ -54,8 +57,8 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
         <ActivityIndicator color="#FFFFFF" size="small" />
       ) : (
         <View style={styles.buttonContent}>
-          {!!icon && <Icon name={icon} size={18} color="#FFFFFF" style={styles.buttonIcon} />}
-          <Text style={styles.buttonText}>{title}</Text>
+          {!!icon && <Icon name={icon} size={18} color={textColor} style={styles.buttonIcon} />}
+          <Text style={[styles.buttonText, { color: textColor }]}>{title}</Text>
         </View>
       )}
     </TouchableOpacity>
