@@ -18,10 +18,25 @@
 import type { ImageSourcePropType } from 'react-native';
 
 export const COMPANY_SHORT_NAME = 'NFGT';
+/**
+ * Exact legal name as it must appear in the splash screen and the app data.
+ * Keep the "- LLC" suffix exactly.
+ */
 export const COMPANY_FULL_NAME =
-  'New Faisalabad General Transport and Car Recovery - LLC';
+  'New Faisalabad General Transport & Car Recovery - LLC';
+/**
+ * Same name split for the splash screen so it renders as two centred lines
+ * without ever hardcoding the strings inside a screen.
+ */
+export const COMPANY_FULL_NAME_LINES = [
+  'New Faisalabad General Transport',
+  '& Car Recovery - LLC',
+] as const;
+/** Lowercase tagline; the splash upper-cases it with letter spacing. */
 export const COMPANY_TAGLINE = 'LOGISTICS & CAR RECOVERY';
-export const COMPANY_SLOGAN = 'Moving Your Business Forward';
+/** Human-readable tagline shown beside the header wordmark. */
+export const COMPANY_TAGLINE_DISPLAY = 'Logistics & Car Recovery';
+export const COMPANY_SLOGAN = 'Reliable Transport for Your Business';
 // Generic description only.
 export const APP_DESCRIPTION = 'Professional Logistics Management';
 
@@ -45,6 +60,21 @@ export const COMPANY_LOGO: ImageSourcePropType = require('../../assets/branding/
 export const COMPANY_LOGO_MARK: ImageSourcePropType = require('../../assets/branding/logo-mark.png');
 
 /**
+ * Optional hero artwork for the Customer / Driver home banners.
+ * NOTE: `assets/branding/hero-truck.jpg` is NOT present in the repository yet.
+ * `HERO_ARTWORK` stays undefined until the file is added; `HeroBanner` then
+ * renders a warm brown gradient placeholder instead of a broken image. Once
+ * you drop the file in, uncomment the require below and the banner picks it up
+ * with no other change.
+ */
+export const HERO_ARTWORK: ImageSourcePropType | undefined = undefined;
+// export const HERO_ARTWORK: ImageSourcePropType =
+//   require('../../assets/branding/hero-truck.jpg');
+
+/** True when the hero photograph is available (used for the honest UI label). */
+export const HAS_HERO_ARTWORK = HERO_ARTWORK !== undefined;
+
+/**
  * Mirror of the paths declared in `app.json` so the asset locations live in
  * exactly one documented place. `app.json` cannot read TypeScript, so keep
  * these strings in sync with the files in `assets/branding/`.
@@ -53,6 +83,7 @@ export const BRAND_ASSETS = {
   appIcon: './assets/branding/icon.png',
   adaptiveIcon: './assets/branding/adaptive-icon.png',
   splashIcon: './assets/branding/splash-icon.png',
+  heroTruck: './assets/branding/hero-truck.jpg',
 } as const;
 
 /**

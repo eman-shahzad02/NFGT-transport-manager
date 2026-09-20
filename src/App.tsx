@@ -7,6 +7,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import AppNavigator from './navigation/AppNavigator';
+import AppShell from './components/ui/AppShell';
 
 // Keep the native splash screen visible until the app content is ready.
 // Per Expo docs this must be called in global scope, without awaiting,
@@ -33,10 +34,10 @@ const Root: React.FC = () => {
   }, [isLoading]);
 
   return (
-    <>
-      <StatusBar style="auto" />
+    <AppShell>
+      <StatusBar style="dark" />
       <AppNavigator />
-    </>
+    </AppShell>
   );
 };
 

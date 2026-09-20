@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { Layout, TypeScale } from '../../theme/theme';
 
 export interface TabItem {
   label: string;
@@ -15,6 +16,11 @@ interface SegmentedTabsProps {
   style?: any;
 }
 
+/**
+ * Segmented control (All / Spot / Contract). The active pill is filled with the
+ * brand brown and white text; inactive pills are transparent with taupe text.
+ * Fully rounded, per the reference design.
+ */
 const SegmentedTabs: React.FC<SegmentedTabsProps> = ({
   tabs,
   activeTab,
@@ -43,7 +49,7 @@ const SegmentedTabs: React.FC<SegmentedTabsProps> = ({
               },
             ]}
             onPress={() => onChange(tab.value)}
-            activeOpacity={0.7}
+            activeOpacity={0.75}
             accessibilityLabel={tab.label}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
@@ -55,9 +61,7 @@ const SegmentedTabs: React.FC<SegmentedTabsProps> = ({
               ]}
             >
               {tab.label}
-              {tab.count !== undefined && tab.count > 0
-                ? ` (${tab.count})`
-                : ''}
+              {tab.count !== undefined && tab.count > 0 ? ` (${tab.count})` : ''}
             </Text>
           </TouchableOpacity>
         );
@@ -68,21 +72,22 @@ const SegmentedTabs: React.FC<SegmentedTabsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 16,
+    paddingHorizontal: Layout.screenPadding,
     paddingVertical: 8,
     gap: 8,
+    alignItems: 'center',
   },
   tab: {
     paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 9,
+    borderRadius: Layout.chipRadius,
     borderWidth: 1,
-    minHeight: 40,
+    minHeight: 38,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tabText: {
-    fontSize: 14,
+    fontSize: TypeScale.body.fontSize,
     fontWeight: '600',
   },
 });

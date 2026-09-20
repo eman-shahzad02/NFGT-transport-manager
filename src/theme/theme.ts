@@ -7,26 +7,54 @@ const { width, height } = RNDimensions.get('window');
 // Accent: complementary golden-orange for CTAs | Neutral backgrounds for premium feel
 export const Colors = {
   light: {
-    // NFGT light palette - derived from the official logo artwork
-    // (taupe wings + golden-brown tower stonework on warm cream stock).
-    primary: '#8B5A2B', // Golden-brown from the clock tower - buttons & active tabs
-    primaryDark: '#6B4420', // Pressed / darker shade of the primary
-    primaryLight: '#A9743C', // Lighter golden-brown for highlights
-    secondary: '#71655A', // Taupe from the logo wings
-    accent: '#A9743C', // Warm gold accent for chips, badges and secondary CTAs
+    // ------------------------------------------------------------------
+    // NFGT light palette — EXACT tokens from the approved reference design.
+    // Light, premium, warm. No bright orange anywhere.
+    // ------------------------------------------------------------------
+    /** Buttons, active tab, "Bid" button. */
+    primary: '#8B5A2B',
+    /** Admin KPI strip, dark banners, role icon tiles. Also the pressed state. */
+    primaryDark: '#5B3E22',
+    /** Lighter golden-brown for highlights. */
+    primaryLight: '#A9743C',
+    /** Taupe from the logo wings — borders / muted accents. */
+    secondary: '#71655A',
+    /** Warm gold accent for chips, badges and secondary CTAs. */
+    accent: '#A9743C',
     // Warm neutral surfaces
-    background: '#F3EADF', // Cream page background
-    surface: '#FBF7F1', // Soft cream cards
-    surfaceLight: '#FFFFFF', // White inputs and selected states
-    text: '#33291F', // Deep warm brown for primary text
-    textSecondary: '#71655A', // Taupe for secondary text
-    textMuted: '#9A8B7C', // Lighter taupe for muted text
-    border: '#E6D9C8', // Warm sand borders
-    // Role-specific colors for premium cards (light theme)
-    roleAdmin: '#7A5C3E', // Warm brown for Admin
-    roleCustomer: '#5F7A5A', // Muted olive for Customer
-    roleDriver: '#546E7A', // Muted blue-grey for Driver
-    roleTransporter: '#A9743C', // Warm gold for Transporter
+    /** Page background. */
+    background: '#F3EADF',
+    /** Card / sheet background. */
+    surface: '#FBF7F1',
+    /** White inputs and selected states. */
+    surfaceLight: '#FFFFFF',
+    /** Primary text. */
+    text: '#3A2A1A',
+    /** Secondary / muted taupe text. */
+    textSecondary: '#8C7B6A',
+    /** Lightest taupe for captions and hints. */
+    textMuted: '#A79A8A',
+    /** Warm sand borders. */
+    border: '#E6D9C8',
+    /** Ivory tab bar / header background (reference: warm off-white). */
+    chrome: '#FCF9F4',
+    /** Beige page backdrop shown OUTSIDE the centred app column on web. */
+    backdrop: '#EBDFCE',
+    /** Soft gold/beige chip fill with brown text (In Progress, Spot Bid, Contract). */
+    chipBackground: '#F1E3CD',
+    chipBorder: '#E3D0B4',
+    chipText: '#8B5A2B',
+    /** Deep-brown rounded-square icon tile used on role cards and banners. */
+    roleTile: '#5B3E22',
+    /** Small icon-tile tints only (never used as a main colour). */
+    tintSuccess: '#EAF1EA',
+    tintInfo: '#E9EDF1',
+    tintWarning: '#F7EADD',
+    // Role-specific accent colors (kept warm — deep brown tiles come from roleTile)
+    roleAdmin: '#5B3E22',
+    roleCustomer: '#7A6A52',
+    roleDriver: '#6B7A6E',
+    roleTransporter: '#8B5A2B',
     // Semantic colors
     error: '#B23A2E',
     warning: '#96661A',
@@ -58,6 +86,21 @@ export const Colors = {
     warning: '#F6E05E',
     success: '#68D391',
     info: '#63B3ED',
+    // ------------------------------------------------------------------
+    // Structural counterparts of the light-only design tokens above.
+    // Dark mode is disabled (see ThemeContext), but keeping the same key set
+    // means `Colors.dark` stays structurally compatible with `Colors.light`,
+    // so flipping the single enable flag still type-checks.
+    // ------------------------------------------------------------------
+    chrome: '#1A1815',
+    backdrop: '#0A0908',
+    chipBackground: '#3A2E22',
+    chipBorder: '#4A3B2B',
+    chipText: '#D4A84A',
+    roleTile: '#2C2A26',
+    tintSuccess: '#1E2A22',
+    tintInfo: '#1C2229',
+    tintWarning: '#2A2119',
   },
 };
 
@@ -118,6 +161,29 @@ export const Spacing = {
   xxl: 48,
 };
 
+/**
+ * Layout tokens.
+ *
+ * `screenPadding` is the ONE horizontal padding every screen uses, so all
+ * screens line up edge to edge. `contentMaxWidth` is the phone-width column
+ * Expo Web centres the whole app inside (see `AppShell`), which also keeps
+ * the header and the bottom tab bar on exactly the same width as the content.
+ */
+export const Layout = {
+  /** Horizontal screen padding — use this on EVERY screen. */
+  screenPadding: 16,
+  /** Max width of the centred web/app column. */
+  contentMaxWidth: 480,
+  /** Vertical gap between major blocks on a screen. */
+  sectionGap: 18,
+  /** Reference-design shapes. */
+  cardRadius: 16,
+  buttonRadius: 12,
+  inputRadius: 12,
+  chipRadius: 9999,
+  iconTileRadius: 12,
+} as const;
+
 // Typography
 export const Typography = {
   // Font sizes
@@ -156,26 +222,37 @@ export const BorderRadius = {
 
 // Shadows
 export const Shadows = {
+  /**
+   * Reference-design soft card shadow. Barely visible — the cards read as
+   * flat ivory panels sitting on the warm background.
+   */
+  soft: {
+    shadowColor: '#5B3E22',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 1,
+  },
   small: {
-    shadowColor: '#000',
+    shadowColor: '#5B3E22',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    elevation: 1,
   },
   medium: {
-    shadowColor: '#000',
+    shadowColor: '#5B3E22',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
   },
   large: {
-    shadowColor: '#000',
+    shadowColor: '#5B3E22',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 8,
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 6,
   },
 };
 
@@ -208,13 +285,23 @@ export const ZIndex = {
 };
 
 // Extended typography aliases for consistent hierarchy
+// Reference design: titles 22-24 bold, section titles 16-18 semibold,
+// body 13-14, captions 11-12 muted.
 export const TypeScale = {
+  /** Captions / tiny labels — 11-12px, muted. */
   caption: { fontSize: 12, lineHeight: 16, fontWeight: Typography.fontWeight.medium },
-  body: { fontSize: 14, lineHeight: 20, fontWeight: Typography.fontWeight.normal },
-  bodyMedium: { fontSize: 14, lineHeight: 20, fontWeight: Typography.fontWeight.medium },
-  bodyLarge: { fontSize: 16, lineHeight: 24, fontWeight: Typography.fontWeight.normal },
-  subtitle: { fontSize: 16, lineHeight: 24, fontWeight: Typography.fontWeight.semibold },
+  /** Small label above a value (KPI strips, stat cards). */
+  label: { fontSize: 12, lineHeight: 16, fontWeight: Typography.fontWeight.medium },
+  /** Body copy — 13-14px. Never smaller. */
+  body: { fontSize: 13.5, lineHeight: 19, fontWeight: Typography.fontWeight.normal },
+  bodyMedium: { fontSize: 13.5, lineHeight: 19, fontWeight: Typography.fontWeight.medium },
+  bodyLarge: { fontSize: 15, lineHeight: 22, fontWeight: Typography.fontWeight.normal },
+  /** Section heading inside a screen — 16-18 semibold. */
+  sectionTitle: { fontSize: 17, lineHeight: 23, fontWeight: Typography.fontWeight.semibold },
+  subtitle: { fontSize: 16, lineHeight: 23, fontWeight: Typography.fontWeight.semibold },
   title: { fontSize: 18, lineHeight: 24, fontWeight: Typography.fontWeight.semibold },
+  /** Screen title — 22-24 bold. */
+  screenTitle: { fontSize: 24, lineHeight: 30, fontWeight: Typography.fontWeight.bold },
   headline: { fontSize: 22, lineHeight: 28, fontWeight: Typography.fontWeight.bold },
   display: { fontSize: 28, lineHeight: 36, fontWeight: Typography.fontWeight.bold },
 };
@@ -241,6 +328,7 @@ export const MinTouchTarget = 44;
 export default {
   Colors,
   Spacing,
+  Layout,
   Typography,
   BorderRadius,
   Shadows,

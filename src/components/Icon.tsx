@@ -112,7 +112,10 @@ const GLYPHS: Record<IconName, [Family, string]> = {
   home: ['ion', 'home'],
   'home-outline': ['ion', 'home-outline'],
   loads: ['mci', 'package-variant-closed'],
-  'loads-outline': ['mci', 'package-variant-closed-outline'],
+  // NOTE: MaterialCommunityIcons has NO "package-variant-closed-outline" glyph.
+  // Using it rendered a "?" on the Transporter > Loads tab. The open-box
+  // "package-variant" is the correct outlined counterpart.
+  'loads-outline': ['mci', 'package-variant'],
   orders: ['ion', 'clipboard'],
   'orders-outline': ['ion', 'clipboard-outline'],
   fleet: ['mci', 'truck'],
@@ -178,7 +181,9 @@ const GLYPHS: Record<IconName, [Family, string]> = {
   package: ['ion', 'cube-outline'],
   location: ['ion', 'location-outline'],
   calendar: ['ion', 'calendar-outline'],
-  route: ['mci', 'route'],
+  // MaterialCommunityIcons spells this "routes" (plural); "route" does not
+  // exist and rendered a "?".
+  route: ['mci', 'routes'],
   check: ['ion', 'checkmark'],
   note: ['ion', 'document-text-outline'],
   scale: ['mci', 'scale'],
@@ -202,6 +207,33 @@ const GLYPHS: Record<IconName, [Family, string]> = {
   'share': ['ion', 'share-outline'],
 };
 
+/** Fallback glyph if a semantic name is missing entirely. */
+const FALLBACK_GLYPH: [Family, string] = ['ion', 'ellipse-outline'];
+
+/**
+ * Same lookup the vector-icon component itself uses internally
+ * (`Ionicons.glyphMap` / `MaterialCommunityIcons.glyphMap`). Accessing it
+ * through this small helper keeps the code free of `any` while still letting
+ * us verify a glyph exists before rendering it.
+ */
+const glyphExists = (family: Family, glyph: string): boolean => {
+  const set = family === 'ion' ? Ionicons : MaterialCommunityIcons;
+  const map = (set as unknown as { glyphMap?: Record<string, number> }).glyphMap;
+  return !!map && Object.prototype.hasOwnProperty.call(map, glyph);
+};
+
+/**
+ * Resolves a semantic icon name to a (family, glyph) pair that is guaranteed
+ * to exist in the installed vector-icon set. If the semantic name is unknown,
+ * or its mapped glyph is missing (a typo would otherwise render the "?"
+ * placeholder glyph), we fall back to a neutral, always-present icon.
+ */
+const resolveGlyph = (name: IconName): [Family, string] => {
+  const mapped = GLYPHS[name];
+  if (mapped && glyphExists(mapped[0], mapped[1])) return mapped;
+  return FALLBACK_GLYPH;
+};
+
 export interface IconProps {
   name: IconName;
   size?: number;
@@ -211,8 +243,7 @@ export interface IconProps {
 
 const Icon: React.FC<IconProps> = ({ name, size = 22, color, style }) => {
   const { colors } = useTheme();
-  // Fall back to a safe glyph at runtime so an unknown name can never crash the app.
-  const [family, glyph] = GLYPHS[name] ?? GLYPHS.back;
+  const [family, glyph] = resolveGlyph(name);
   const VectorIcon = family === 'ion' ? Ionicons : MaterialCommunityIcons;
 
   return (

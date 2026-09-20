@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { Layout } from '../../theme/theme';
 
 type StatusType =
   | 'live'
@@ -34,43 +35,50 @@ const StatusChip: React.FC<StatusChipProps> = ({
 }) => {
   const { colors } = useTheme();
 
+  /**
+   * Warm chip palette. In-progress style statuses (In Progress / Spot Bid /
+   * Contract / Expires in 12h) use the soft gold/beige fill with brown text
+   * from the reference design; semantic tints are used for the rest.
+   */
+  const gold = {
+    bg: colors.chipBackground,
+    border: colors.chipBorder,
+    color: colors.chipText,
+  };
+
   const getStatusStyle = (s: string) => {
     const lower = s.toLowerCase();
     switch (lower) {
-      case 'live':
-        return { bg: 'rgba(169,116,60,0.16)', color: colors.accent, label: 'LIVE' };
       case 'maintenance':
       case 'expired':
       case 'rejected':
       case 'cancelled':
       case 'canceled':
-        return { bg: 'rgba(178,58,46,0.10)', color: colors.error, label: s };
+        return { bg: colors.tintWarning, border: 'transparent', color: colors.error, label: s };
       case 'expiring':
       case 'unpaid':
-        return { bg: 'rgba(150,102,26,0.12)', color: colors.warning, label: s };
+        return { bg: colors.tintWarning, border: 'transparent', color: colors.warning, label: s };
       case 'available':
       case 'approved':
       case 'completed':
       case 'delivered':
       case 'paid':
-        return { bg: 'rgba(74,124,89,0.12)', color: colors.success, label: s };
+        return { bg: colors.tintSuccess, border: 'transparent', color: colors.success, label: s };
+      case 'live':
       case 'on-trip':
       case 'in-transit':
       case 'active':
       case 'assigned':
-        return { bg: 'rgba(169,116,60,0.12)', color: colors.accent, label: s };
       case 'pending':
       case 'submitted':
       default:
-        return { bg: 'rgba(113,101,90,0.10)', color: colors.textSecondary, label: s };
+        return { ...gold, label: s };
     }
-    // fallback
-    return { bg: `${colors.textMuted}15`, color: colors.textMuted, label: s };
   };
 
   const statusStyle = getStatusStyle(status);
   const verticalPad = size === 'small' ? 3 : 5;
-  const horizontalPad = size === 'small' ? 8 : 10;
+  const horizontalPad = size === 'small' ? 9 : 11;
   const fontSize = size === 'small' ? 11 : 12;
 
   return (
@@ -79,6 +87,7 @@ const StatusChip: React.FC<StatusChipProps> = ({
         styles.chip,
         {
           backgroundColor: statusStyle.bg,
+          borderColor: statusStyle.border,
           paddingVertical: verticalPad,
           paddingHorizontal: horizontalPad,
         },
@@ -94,7 +103,8 @@ const StatusChip: React.FC<StatusChipProps> = ({
 
 const styles = StyleSheet.create({
   chip: {
-    borderRadius: 8,
+    borderRadius: Layout.chipRadius,
+    borderWidth: 1,
     alignSelf: 'flex-start',
   },
   text: {
