@@ -245,7 +245,7 @@ const Vehicles: React.FC = () => {
             label="Vehicle Number"
             value={formData.number}
             onChangeText={(text) => setFormData({ ...formData, number: text })}
-            placeholder="Enter vehicle number (e.g., LEA-102)"
+            placeholder="Enter vehicle number (e.g., AD-1024)"
           />
           
           <FormInput

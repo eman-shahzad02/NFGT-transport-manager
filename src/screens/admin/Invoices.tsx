@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Modal, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -12,6 +13,7 @@ import LoadingState from '../../components/ui/LoadingState';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import Icon from '../../components/Icon';
 import FormInput from '../../components/forms/FormInput';
+import { LOCALE } from '../../constants/locale';
 
 const FILTERS = ['All', 'pending', 'paid', 'overdue', 'draft'] as const;
 const PAYMENT_METHODS = ['Cash', 'Bank Transfer', 'Cheque', 'Card', 'Online'];
@@ -216,7 +218,7 @@ const Invoices: React.FC = () => {
       setShowPay(false);
       setShowDetails(false);
       await load();
-      Alert.alert('Payment recorded', `Rs. ${amount.toLocaleString()} recorded against ${selected.id}.`);
+      Alert.alert('Payment recorded', `${formatCurrency(amount)} recorded against ${selected.id}.`);
     } catch (e) {
       console.error('Error recording payment:', e);
       Alert.alert('Error', 'Could not record the payment. Please try again.');
@@ -236,18 +238,18 @@ const Invoices: React.FC = () => {
       >
         <View style={styles.row}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>Amount:</Text>
-          <Text style={[styles.amount, { color: colors.primary }]}>Rs. {Number(item.amount).toLocaleString()}</Text>
+          <Text style={[styles.amount, { color: colors.primary }]}>{formatCurrency(Number(item.amount))}</Text>
         </View>
         {settled > 0 && (
           <View style={styles.row}>
             <Text style={[styles.label, { color: colors.textSecondary }]}>Settled:</Text>
-            <Text style={[styles.value, { color: colors.success }]}>Rs. {settled.toLocaleString()}</Text>
+            <Text style={[styles.value, { color: colors.success }]}>{formatCurrency(settled)}</Text>
           </View>
         )}
         {outstanding > 0 && item.status !== 'draft' && (
           <View style={styles.row}>
             <Text style={[styles.label, { color: colors.textSecondary }]}>Outstanding:</Text>
-            <Text style={[styles.value, { color: colors.error }]}>Rs. {outstanding.toLocaleString()}</Text>
+            <Text style={[styles.value, { color: colors.error }]}>{formatCurrency(outstanding)}</Text>
           </View>
         )}
         <View style={styles.row}>
@@ -310,7 +312,7 @@ const Invoices: React.FC = () => {
       </ScrollView>
       <View style={[styles.summary, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>Total ({filtered.length})</Text>
-        <Text style={[styles.summaryValue, { color: colors.primary }]}>Rs. {total.toLocaleString()}</Text>
+        <Text style={[styles.summaryValue, { color: colors.primary }]}>{formatCurrency(total)}</Text>
       </View>
       {loading ? (
         <LoadingState message="Loading invoices..." />
@@ -343,15 +345,15 @@ const Invoices: React.FC = () => {
                   </View>
                   <View style={styles.detailRow}>
                     <Text style={[styles.label, { color: colors.textSecondary }]}>Amount:</Text>
-                    <Text style={[styles.value, { color: colors.text }]}>Rs. {Number(selected.amount).toLocaleString()}</Text>
+                    <Text style={[styles.value, { color: colors.text }]}>{formatCurrency(Number(selected.amount))}</Text>
                   </View>
                   <View style={styles.detailRow}>
                     <Text style={[styles.label, { color: colors.textSecondary }]}>Settled:</Text>
-                    <Text style={[styles.value, { color: colors.success }]}>Rs. {settledFor(selected).toLocaleString()}</Text>
+                    <Text style={[styles.value, { color: colors.success }]}>{formatCurrency(settledFor(selected))}</Text>
                   </View>
                   <View style={styles.detailRow}>
                     <Text style={[styles.label, { color: colors.textSecondary }]}>Outstanding:</Text>
-                    <Text style={[styles.value, { color: colors.error }]}>Rs. {outstandingFor(selected).toLocaleString()}</Text>
+                    <Text style={[styles.value, { color: colors.error }]}>{formatCurrency(outstandingFor(selected))}</Text>
                   </View>
                   <View style={styles.detailRow}>
                     <Text style={[styles.label, { color: colors.textSecondary }]}>Created:</Text>
@@ -385,7 +387,7 @@ const Invoices: React.FC = () => {
                             </Text>
                             {p.reference ? <Text style={[styles.historyRef, { color: colors.textMuted }]}>Ref: {p.reference}</Text> : null}
                           </View>
-                          <Text style={[styles.historyAmt, { color: colors.success }]}>Rs. {Number(p.amount).toLocaleString()}</Text>
+                          <Text style={[styles.historyAmt, { color: colors.success }]}>{formatCurrency(Number(p.amount))}</Text>
                         </View>
                       ))
                   )}
@@ -413,7 +415,7 @@ const Invoices: React.FC = () => {
                   </ScrollView>
                 </View>
               )}
-              <FormInput label="Amount (Rs.) *" value={createForm.amount} onChangeText={(t) => setCreateForm({ ...createForm, amount: t })} placeholder="0" keyboardType="decimal-pad" />
+              <FormInput label={`Amount (${LOCALE.currencyCode}) *`} value={createForm.amount} onChangeText={(t) => setCreateForm({ ...createForm, amount: t })} placeholder="0" keyboardType="decimal-pad" />
               <FormInput label="Due Date (YYYY-MM-DD)" value={createForm.dueDate} onChangeText={(t) => setCreateForm({ ...createForm, dueDate: t })} placeholder={defaultDueDate()} />
               <FormInput label="Notes" value={createForm.notes} onChangeText={(t) => setCreateForm({ ...createForm, notes: t })} placeholder="Optional notes" multiline />
             </ScrollView>
@@ -435,10 +437,10 @@ const Invoices: React.FC = () => {
               <>
                 <Text style={[styles.modalTitle, { color: colors.text }]}>Record Payment</Text>
                 <Text style={[styles.paySubtitle, { color: colors.textSecondary }]}>
-                  {selected.id} · {selected.customerName} · Outstanding Rs. {outstandingFor(selected).toLocaleString()}
+                  {selected.id} · {selected.customerName} · Outstanding {formatCurrency(outstandingFor(selected))}
                 </Text>
                 <ScrollView style={styles.modalScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                  <FormInput label="Amount (Rs.) *" value={payForm.amount} onChangeText={(t) => setPayForm({ ...payForm, amount: t })} keyboardType="decimal-pad" placeholder="0" />
+                  <FormInput label={`Amount (${LOCALE.currencyCode}) *`} value={payForm.amount} onChangeText={(t) => setPayForm({ ...payForm, amount: t })} keyboardType="decimal-pad" placeholder="0" />
                   <FormInput label="Payment Date (YYYY-MM-DD) *" value={payForm.date} onChangeText={(t) => setPayForm({ ...payForm, date: t })} placeholder="YYYY-MM-DD" />
                   <Text style={[styles.fieldLabel, { color: colors.text }]}>Payment Method</Text>
                   <View style={styles.methodRow}>
@@ -474,7 +476,7 @@ const Invoices: React.FC = () => {
               <>
                 <Text style={[styles.modalTitle, { color: colors.text }]}>Edit {selected.id}</Text>
                 <ScrollView style={styles.modalScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                  <FormInput label="Amount (Rs.) *" value={editForm.amount} onChangeText={(t) => setEditForm({ ...editForm, amount: t })} keyboardType="decimal-pad" placeholder="0" />
+                  <FormInput label={`Amount (${LOCALE.currencyCode}) *`} value={editForm.amount} onChangeText={(t) => setEditForm({ ...editForm, amount: t })} keyboardType="decimal-pad" placeholder="0" />
                   <FormInput label="Due Date (YYYY-MM-DD) *" value={editForm.dueDate} onChangeText={(t) => setEditForm({ ...editForm, dueDate: t })} placeholder="YYYY-MM-DD" />
                   <FormInput label="Notes" value={editForm.notes} onChangeText={(t) => setEditForm({ ...editForm, notes: t })} placeholder="Optional notes" multiline />
                 </ScrollView>

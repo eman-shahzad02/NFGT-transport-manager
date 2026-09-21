@@ -219,8 +219,8 @@ const CustomerCreateLoad: React.FC<CreateLoadProps> = ({ navigation }) => {
         </View>
 
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <FormInput label="Pickup City *" value={form.pickupCity} onChangeText={set('pickupCity')} placeholder="e.g. Lahore" error={errors.pickupCity} />
-          <FormInput label="Delivery City *" value={form.deliveryCity} onChangeText={set('deliveryCity')} placeholder="e.g. Karachi" error={errors.deliveryCity} />
+                    <FormInput label="Pickup City *" value={form.pickupCity} onChangeText={set('pickupCity')} placeholder="e.g. Mussafah" error={errors.pickupCity} />
+          <FormInput label="Delivery City *" value={form.deliveryCity} onChangeText={set('deliveryCity')} placeholder="e.g. Jebel Ali" error={errors.deliveryCity} />
           <FormInput label="Pickup Date (YYYY-MM-DD) *" value={form.pickupDate} onChangeText={set('pickupDate')} placeholder="2026-09-01" keyboardType="numbers-and-punctuation" error={errors.pickupDate} />
 
           <View style={styles.chipSection}>

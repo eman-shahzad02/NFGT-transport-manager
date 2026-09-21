@@ -9,7 +9,7 @@ interface AlertBannerProps {
   severity: AlertSeverity;
   /** Short heading (e.g. "Trade License Expiring"). */
   title?: string;
-  /** Detail line driven by real data (e.g. "Expires in 21 days · TLD-8891-KHI"). */
+    /** Detail line driven by real data (e.g. "Expires in 21 days · TLD-8891-AUH"). */
   message: string;
   actionLabel?: string;
   onAction?: () => void;

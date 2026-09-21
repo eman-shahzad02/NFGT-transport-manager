@@ -8,7 +8,7 @@ function getDisplayName(role: UserRole): string {
     admin: 'Platform Owner',
     customer: 'ABC Logistics',
     driver: 'Ali Raza',
-    transporter: 'Punjab Haulage',
+    transporter: 'Mussafah Transport LLC',
   };
   return names[role];
 }

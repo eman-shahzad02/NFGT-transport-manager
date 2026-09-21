@@ -8,7 +8,7 @@ import Icon from '../Icon';
 interface LoadBoardCardProps {
   from: string;
   to: string;
-  /** Amount in PKR. Formatted through the shared currency helper. */
+    /** Amount in the locale currency (AED), rendered via the shared helper. */
   amount: number;
   /** Muted meta line, e.g. "FTL · 20 Tons · 1,200 km". */
   meta?: string;

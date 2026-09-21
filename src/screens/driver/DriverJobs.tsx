@@ -34,7 +34,7 @@ import PrimaryButton from '../../components/ui/PrimaryButton';
 import {
   ChipGroup,
   DriverScreenHeader,
-  formatRs,
+  formatMoney,
 } from './driverWidgets';
 
 type JobsProps = NativeStackScreenProps<DriverStackParamList, 'DriverJobs'>;
@@ -158,7 +158,7 @@ const DriverJobs: React.FC<JobsProps> = () => {
         <View style={styles.detailRow}>
           <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Amount:</Text>
           <Text style={[styles.detailValue, { color: colors.primary }]}>
-            {formatRs(order.amount)}
+            {formatMoney(order.amount)}
           </Text>
         </View>
         {!!order.eta && (

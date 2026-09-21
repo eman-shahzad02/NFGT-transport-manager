@@ -45,7 +45,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import { timeAgo } from '../../components/ui/ActivityFeed';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { effectiveWorkflowStatus } from '../../services/driverService';
-import { formatRs } from '../driver/driverWidgets';
+import { formatMoney } from '../driver/driverWidgets';
 import Logo from '../../components/brand/Logo';
 import { SCREEN_WIDTH } from './transporterWidgets';
 
@@ -478,14 +478,14 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
             >
               <View style={styles.earnCell}>
                 <Text style={[styles.earnValue, { color: colors.text }]}>
-                  {formatRs(earningsSummary.today)}
+                  {formatMoney(earningsSummary.today)}
                 </Text>
                 <Text style={[styles.earnLabel, { color: colors.textMuted }]}>Today</Text>
               </View>
               <View style={[styles.earnDivider, { backgroundColor: colors.border }]} />
               <View style={styles.earnCell}>
                 <Text style={[styles.earnValue, { color: colors.text }]}>
-                  {formatRs(earningsSummary.week)}
+                  {formatMoney(earningsSummary.week)}
                 </Text>
                 <Text style={[styles.earnLabel, { color: colors.textMuted }]}>
                   Last 7 Days
@@ -494,7 +494,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
               <View style={[styles.earnDivider, { backgroundColor: colors.border }]} />
               <View style={styles.earnCell}>
                 <Text style={[styles.earnValue, { color: colors.accent }]}>
-                  {formatRs(earningsSummary.month)}
+                  {formatMoney(earningsSummary.month)}
                 </Text>
                 <Text style={[styles.earnLabel, { color: colors.textMuted }]}>
                   This Month
@@ -835,7 +835,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
                         style={[styles.orderCustomer, { color: colors.textSecondary }]}
                         numberOfLines={1}
                       >
-                        {o.customer} · {formatRs(o.amount)}
+                        {o.customer} · {formatMoney(o.amount)}
                       </Text>
                     </View>
                     <StatusBadge status={effectiveWorkflowStatus(o)} />

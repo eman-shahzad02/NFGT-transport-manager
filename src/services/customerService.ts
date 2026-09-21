@@ -1,4 +1,5 @@
 import { dataRepository } from './dataRepository';
+import { formatCurrency } from '../utils/currency';
 import { Bid, Load, Order, Payment, Trip } from '../types/data';
 import { User } from '../types/user';
 import { legacyToWorkflow } from '../constants/orderStatus';
@@ -292,7 +293,7 @@ export async function acceptBid(
       userId: 'admin',
       userRole: 'admin',
       title: 'Bid Awarded',
-      message: `${bid.transporterName} won load ${load.id} (${load.from} → ${load.to}) at Rs. ${bid.amount.toLocaleString('en-US')}.`,
+      message: `${bid.transporterName} won load ${load.id} (${load.from} → ${load.to}) at ${formatCurrency(bid.amount)}.`,
       type: 'info',
       entityType: 'order',
       entityId: orderId,

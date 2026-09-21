@@ -25,7 +25,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import { RouteLine } from './customerWidgets';
-import { formatRs } from '../driver/driverWidgets';
+import { formatMoney } from '../driver/driverWidgets';
 
 type DetailsProps = NativeStackScreenProps<
   CustomerStackParamList,
@@ -200,7 +200,7 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
             </Text>
             <Text style={[styles.price, { color: colors.primary }]}>
               {load.price ||
-                (load.minPrice ? `From ${formatRs(load.minPrice)}` : 'Pending quotes')}
+                (load.minPrice ? `From ${formatMoney(load.minPrice)}` : 'Pending quotes')}
             </Text>
           </View>
           {!!load.notes && (
@@ -224,7 +224,7 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
                 Awarded to {assignedBid.transporterName}
               </Text>
               <Text style={[styles.awardedSub, { color: colors.textSecondary }]}>
-                {formatRs(assignedBid.amount)} · Order created — follow it under Orders
+                {formatMoney(assignedBid.amount)} · Order created — follow it under Orders
               </Text>
             </View>
           </View>
@@ -271,7 +271,7 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
               </View>
 
               <Text style={[styles.bidAmount, { color: colors.secondary }]}>
-                {formatRs(bid.amount)}
+                {formatMoney(bid.amount)}
               </Text>
 
               {!!bid.message && (
@@ -315,7 +315,7 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
         title="Award this load?"
         message={
           acceptTarget
-            ? `${acceptTarget.transporterName} will fulfil ${load.id} for ${formatRs(acceptTarget.amount)}. Other pending bids are declined automatically.`
+            ? `${acceptTarget.transporterName} will fulfil ${load.id} for ${formatMoney(acceptTarget.amount)}. Other pending bids are declined automatically.`
             : ''
         }
         confirmText={working ? 'Awarding…' : 'Accept Bid'}
@@ -328,7 +328,7 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
         title="Decline this quotation?"
         message={
           rejectTarget
-            ? `${rejectTarget.transporterName}'s ${formatRs(rejectTarget.amount)} quotation will be declined.`
+            ? `${rejectTarget.transporterName}'s ${formatMoney(rejectTarget.amount)} quotation will be declined.`
             : ''
         }
         confirmText="Decline"

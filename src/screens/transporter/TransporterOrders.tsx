@@ -220,7 +220,7 @@ const TransporterOrders: React.FC<OrdersProps> = ({ navigation }) => {
                 label="From City"
                 value={fromCity}
                 onChangeText={setFromCity}
-                placeholder="e.g. Lahore"
+                                placeholder="e.g. Mussafah"
               />
             </View>
             <View style={styles.cityField}>
@@ -228,7 +228,7 @@ const TransporterOrders: React.FC<OrdersProps> = ({ navigation }) => {
                 label="To City"
                 value={toCity}
                 onChangeText={setToCity}
-                placeholder="e.g. Multan"
+                            placeholder="e.g. Al Ain"
               />
             </View>
           </View>

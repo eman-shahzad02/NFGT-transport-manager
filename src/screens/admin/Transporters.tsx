@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import { useFocusEffect } from '@react-navigation/native';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -179,7 +180,7 @@ const Transporters: React.FC = () => {
         </View>
         <View style={styles.detailRow}>
           <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Earnings:</Text>
-          <Text style={[styles.detailValue, { color: colors.primary }]}>Rs. {(item.earnings || 0).toLocaleString()}</Text>
+          <Text style={[styles.detailValue, { color: colors.primary }]}>{formatCurrency((item.earnings || 0))}</Text>
         </View>
         <View style={styles.detailRow}>
           <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Status:</Text>
@@ -389,7 +390,7 @@ const Transporters: React.FC = () => {
                   <Text style={[styles.detailSectionTitle, { color: colors.text }]}>Financial Information</Text>
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Total Earnings:</Text>
-                    <Text style={[styles.detailValue, { color: colors.primary }]}>Rs. {(selectedTransporter.earnings || 0).toLocaleString()}</Text>
+                    <Text style={[styles.detailValue, { color: colors.primary }]}>{formatCurrency((selectedTransporter.earnings || 0))}</Text>
                   </View>
                 </View>
 

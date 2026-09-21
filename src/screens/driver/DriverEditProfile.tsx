@@ -164,7 +164,7 @@ const DriverEditProfile: React.FC<EditProfileProps> = ({ navigation }) => {
           label="Phone Number *"
           value={phone}
           onChangeText={setPhone}
-          placeholder="e.g. 0300-1234567"
+                    placeholder="e.g. 050-1234567"
           keyboardType="phone-pad"
           error={errors.phone}
         />

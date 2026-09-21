@@ -185,8 +185,8 @@ const Support: React.FC = () => {
   ];
 
   const contacts: { icon: IconName; label: string; value: string; action?: () => void }[] = [
-    { icon: 'mail', label: 'Email', value: 'support@nfgt.pk', action: () => Linking.openURL('mailto:support@nfgt.pk').catch(() => {}) },
-    { icon: 'phone', label: 'Phone', value: '+92 300 1234567', action: () => Linking.openURL('tel:+923001234567').catch(() => {}) },
+    { icon: 'mail', label: 'Email', value: 'support@nfgt.ae', action: () => Linking.openURL('mailto:support@nfgt.ae').catch(() => {}) },
+        { icon: 'phone', label: 'Phone', value: '+971 2 555 1234', action: () => Linking.openURL('tel:+97125551234').catch(() => {}) },
   ];
 
   if (loading) {

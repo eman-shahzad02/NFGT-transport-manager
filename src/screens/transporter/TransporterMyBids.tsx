@@ -24,7 +24,7 @@ import StatusBadge from '../../components/ui/StatusBadge';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import ConfirmModal from '../../components/ui/ConfirmModal';
-import { ChipGroup, formatRs } from '../driver/driverWidgets';
+import { ChipGroup, formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
 type BidsProps = NativeStackScreenProps<
@@ -151,7 +151,7 @@ const TransporterMyBids: React.FC<BidsProps> = ({ navigation }) => {
                 </View>
 
                 <Text style={[styles.bidAmount, { color: colors.secondary }]}>
-                  {formatRs(bid.amount)}
+                  {formatMoney(bid.amount)}
                 </Text>
 
                 {!!bid.message && (
@@ -188,7 +188,7 @@ const TransporterMyBids: React.FC<BidsProps> = ({ navigation }) => {
         title="Withdraw this bid?"
         message={
           withdrawTarget
-            ? `Your ${formatRs(withdrawTarget.amount)} quotation on Load ${withdrawTarget.loadId} will be withdrawn.`
+            ? `Your ${formatMoney(withdrawTarget.amount)} quotation on Load ${withdrawTarget.loadId} will be withdrawn.`
             : ''
         }
         confirmText="Withdraw"

@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Dimensions, RefreshControl } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NavigatorScreenParams } from '@react-navigation/native';
@@ -344,13 +345,13 @@ const AdminDashboard: React.FC = () => {
             </TouchableOpacity>
           </View>
           <StatRow>
-            <StatCard iconName="earnings" label="Revenue" value={`Rs. ${totalRevenue.toLocaleString()}`} color={colors.success} onPress={() => openFinance('receipts')} />
-            <StatCard iconName="expenses" label="Expenses" value={`Rs. ${totalExpenses.toLocaleString()}`} color={colors.error} onPress={() => goMore('Expenses')} />
+            <StatCard iconName="earnings" label="Revenue" value={`${formatCurrency(totalRevenue)}`} color={colors.success} onPress={() => openFinance('receipts')} />
+            <StatCard iconName="expenses" label="Expenses" value={`${formatCurrency(totalExpenses)}`} color={colors.error} onPress={() => goMore('Expenses')} />
           </StatRow>
           <View style={{ height: 8 }} />
           <StatRow>
-            <StatCard iconName="trending-up" label="Profit" value={`Rs. ${netProfit.toLocaleString()}`} color={netProfit >= 0 ? colors.secondary : colors.error} onPress={() => navigation.navigate('Reports', { report: 'profit' })} />
-            <StatCard iconName="time" label="Pending Payments" value={`Rs. ${pendingPaymentAmount.toLocaleString()}`} color={colors.warning} onPress={() => openFinance('customer')} />
+            <StatCard iconName="trending-up" label="Profit" value={`${formatCurrency(netProfit)}`} color={netProfit >= 0 ? colors.secondary : colors.error} onPress={() => navigation.navigate('Reports', { report: 'profit' })} />
+            <StatCard iconName="time" label="Pending Payments" value={`${formatCurrency(pendingPaymentAmount)}`} color={colors.warning} onPress={() => openFinance('customer')} />
           </StatRow>
         </View>
 
@@ -371,7 +372,7 @@ const AdminDashboard: React.FC = () => {
               <TouchableOpacity style={styles.alertItem} onPress={() => openFinance('customer')}>
                 <Icon name="earnings" size={20} color={colors.warning} style={styles.alertIcon} />
                 <Text style={[styles.alertText, { color: colors.text, flex: 1 }]}>
-                  Rs. {pendingPaymentAmount.toLocaleString()} payments pending
+                  {formatCurrency(pendingPaymentAmount)} payments pending
                 </Text>
                 <Icon name="chevron-right" size={16} color={colors.textMuted} />
               </TouchableOpacity>

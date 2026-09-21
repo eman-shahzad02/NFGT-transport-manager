@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import {
   View,
   Text,
@@ -493,7 +494,7 @@ const OrderDetails: React.FC = () => {
       const patchOrder: Partial<Order> = { paymentStatus: 'paid' };
       await dataRepository.updateOrder(order.id, patchOrder);
       await pushHistory(order.id, patchOrder, 'Payment Received',
-        `${paymentMethod} · Rs. ${Number(invoice.amount).toLocaleString()}`);
+        `${paymentMethod} · ${formatCurrency(Number(invoice.amount))}`);
       await dataRepository.updateInvoice(invoice.id, { status: 'paid', paidAt: new Date().toISOString() });
       await dataRepository.addPayment({
         customer: order.customer,
@@ -520,7 +521,7 @@ const OrderDetails: React.FC = () => {
       });
       await notify(
         order.customerId, 'customer', 'Payment Received',
-        `Payment of Rs. ${Number(invoice.amount).toLocaleString()} recorded for order ${order.id}.`,
+        `Payment of ${formatCurrency(Number(invoice.amount))} recorded for order ${order.id}.`,
         'success', 'order', order.id, 'invoice'
       );
       setPaymentModal(false);
@@ -615,7 +616,7 @@ const OrderDetails: React.FC = () => {
           </View>
           <View style={styles.metaRow}>
             <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Amount</Text>
-            <Text style={[styles.metaAmount, { color: colors.primary }]}>Rs. {Number(order.amount).toLocaleString()}</Text>
+            <Text style={[styles.metaAmount, { color: colors.primary }]}>{formatCurrency(Number(order.amount))}</Text>
           </View>
           <View style={styles.metaRow}>
             <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Payment</Text>
@@ -758,7 +759,7 @@ const OrderDetails: React.FC = () => {
               </View>
               <View style={styles.metaRow}>
                 <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Amount</Text>
-                <Text style={[styles.metaAmount, { color: colors.primary }]}>Rs. {Number(invoice.amount).toLocaleString()}</Text>
+                <Text style={[styles.metaAmount, { color: colors.primary }]}>{formatCurrency(Number(invoice.amount))}</Text>
               </View>
               <View style={styles.metaRow}>
                 <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Due</Text>
@@ -851,7 +852,7 @@ const OrderDetails: React.FC = () => {
               <Text style={[styles.modalTitle, { color: colors.text }]}>Record Payment</Text>
               {invoice && (
                 <Text style={[styles.emptyLine, { color: colors.textSecondary }]}>
-                  Rs. {Number(invoice.amount).toLocaleString()} for invoice {invoice.id}
+                  {formatCurrency(Number(invoice.amount))} for invoice {invoice.id}
                 </Text>
               )}
               <Text style={[styles.pickerLabel, { color: colors.text }]}>Payment Method</Text>

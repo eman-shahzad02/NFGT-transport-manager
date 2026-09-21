@@ -1,0 +1,1 @@
+export const TRANSPORT_TYPES = ['Truck', 'Trailer', 'Box Truck', 'Flatbed', 'Reefer'] as const;

@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import {
   View,
   Text,
@@ -460,7 +461,7 @@ const DriverActiveTrip: React.FC<{
           <InfoRow
             iconName="receipt"
             label="Order Value"
-            value={`Rs. ${Number(order.amount).toLocaleString()}`}
+            value={`${formatCurrency(Number(order.amount))}`}
             valueColor={colors.primary}
           />
         </View>

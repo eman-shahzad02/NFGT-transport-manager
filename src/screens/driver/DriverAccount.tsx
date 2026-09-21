@@ -23,7 +23,7 @@ import ConfirmModal from '../../components/ui/ConfirmModal';
 import {
   Avatar,
   DriverScreenHeader,
-  formatRs,
+  formatMoney,
 } from './driverWidgets';
 import { APP_VERSION } from '../../constants/app';
 
@@ -217,7 +217,7 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
             <View style={styles.statCell}>
               <Icon name="earnings" size={17} color={colors.secondary} />
               <Text style={[styles.statValue, { color: colors.text }]}>
-                {formatRs(info.monthEarnings)}
+                {formatMoney(info.monthEarnings)}
               </Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
                 This month

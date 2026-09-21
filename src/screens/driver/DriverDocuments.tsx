@@ -29,7 +29,7 @@ import { DriverScreenHeader } from './driverWidgets';
 const DOC_TYPE_ICONS: Record<string, 'driver' | 'vehicle' | 'profile' | 'check-circle'> = {
   'Driving License': 'driver',
   'Vehicle Registration': 'vehicle',
-  'CNIC / ID Card': 'profile',
+      'Emirates ID / ID Card': 'profile',
   'Insurance Papers': 'check-circle',
 };
 

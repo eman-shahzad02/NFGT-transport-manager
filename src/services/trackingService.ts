@@ -25,8 +25,8 @@ export interface TrackingData {
 class TrackingService {
   private trackingInterval: ReturnType<typeof setInterval> | null = null;
   private currentLocation: Location = {
-    lat: 31.5204, // Default Lahore coordinates
-    lng: 74.3587,
+    lat: 24.4539, // Default Abu Dhabi coordinates
+    lng: 54.3773,
     timestamp: Date.now(),
   };
 
@@ -151,22 +151,31 @@ class TrackingService {
     return route;
   }
 
-  // Convert city names to coordinates (simplified)
+  // Convert city names to coordinates (simplified — UAE / GCC service area)
   getCityCoordinates(city: string): { lat: number; lng: number } {
     const cities: Record<string, { lat: number; lng: number }> = {
-      'Lahore': { lat: 31.5204, lng: 74.3587 },
-      'Karachi': { lat: 24.8607, lng: 67.0011 },
-      'Islamabad': { lat: 33.6844, lng: 73.0479 },
-      'Faisalabad': { lat: 31.4504, lng: 73.1350 },
-      'Multan': { lat: 30.1575, lng: 71.5249 },
-      'Peshawar': { lat: 34.0151, lng: 71.5249 },
-      'Quetta': { lat: 30.1798, lng: 66.9750 },
-      'Rawalpindi': { lat: 33.5651, lng: 73.0169 },
-      'Sialkot': { lat: 32.4945, lng: 74.5238 },
-      'Gujranwala': { lat: 32.1877, lng: 74.1913 },
+      'Abu Dhabi': { lat: 24.4539, lng: 54.3773 },
+      'Mussafah': { lat: 24.3368, lng: 54.4903 },
+      'Khalifa Port': { lat: 24.4386, lng: 54.4906 },
+      'Dubai': { lat: 25.2048, lng: 55.2708 },
+      'Jebel Ali': { lat: 24.9908, lng: 55.1002 },
+      'Sharjah': { lat: 25.3463, lng: 55.4209 },
+      'Ajman': { lat: 25.4052, lng: 55.5139 },
+      'Al Ain': { lat: 24.2075, lng: 55.7447 },
+      'Ruwais': { lat: 23.9693, lng: 52.5366 },
+      'Fujairah': { lat: 25.1288, lng: 56.3265 },
+      'KIZAD': { lat: 24.4026, lng: 54.4241 },
+      'Riyadh': { lat: 24.7136, lng: 46.6753 },
+      'Jeddah': { lat: 21.4858, lng: 39.1925 },
+      'Dammam': { lat: 26.4207, lng: 50.0888 },
+      'Madinah': { lat: 24.5247, lng: 39.5692 },
+      'Doha': { lat: 25.2854, lng: 51.531 },
+      'Muscat': { lat: 23.588, lng: 58.3829 },
+      'Salalah': { lat: 17.0151, lng: 54.0924 },
+      'Kuwait City': { lat: 29.3759, lng: 47.9774 },
     };
     
-    return cities[city] || cities['Lahore']; // Default to Lahore
+    return cities[city] || cities['Abu Dhabi']; // Default to Abu Dhabi
   }
 }
 

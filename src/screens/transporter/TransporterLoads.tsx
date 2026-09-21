@@ -50,10 +50,12 @@ const CATEGORY_FILTERS = [
 
 const CITY_FILTERS = [
   { key: 'all', label: 'All Cities' },
-  { key: 'Lahore', label: 'Lahore' },
-  { key: 'Karachi', label: 'Karachi' },
-  { key: 'Islamabad', label: 'Islamabad' },
-  { key: 'Faisalabad', label: 'Faisalabad' },
+  { key: 'Abu Dhabi', label: 'Abu Dhabi' },
+  { key: 'Mussafah', label: 'Mussafah' },
+  { key: 'Dubai', label: 'Dubai' },
+  { key: 'Jebel Ali', label: 'Jebel Ali' },
+  { key: 'Sharjah', label: 'Sharjah' },
+  { key: 'Al Ain', label: 'Al Ain' },
 ];
 
 const SORT_OPTIONS = [
@@ -229,7 +231,7 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
               label="From City"
               value={fromCity}
               onChangeText={setFromCity}
-              placeholder="e.g. Lahore"
+              placeholder="e.g. Mussafah"
             />
           </View>
           <View style={styles.flex1}>
@@ -237,7 +239,7 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
               label="To City"
               value={toCity}
               onChangeText={setToCity}
-              placeholder="e.g. Karachi"
+              placeholder="e.g. Jebel Ali"
             />
           </View>
         </View>

@@ -24,7 +24,7 @@ import { TransporterType } from '../../types/user';
 import Icon, { IconName } from '../../components/Icon';
 import LoadingState from '../../components/ui/LoadingState';
 import ConfirmModal from '../../components/ui/ConfirmModal';
-import { Avatar, formatRs } from '../driver/driverWidgets';
+import { Avatar, formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
 type MoreProps = CompositeScreenProps<
@@ -274,7 +274,7 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
               Pending collections
             </Text>
             <Text style={[styles.earningValue, { color: colors.text }]}>
-              {formatRs(pendingEarnings)}
+              {formatMoney(pendingEarnings)}
             </Text>
           </View>
           <Text style={[styles.earningNote, { color: colors.textMuted }]}>
@@ -380,7 +380,7 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
                 Help & Support
               </Text>
               <Text style={[styles.linkSub, { color: colors.textSecondary }]}>
-                support@nfgt.app · Mon–Sat, 9am–6pm
+                support@nfgt.ae · Mon–Sat, 9am–6pm
               </Text>
             </View>
           </View>

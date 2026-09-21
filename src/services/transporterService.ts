@@ -1,4 +1,5 @@
 import { dataRepository } from './dataRepository';
+import { formatCurrency } from '../utils/currency';
 import {
   Bid,
   Document,
@@ -402,7 +403,7 @@ export async function placeBid(
     userId: load.customerId ?? 'customer',
     userRole: 'customer',
     title: 'New Bid Received',
-    message: `${user.name} quoted Rs. ${input.amount.toLocaleString('en-US')} for ${load.from} → ${load.to}. Review it under your load details.`,
+    message: `${user.name} quoted ${formatCurrency(input.amount)} for ${load.from} → ${load.to}. Review it under your load details.`,
     type: 'info',
     entityType: 'bid',
     entityId: bid.id,

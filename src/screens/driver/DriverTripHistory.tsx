@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import {
   View,
   Text,
@@ -170,7 +171,7 @@ const DriverTripHistory: React.FC<HistoryProps> = () => {
             <View style={styles.totalItem}>
               <Icon name="earnings" size={16} color={colors.secondary} />
               <Text style={[styles.totalValue, { color: colors.secondary }]}>
-                Rs. {totals.earned.toLocaleString()}
+                {formatCurrency(totals.earned)}
               </Text>
               <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>
                 earned
@@ -209,7 +210,7 @@ const DriverTripHistory: React.FC<HistoryProps> = () => {
                       : ''}
                   </Text>
                   <Text style={[styles.rowEarnings, { color: colors.secondary }]}>
-                    +Rs. {entry.amount.toLocaleString()}
+                    + {formatCurrency(entry.amount)}
                   </Text>
                 </View>
                 <Icon name="forward" size={16} color={colors.textMuted} />
@@ -270,7 +271,7 @@ const DriverTripHistory: React.FC<HistoryProps> = () => {
               <DetailRow
                 icon="earnings"
                 label="Your Earnings"
-                value={`Rs. ${detailEntry.amount.toLocaleString()}`}
+                value={`${formatCurrency(detailEntry.amount)}`}
                 highlight
               />
             </View>

@@ -31,7 +31,7 @@ import FormInput from '../../components/forms/FormInput';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
-import { formatRs } from '../driver/driverWidgets';
+import { formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
 type LoadDetailsProps = NativeStackScreenProps<
@@ -171,7 +171,7 @@ const TransporterLoadDetails: React.FC<LoadDetailsProps> = ({ route, navigation 
       return false;
     }
     if (loadRecord && value < loadRecord.minPrice) {
-      setBidError(`Minimum acceptable quotation is ${formatRs(loadRecord.minPrice)}.`);
+      setBidError(`Minimum acceptable quotation is ${formatMoney(loadRecord.minPrice)}.`);
       return false;
     }
     if (!trucksCount || isNaN(count) || count <= 0) {
@@ -299,7 +299,7 @@ const TransporterLoadDetails: React.FC<LoadDetailsProps> = ({ route, navigation 
           <InfoRow label="Category" value={loadRecord.category} />
           <InfoRow label="Vehicle Required" value={loadRecord.truckType} />
           <InfoRow label="Trucks Needed" value={String(loadRecord.trucks)} />
-          <InfoRow label="Min Quotation" value={formatRs(loadRecord.minPrice)} />
+          <InfoRow label="Min Quotation" value={formatMoney(loadRecord.minPrice)} />
           <TemperatureHint load={loadRecord} />
         </SectionCard>
 
@@ -356,7 +356,7 @@ const TransporterLoadDetails: React.FC<LoadDetailsProps> = ({ route, navigation 
           >
             <View style={styles.bidStatusTop}>
               <Text style={[styles.bidStatusTitle, { color: colors.text }]}>
-                Your quotation: {formatRs(myBid.amount)}
+                Your quotation: {formatMoney(myBid.amount)}
               </Text>
               <StatusBadge status={myBid.status} />
             </View>
@@ -489,7 +489,7 @@ const TransporterLoadDetails: React.FC<LoadDetailsProps> = ({ route, navigation 
                   {loadRecord.from} → {loadRecord.to}
                 </Text>
                 <View style={[styles.reviewCard, { borderColor: colors.border }]}>
-                  <InfoRow label="Quotation" value={formatRs(Number(amount))} />
+                  <InfoRow label="Quotation" value={formatMoney(Number(amount))} />
                   <InfoRow label="Trucks" value={trucksCount} />
                   <InfoRow label="Delivery" value={etaDays ? `${etaDays} day(s)` : 'Flexible'} />
                   {!!message.trim() && <InfoRow label="Note" value={message.trim()} />}
@@ -523,7 +523,7 @@ const TransporterLoadDetails: React.FC<LoadDetailsProps> = ({ route, navigation 
                   Bid Submitted
                 </Text>
                 <Text style={[styles.successMsg, { color: colors.textSecondary }]}>
-                  {formatRs(Number(amount))} quoted for {loadRecord.from} → {loadRecord.to}.
+                  {formatMoney(Number(amount))} quoted for {loadRecord.from} → {loadRecord.to}.
                   Track responses under My Bids.
                 </Text>
                 <PrimaryButton

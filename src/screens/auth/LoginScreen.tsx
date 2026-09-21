@@ -9,7 +9,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
-  Dimensions,
   BackHandler,
 } from 'react-native';
 import { useAuth } from '../../contexts/AuthContext';
@@ -18,15 +17,12 @@ import { ROLE_META, DEMO_USERS } from '../../constants/roles';
 import { COMPANY_TAGLINE } from '../../constants/branding';
 import { TransporterType, UserRole } from '../../types/user';
 import { setTransporterType } from '../../services/transporterTypeService';
-import { validateEmail } from '../../utils/validation';
 import { BrandLogo } from '../../components/brand/Logo';
 import Icon from '../../components/Icon';
 import InputField from '../../components/ui/InputField';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import RoleSelectionScreen from './RoleSelectionScreen';
 import TransporterOnboarding from '../transporter/TransporterOnboarding';
-
-const { width, height } = Dimensions.get('window');
 
 const LoginScreen: React.FC = () => {
   const [showRoleSelection, setShowRoleSelection] = useState(true);
@@ -37,17 +33,12 @@ const LoginScreen: React.FC = () => {
   const [passwordError, setPasswordError] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  // Pre-login fleet-type step (Transporter / Fleet only). Keeps the chosen
-  // type in memory, then persists it via setTransporterType after login so the
-  // TransporterNavigator gate restores it instead of re-asking.
   const [showTypeSelection, setShowTypeSelection] = useState(false);
   const [selectedTransporterType, setSelectedTransporterType] = useState<TransporterType | null>(null);
 
   const { login } = useAuth();
   const { colors } = useTheme();
 
-  // Android hardware back from the fleet-type step returns to the 4-panel
-  // selection (Admin/Customer/Driver/Transporter) without leaving the app.
   useEffect(() => {
     if (!showTypeSelection) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -63,35 +54,33 @@ const LoginScreen: React.FC = () => {
     setShowRoleSelection(true);
   };
 
+  const validate = (): boolean => {
+    let valid = true;
+    if (!email.trim()) {
+      setEmailError('Email or mobile number is required');
+      valid = false;
+    } else {
+      setEmailError('');
+    }
+    if (!password) {
+      setPasswordError('Password is required');
+      valid = false;
+    } else {
+      setPasswordError('');
+    }
+    return valid;
+  };
+
   const handleLogin = async () => {
-    // Inline validation: clear errors, then validate each field.
-    setEmailError('');
-    setPasswordError('');
-
-    const emailValid = validateEmail(email);
-    const passwordValid = password.trim().length === 0 ? 'Password is required' : null;
-
-    if (emailValid) {
-      setEmailError(emailValid);
-    }
-    if (passwordValid) {
-      setPasswordError(passwordValid);
-    }
-
-    if (emailValid || passwordValid) {
-      return;
-    }
     if (!selectedRole) {
       Alert.alert('Role Required', 'Please select your role to continue');
       return;
     }
+    if (!validate()) return;
 
     setIsLoading(true);
     try {
       const loggedInUser = await login(email, password, selectedRole);
-      // Persist the fleet type chosen before login so the TransporterNavigator
-      // gate restores the correct Individual/Fleet experience after login and
-      // on future re-entry (no re-prompt inside the panel).
       if (selectedRole === 'transporter' && selectedTransporterType) {
         try {
           await setTransporterType(loggedInUser, selectedTransporterType);
@@ -111,9 +100,9 @@ const LoginScreen: React.FC = () => {
     const demoUser = DEMO_USERS[role];
     setEmail(demoUser.email);
     setPassword(demoUser.password);
+    setEmailError('');
+    setPasswordError('');
     if (role === 'transporter') {
-      // Pre-login fleet-type step: choose Individual Transporter or
-      // Fleet Owner / Fleet Company before the Transporter login form.
       setShowTypeSelection(true);
       setShowRoleSelection(true);
       return;
@@ -134,20 +123,17 @@ const LoginScreen: React.FC = () => {
     const demoUser = DEMO_USERS[role];
     setEmail(demoUser.email);
     setPassword(demoUser.password);
+    setEmailError('');
+    setPasswordError('');
   };
 
   const getRoleColor = (role: UserRole) => {
     switch (role) {
-      case 'admin':
-        return colors.roleAdmin;
-      case 'customer':
-        return colors.roleCustomer;
-      case 'driver':
-        return colors.roleDriver;
-      case 'transporter':
-        return colors.roleTransporter;
-      default:
-        return colors.primary;
+      case 'admin': return colors.roleAdmin;
+      case 'customer': return colors.roleCustomer;
+      case 'driver': return colors.roleDriver;
+      case 'transporter': return colors.roleTransporter;
+      default: return colors.primary;
     }
   };
 
@@ -173,13 +159,13 @@ const LoginScreen: React.FC = () => {
           >
             {/* Header */}
             <View style={styles.header}>
-              <BrandLogo size="login" showWordmark={true} />
+              <BrandLogo size="login" showWordmark={true} orientation="stack" />
               <Text style={[styles.tagline, { color: colors.textSecondary }]}>
-                Logistics & Car Recovery
+                {COMPANY_TAGLINE}
               </Text>
             </View>
 
-            {/* Welcome Section */}
+            {/* Welcome */}
             <View style={styles.welcomeSection}>
               <Text style={[styles.welcomeTitle, { color: colors.text }]}>Welcome Back</Text>
               <Text style={[styles.welcomeSubtitle, { color: colors.textSecondary }]}>
@@ -187,80 +173,110 @@ const LoginScreen: React.FC = () => {
               </Text>
             </View>
 
-            {/* Selected Role Display */}
-            <View style={[styles.selectedRoleCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <View style={styles.selectedRoleContent}>
-                <View style={[styles.selectedRoleIcon, { backgroundColor: `${getRoleColor(selectedRole!)}10` }]}>
-                  <Icon name={ROLE_META[selectedRole!].iconName} size={24} color={getRoleColor(selectedRole!)} />
+            {/* Selected role summary */}
+            {selectedRole && (
+              <View
+                style={[
+                  styles.selectedRoleCard,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                ]}
+              >
+                <View style={styles.selectedRoleContent}>
+                  <View style={[styles.selectedRoleIcon, { backgroundColor: colors.surfaceLight }]}>
+                    <Icon
+                      name={ROLE_META[selectedRole].iconName}
+                      size={24}
+                      color={getRoleColor(selectedRole)}
+                    />
+                  </View>
+                  <View style={styles.selectedRoleInfo}>
+                    <Text style={[styles.selectedRoleTitle, { color: colors.text }]}>
+                      {ROLE_META[selectedRole].title}
+                    </Text>
+                    <Text style={[styles.selectedRoleDescription, { color: colors.textSecondary }]}>
+                      {ROLE_META[selectedRole].description}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.changeRoleButton}
+                    onPress={backToRoleSelection}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel="Change role"
+                  >
+                    <Icon name="close" size={20} color={colors.textMuted} />
+                  </TouchableOpacity>
                 </View>
-                <View style={styles.selectedRoleInfo}>
-                  <Text style={[styles.selectedRoleTitle, { color: colors.text }]}>
-                    {ROLE_META[selectedRole!].title}
-                  </Text>
-                  <Text style={[styles.selectedRoleDescription, { color: colors.textSecondary }]}>
-                    {ROLE_META[selectedRole!].description}
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  onPress={() => setShowRoleSelection(true)}
-                  style={styles.changeRoleButton}
-                >
-                  <Icon name="close" size={20} color={colors.textMuted} />
-                </TouchableOpacity>
               </View>
-            </View>
+            )}
 
-            {/* Login Form */}
-            <View style={[styles.loginForm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Text style={[styles.formTitle, { color: colors.text }]}>
-                Sign in as {ROLE_META[selectedRole!].title}
-              </Text>
+            {/* Login form */}
+            <View
+              style={[
+                styles.loginForm,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+            >
+              <Text style={[styles.formTitle, { color: colors.text }]}>Sign In</Text>
 
               <InputField
-                icon="profile"
                 value={email}
-                onChangeText={setEmail}
-                placeholder="Email or Mobile Number"
+                onChangeText={(text) => {
+                  setEmail(text);
+                  if (emailError) setEmailError('');
+                }}
+                placeholder="Email or mobile number"
+                icon="profile"
+                keyboardType="email-address"
                 autoCapitalize="none"
-                keyboardType="default"
+                autoComplete="email"
                 error={emailError}
-                onSubmitEditing={() => {}}
               />
 
-              <View style={styles.passwordWrap}>
-                <InputField
-                  icon="lock"
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="Password"
-                  password
-                  autoCapitalize="none"
-                  autoComplete="password"
-                  error={passwordError}
-                  onSubmitEditing={handleLogin}
-                />
-              </View>
+              <InputField
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (passwordError) setPasswordError('');
+                }}
+                placeholder="Password"
+                icon="lock"
+                password
+                autoComplete="password"
+                error={passwordError}
+                onSubmitEditing={handleLogin}
+              />
 
+              {/* Remember me + forgot password */}
               <View style={styles.formActions}>
                 <TouchableOpacity
                   style={styles.rememberMe}
                   onPress={() => setRememberMe(!rememberMe)}
                   activeOpacity={0.7}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: rememberMe }}
                 >
-                  <View style={[styles.checkbox, { borderColor: rememberMe ? colors.primary : colors.border, backgroundColor: rememberMe ? `${colors.primary}15` : 'transparent' }]}>
-                    {rememberMe && <Icon name="check" size={12} color={colors.primary} />}
+                  <View
+                    style={[
+                      styles.checkbox,
+                      {
+                        borderColor: rememberMe ? colors.primary : colors.border,
+                        backgroundColor: rememberMe ? colors.primary : 'transparent',
+                      },
+                    ]}
+                  >
+                    {rememberMe && <Icon name="check" size={14} color="#FFFFFF" />}
                   </View>
                   <Text style={[styles.rememberMeText, { color: colors.textSecondary }]}>
-                    Remember Me
+                    Remember me
                   </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={styles.forgotPassword}
                   onPress={() =>
                     Alert.alert(
-                      'Password Reset',
-                      'Please contact your administrator or NFGT support at support@nfgt.pk to reset your password.'
+                      'Forgot Password',
+                      'Please contact support@nfgt.ae to reset your password.'
                     )
                   }
                   activeOpacity={0.7}
@@ -272,18 +288,24 @@ const LoginScreen: React.FC = () => {
               </View>
 
               <PrimaryButton
-                title={isLoading ? 'Logging In...' : 'Login'}
+                title="Sign In"
                 onPress={handleLogin}
                 loading={isLoading}
+                disabled={isLoading}
                 style={styles.signInButton}
-                icon="lock"
               />
 
+              {/* Demo credentials + register */}
               <TouchableOpacity
                 style={styles.demoButton}
-                onPress={() => fillDemoCredentials(selectedRole!)}
+                onPress={() => {
+                  if (selectedRole) fillDemoCredentials(selectedRole);
+                }}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Fill demo credentials"
               >
-                <Icon name="info" size={16} color={colors.primary} />
+                <Icon name="info" size={18} color={colors.primary} />
                 <Text style={[styles.demoButtonText, { color: colors.primary }]}>
                   Fill Demo Credentials
                 </Text>
@@ -297,14 +319,12 @@ const LoginScreen: React.FC = () => {
                   onPress={() =>
                     Alert.alert(
                       'Register',
-                      'New accounts are provisioned by the NFGT administrator. Please contact support@nfgt.pk to request access.'
+                      'New accounts are provisioned by the NFGT administrator. Please contact support@nfgt.ae to request access.'
                     )
                   }
                   activeOpacity={0.7}
                 >
-                  <Text style={[styles.signUpLink, { color: colors.primary }]}>
-                    Register
-                  </Text>
+                  <Text style={[styles.signUpLink, { color: colors.primary }]}>Register</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -316,7 +336,7 @@ const LoginScreen: React.FC = () => {
                 Professional Logistics Management
               </Text>
               <Text style={[styles.footerSubtext, { color: colors.textMuted }]}>
-                New Faisalabad General Transport and Car Recovery - LLC
+                New Faisalabad General Transport & Car Recovery - LLC
               </Text>
             </View>
           </ScrollView>
@@ -343,19 +363,11 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 32,
   },
-  logoContainer: {
-    marginBottom: 16,
-  },
-  brandName: {
-    fontSize: 42,
-    fontWeight: '800',
-    letterSpacing: 3,
-    marginBottom: 8,
-  },
   tagline: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     letterSpacing: 2,
+    marginTop: 8,
     textTransform: 'uppercase',
   },
   welcomeSection: {
@@ -372,19 +384,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 22,
   },
-  roleSelection: {
-    marginBottom: 28,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    marginBottom: 20,
-    letterSpacing: 0.5,
-  },
   selectedRoleCard: {
-    marginHorizontal: 16,
-    marginTop: 8,
-    marginBottom: 28,
+    marginBottom: 20,
     borderRadius: 16,
     borderWidth: 1,
     padding: 16,
@@ -399,9 +400,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  selectedRoleEmoji: {
-    fontSize: 24,
   },
   selectedRoleInfo: {
     flex: 1,
@@ -418,94 +416,23 @@ const styles = StyleSheet.create({
   changeRoleButton: {
     padding: 8,
   },
-  arrowIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkBadge: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  roleCard: {
-    width: (width - 64) / 2,
-    borderRadius: 20,
-    padding: 20,
-    position: 'relative',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-  },
-  roleCardContent: {
-    alignItems: 'center',
-  },
-  roleEmojiContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  roleEmoji: {
-    fontSize: 28,
-  },
-  roleInfo: {
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  roleTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    marginBottom: 4,
-    textAlign: 'center',
-  },
-  roleDescription: {
-    fontSize: 12,
-    lineHeight: 16,
-    textAlign: 'center',
-  },
   loginForm: {
-    marginTop: 8,
-    padding: 28,
-    borderRadius: 24,
+    padding: 24,
+    borderRadius: 20,
     borderWidth: 1,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
   },
   formTitle: {
     fontSize: 22,
     fontWeight: '800',
-    marginBottom: 24,
+    marginBottom: 20,
     textAlign: 'center',
-  },
-  passwordWrap: {
-    position: 'relative',
-  },
-  eyeButton: {
-    position: 'absolute',
-    right: 20,
-    top: 38,
   },
   formActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 24,
+    marginTop: 4,
+    marginBottom: 20,
   },
   rememberMe: {
     flexDirection: 'row',
@@ -515,7 +442,7 @@ const styles = StyleSheet.create({
   checkbox: {
     width: 20,
     height: 20,
-    borderRadius: 4,
+    borderRadius: 6,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -524,34 +451,30 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  forgotPassword: {
-    marginLeft: 'auto',
-  },
   forgotPasswordText: {
     fontSize: 14,
     fontWeight: '700',
   },
   signInButton: {
-    marginTop: 8,
-    borderRadius: 16,
+    marginTop: 4,
   },
   demoButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 16,
-    marginTop: 20,
-    gap: 10,
+    padding: 14,
+    marginTop: 8,
+    gap: 8,
   },
   demoButtonText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   signUpSection: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: 20,
     gap: 6,
   },
   signUpText: {
@@ -583,6 +506,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 0.5,
+    textAlign: 'center',
   },
 });
 

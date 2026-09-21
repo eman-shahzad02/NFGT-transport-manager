@@ -1,4 +1,5 @@
-﻿import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert } from 'react-native';
 import { useFocusEffect, useRoute, RouteProp } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -142,20 +143,20 @@ const Finance: React.FC = () => {
         {tab === 'overview' && (
           <>
             <View style={styles.statsRow}>
-              <StatCard iconName="earnings" label="Received" value={`Rs. ${received.toLocaleString()}`} color={colors.success} />
-              <StatCard iconName="time" label="Pending" value={`Rs. ${pending.toLocaleString()}`} color={colors.warning} />
+              <StatCard iconName="earnings" label="Received" value={`${formatCurrency(received)}`} color={colors.success} />
+              <StatCard iconName="time" label="Pending" value={`${formatCurrency(pending)}`} color={colors.warning} />
             </View>
             <View style={[styles.balanceCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.balanceLabel, { color: colors.textSecondary }]}>Current Balance</Text>
-              <Text style={[styles.balanceValue, { color: colors.primary }]}>Rs. {balance.toLocaleString()}</Text>
+              <Text style={[styles.balanceValue, { color: colors.primary }]}>{formatCurrency(balance)}</Text>
             </View>
             <View style={styles.statsRow}>
-              <StatCard iconName="trending-up" label="Income" value={`Rs. ${credits.toLocaleString()}`} color={colors.success} />
-              <StatCard iconName="trending-down" label="Expenses" value={`Rs. ${debits.toLocaleString()}`} color={colors.error} />
+              <StatCard iconName="trending-up" label="Income" value={`${formatCurrency(credits)}`} color={colors.success} />
+              <StatCard iconName="trending-down" label="Expenses" value={`${formatCurrency(debits)}`} color={colors.error} />
             </View>
             <View style={styles.statsRow}>
-              <StatCard iconName="transporter" label="Transporter Paid" value={`Rs. ${transporterPaid.toLocaleString()}`} color={colors.accent} />
-              <StatCard iconName="driver" label="Driver Paid" value={`Rs. ${driverPaid.toLocaleString()}`} color={colors.info} />
+              <StatCard iconName="transporter" label="Transporter Paid" value={`${formatCurrency(transporterPaid)}`} color={colors.accent} />
+              <StatCard iconName="driver" label="Driver Paid" value={`${formatCurrency(driverPaid)}`} color={colors.info} />
             </View>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Recent Transactions</Text>
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -168,7 +169,7 @@ const Finance: React.FC = () => {
                     type={entry.type}
                     title={entry.description}
                     sub={`${entry.date} Â· ${entry.reference ?? 'ledger'}`}
-                    amount={`${entry.type === 'credit' ? '+' : '-'} Rs. ${entry.amount.toLocaleString()}`}
+                    amount={`${entry.type === 'credit' ? '+' : '-'} ${formatCurrency(entry.amount)}`}
                   />
                 ))
               )}
@@ -179,8 +180,8 @@ const Finance: React.FC = () => {
         {tab === 'customer' && (
           <>
             <View style={styles.statsRow}>
-              <StatCard iconName="earnings" label="Collected" value={`Rs. ${received.toLocaleString()}`} color={colors.success} />
-              <StatCard iconName="time" label="Pending" value={`Rs. ${pending.toLocaleString()}`} color={colors.warning} />
+              <StatCard iconName="earnings" label="Collected" value={`${formatCurrency(received)}`} color={colors.success} />
+              <StatCard iconName="time" label="Pending" value={`${formatCurrency(pending)}`} color={colors.warning} />
             </View>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Customer Payments</Text>
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -194,7 +195,7 @@ const Finance: React.FC = () => {
                       <Text style={[styles.paymentSub, { color: colors.textMuted }]}>{p.date}{p.paymentMethod ? ` Â· ${p.paymentMethod}` : ''}{p.receiptNo ? ` Â· ${p.receiptNo}` : ''}</Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={[styles.paymentAmount, { color: colors.text }]}>Rs. {Number(p.amount).toLocaleString()}</Text>
+                      <Text style={[styles.paymentAmount, { color: colors.text }]}>{formatCurrency(Number(p.amount))}</Text>
                       <StatusBadge status={p.status} />
                     </View>
                   </View>
@@ -208,8 +209,8 @@ const Finance: React.FC = () => {
 {tab === 'transporter' && (
           <>
             <View style={styles.statsRow}>
-              <StatCard iconName="transporter" label="Paid Out" value={`Rs. ${transporterPaid.toLocaleString()}`} color={colors.accent} />
-              <StatCard iconName="time" label="Pending Settlement" value={`Rs. ${pendingTransporter.toLocaleString()}`} color={colors.warning} />
+              <StatCard iconName="transporter" label="Paid Out" value={`${formatCurrency(transporterPaid)}`} color={colors.accent} />
+              <StatCard iconName="time" label="Pending Settlement" value={`${formatCurrency(pendingTransporter)}`} color={colors.warning} />
             </View>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Transporter Payments</Text>
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -223,7 +224,7 @@ const Finance: React.FC = () => {
                       <Text style={[styles.paymentSub, { color: colors.textMuted }]}>{p.date}{p.paymentMethod ? ` Â· ${p.paymentMethod}` : ''}</Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={[styles.paymentAmount, { color: colors.text }]}>Rs. {Number(p.amount).toLocaleString()}</Text>
+                      <Text style={[styles.paymentAmount, { color: colors.text }]}>{formatCurrency(Number(p.amount))}</Text>
                       <StatusBadge status={p.status} />
                     </View>
                   </View>
@@ -238,8 +239,8 @@ const Finance: React.FC = () => {
         {tab === 'driver' && (
           <>
             <View style={styles.statsRow}>
-              <StatCard iconName="driver" label="Paid Out" value={`Rs. ${driverPaid.toLocaleString()}`} color={colors.info} />
-              <StatCard iconName="time" label="Pending Settlement" value={`Rs. ${pendingDriver.toLocaleString()}`} color={colors.warning} />
+              <StatCard iconName="driver" label="Paid Out" value={`${formatCurrency(driverPaid)}`} color={colors.info} />
+              <StatCard iconName="time" label="Pending Settlement" value={`${formatCurrency(pendingDriver)}`} color={colors.warning} />
             </View>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Driver Payments</Text>
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -253,7 +254,7 @@ const Finance: React.FC = () => {
                       <Text style={[styles.paymentSub, { color: colors.textMuted }]}>{p.date}{p.paymentMethod ? ` Â· ${p.paymentMethod}` : ''}</Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={[styles.paymentAmount, { color: colors.text }]}>Rs. {Number(p.amount).toLocaleString()}</Text>
+                      <Text style={[styles.paymentAmount, { color: colors.text }]}>{formatCurrency(Number(p.amount))}</Text>
                       <StatusBadge status={p.status} />
                     </View>
                   </View>
@@ -267,7 +268,7 @@ const Finance: React.FC = () => {
 {tab === 'invoices' && (
           <>
             <View style={styles.statsRow}>
-              <StatCard iconName="receipt" label="Outstanding" value={`Rs. ${outstandingInvoices.toLocaleString()}`} color={colors.warning} />
+              <StatCard iconName="receipt" label="Outstanding" value={`${formatCurrency(outstandingInvoices)}`} color={colors.warning} />
               <StatCard iconName="invoice" label="Total Invoices" value={invoices.length} color={colors.primary} />
             </View>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Invoices</Text>
@@ -281,7 +282,7 @@ const Finance: React.FC = () => {
                       <Text style={[styles.paymentSub, { color: colors.textMuted }]}>Due {inv.dueDate}</Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={[styles.paymentAmount, { color: colors.text }]}>Rs. {Number(inv.amount).toLocaleString()}</Text>
+                      <Text style={[styles.paymentAmount, { color: colors.text }]}>{formatCurrency(Number(inv.amount))}</Text>
                       <StatusBadge status={inv.status} />
                     </View>
                   </View>
@@ -296,7 +297,7 @@ const Finance: React.FC = () => {
         {tab === 'expenses' && (
           <>
             <View style={styles.statsRow}>
-              <StatCard iconName="expenses" label="Total Expenses" value={`Rs. ${totalExpenses.toLocaleString()}`} color={colors.error} />
+              <StatCard iconName="expenses" label="Total Expenses" value={`${formatCurrency(totalExpenses)}`} color={colors.error} />
             </View>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Expenses</Text>
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -309,7 +310,7 @@ const Finance: React.FC = () => {
                       <Text style={[styles.paymentSub, { color: colors.textMuted }]}>{ex.date} Â· {ex.category}{ex.recordedByName ? ` Â· ${ex.recordedByName}` : ''}</Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={[styles.paymentAmount, { color: colors.error }]}>Rs. {Number(ex.amount).toLocaleString()}</Text>
+                      <Text style={[styles.paymentAmount, { color: colors.error }]}>{formatCurrency(Number(ex.amount))}</Text>
                       <StatusBadge status={ex.status} />
                     </View>
                   </View>
@@ -324,7 +325,7 @@ const Finance: React.FC = () => {
         {tab === 'receipts' && (
           <>
             <View style={styles.statsRow}>
-              <StatCard iconName="earnings" label="Total Receipts" value={`Rs. ${received.toLocaleString()}`} color={colors.success} />
+              <StatCard iconName="earnings" label="Total Receipts" value={`${formatCurrency(received)}`} color={colors.success} />
             </View>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Receipts</Text>
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -338,7 +339,7 @@ const Finance: React.FC = () => {
                       <Text style={[styles.paymentSub, { color: colors.textMuted }]}>{p.date}{p.paymentMethod ? ` Â· ${p.paymentMethod}` : ''}</Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={[styles.paymentAmount, { color: colors.success }]}>Rs. {Number(p.amount).toLocaleString()}</Text>
+                      <Text style={[styles.paymentAmount, { color: colors.success }]}>{formatCurrency(Number(p.amount))}</Text>
                       <Text style={[styles.paymentSub, { color: colors.textMuted }]}>Paid</Text>
                     </View>
                   </View>

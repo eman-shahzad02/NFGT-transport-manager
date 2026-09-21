@@ -20,7 +20,7 @@ import PrimaryButton from '../../components/ui/PrimaryButton';
 import FormInput from '../../components/forms/FormInput';
 import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
-import { formatRs } from '../driver/driverWidgets';
+import { formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
 type Props = NativeStackScreenProps<TransporterStackParamList, 'TransporterOrderDetails'>;
@@ -194,7 +194,7 @@ const TransporterOrderDetails: React.FC<Props> = ({ route, navigation }) => {
               <Text style={[s.city, { color: colors.text }]}>{order.delivery}</Text>
             </View>
           </View>
-          <Text style={[s.amount, { color: colors.secondary }]}>{formatRs(order.amount)}</Text>
+          <Text style={[s.amount, { color: colors.secondary }]}>{formatMoney(order.amount)}</Text>
           {order.eta ? <Text style={[s.eta, { color: colors.textSecondary }]}>ETA: {order.eta}</Text> : null}
         </View>
 
@@ -253,7 +253,7 @@ const TransporterOrderDetails: React.FC<Props> = ({ route, navigation }) => {
                 </View>
                 <View style={s.paymentRight}>
                   <StatusBadge status={p.status} />
-                  <Text style={[s.paymentAmount, { color: colors.secondary }]}>{formatRs(p.amount)}</Text>
+                  <Text style={[s.paymentAmount, { color: colors.secondary }]}>{formatMoney(p.amount)}</Text>
                 </View>
               </View>
             ))}

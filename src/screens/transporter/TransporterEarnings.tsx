@@ -19,7 +19,7 @@ import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
-import { ChipGroup, formatRs } from '../driver/driverWidgets';
+import { ChipGroup, formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
 const VIEW_TABS = [
@@ -67,7 +67,7 @@ const TransporterEarnings: React.FC = () => {
   const shareReport = async () => {
     try {
       await Share.share({
-        message: `NFGT Fleet Financial Report\nPeriod: ${RANGE_TABS.find(r => r.key === range)?.label ?? range}\nTrips: ${count}\nTotal: ${formatRs(total)}\nAverage per trip: ${formatRs(avg)}`,
+        message: `NFGT Fleet Financial Report\nPeriod: ${RANGE_TABS.find(r => r.key === range)?.label ?? range}\nTrips: ${count}\nTotal: ${formatMoney(total)}\nAverage per trip: ${formatMoney(avg)}`,
       });
     } catch (error) {
       console.error('Error sharing report:', error);
@@ -121,7 +121,7 @@ const TransporterEarnings: React.FC = () => {
           ]}
         >
           <Text style={[styles.periodValue, { color: colors.text }]}>
-            {formatRs(periodTotals.today)}
+            {formatMoney(periodTotals.today)}
           </Text>
           <Text style={[styles.periodLabel, { color: colors.textMuted }]}>Today</Text>
         </View>
@@ -132,13 +132,13 @@ const TransporterEarnings: React.FC = () => {
           ]}
         >
           <Text style={[styles.periodValue, { color: colors.text }]}>
-            {formatRs(periodTotals.week)}
+            {formatMoney(periodTotals.week)}
           </Text>
           <Text style={[styles.periodLabel, { color: colors.textMuted }]}>This Week</Text>
         </View>
         <View style={[styles.periodCell, { backgroundColor: colors.accent }]}>
           <Text style={[styles.periodValue, { color: '#FFFFFF' }]}>
-            {formatRs(periodTotals.month)}
+            {formatMoney(periodTotals.month)}
           </Text>
           <Text style={[styles.periodLabel, { color: 'rgba(255,255,255,0.85)' }]}>
             This Month
@@ -152,10 +152,10 @@ const TransporterEarnings: React.FC = () => {
       <View style={styles.summaryRow}>
         <View style={[styles.summaryCard, { backgroundColor: colors.primary }]}>
           <Text style={styles.summaryLabel}>Payment Received</Text>
-          <Text style={styles.summaryValue}>{formatRs(total)}</Text>
+          <Text style={styles.summaryValue}>{formatMoney(total)}</Text>
         </View>
         <View style={[styles.summaryMini, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-          <Text style={[styles.summaryMiniValue, { color: colors.text }]}>{formatRs(stats?.pendingTotal ?? 0)}</Text>
+          <Text style={[styles.summaryMiniValue, { color: colors.text }]}>{formatMoney(stats?.pendingTotal ?? 0)}</Text>
           <Text style={[styles.summaryMiniLabel, { color: colors.textSecondary }]}>Payment Pending</Text>
         </View>
       </View>
@@ -186,7 +186,7 @@ const TransporterEarnings: React.FC = () => {
                   <StatusBadge status={entry.order?.paymentStatus ?? 'pending'} />
                 </View>
               </View>
-              <Text style={[styles.rowAmount, { color: colors.secondary }]}>{formatRs(entry.amount)}</Text>
+              <Text style={[styles.rowAmount, { color: colors.secondary }]}>{formatMoney(entry.amount)}</Text>
             </View>
           ))}
           <Text style={[styles.note, { color: colors.textMuted }]}>
@@ -214,7 +214,7 @@ const TransporterEarnings: React.FC = () => {
                   <Text style={[styles.paymentLabel, { color: colors.textSecondary }]}>Payment:</Text>
                   <StatusBadge status={entry.order?.paymentStatus ?? 'pending'} />
                 </View>
-                <Text style={[styles.rowAmount, { color: colors.secondary }]}>{formatRs(entry.amount)}</Text>
+                <Text style={[styles.rowAmount, { color: colors.secondary }]}>{formatMoney(entry.amount)}</Text>
               </View>
             </View>
           ))}

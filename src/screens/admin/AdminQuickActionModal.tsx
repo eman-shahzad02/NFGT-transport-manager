@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { dataRepository } from '../../services/dataRepository';
+import { LOCALE } from '../../constants/locale';
 import Icon, { IconName } from '../../components/Icon';
 import FormInput from '../../components/forms/FormInput';
 
@@ -61,9 +62,9 @@ const CONFIGS: Record<QuickAddEntity, QuickAddConfig> = {
     icon: 'customers',
     fields: [
       { key: 'name', label: 'Customer Name *', placeholder: 'e.g. ABC Logistics', required: true },
-      { key: 'phone', label: 'Phone *', placeholder: 'e.g. 0300-1234567', keyboardType: 'phone-pad', required: true },
-      { key: 'email', label: 'Email *', placeholder: 'e.g. ops@abclogistics.com', keyboardType: 'email-address', required: true },
-      { key: 'address', label: 'Address', placeholder: 'e.g. 12 Trade Centre, Lahore' },
+      { key: 'phone', label: 'Phone *', placeholder: 'e.g. 050-1234567', keyboardType: 'phone-pad', required: true },
+      { key: 'email', label: 'Email *', placeholder: 'e.g. ops@abclogistics.ae', keyboardType: 'email-address', required: true },
+      { key: 'address', label: 'Address', placeholder: 'e.g. M-4, Mussafah, Abu Dhabi' },
     ],
     statusOptions: [
       { key: 'active', label: 'Active' },
@@ -76,7 +77,7 @@ const CONFIGS: Record<QuickAddEntity, QuickAddConfig> = {
     icon: 'driver',
     fields: [
       { key: 'name', label: 'Driver Name *', placeholder: 'e.g. Usman Khan', required: true },
-      { key: 'phone', label: 'Phone *', placeholder: 'e.g. 0301-7654321', keyboardType: 'phone-pad', required: true },
+      { key: 'phone', label: 'Phone *', placeholder: 'e.g. 052-7654321', keyboardType: 'phone-pad', required: true },
       { key: 'license', label: 'License Number *', placeholder: 'e.g. DL-56789012', required: true },
     ],
     statusOptions: [
@@ -90,12 +91,12 @@ const CONFIGS: Record<QuickAddEntity, QuickAddConfig> = {
     title: 'Add Transporter',
     icon: 'transporter',
     fields: [
-      { key: 'name', label: 'Company Name *', placeholder: 'e.g. Punjab Haulage', required: true },
-      { key: 'contact', label: 'Contact Person', placeholder: 'e.g. Rizwan Ahmed' },
-      { key: 'phone', label: 'Phone *', placeholder: 'e.g. 0321-1112233', keyboardType: 'phone-pad', required: true },
-      { key: 'email', label: 'Email', placeholder: 'e.g. dispatch@haulage.pk', keyboardType: 'email-address' },
-      { key: 'city', label: 'City', placeholder: 'e.g. Lahore' },
-      { key: 'documents', label: 'Trade License / Documents', placeholder: 'e.g. TLD-9921-LHE' },
+      { key: 'name', label: 'Company Name *', placeholder: 'e.g. Mussafah Transport LLC', required: true },
+      { key: 'contact', label: 'Contact Person', placeholder: 'e.g. Rashid Al Marzooqi' },
+      { key: 'phone', label: 'Phone *', placeholder: 'e.g. 055-1112233', keyboardType: 'phone-pad', required: true },
+      { key: 'email', label: 'Email', placeholder: 'e.g. dispatch@mussafahtransport.ae', keyboardType: 'email-address' },
+      { key: 'city', label: 'City', placeholder: 'e.g. Abu Dhabi' },
+      { key: 'documents', label: 'Trade License / Documents', placeholder: 'e.g. TL-9921-AUH' },
     ],
     statusOptions: [
       { key: 'active', label: 'Active' },
@@ -107,7 +108,7 @@ vehicle: {
     title: 'Add Vehicle',
     icon: 'vehicle',
     fields: [
-      { key: 'number', label: 'Plate / Number *', placeholder: 'e.g. LEA-2045', required: true },
+      { key: 'number', label: 'Plate / Number *', placeholder: 'e.g. AD-2045', required: true },
       { key: 'type', label: 'Vehicle Type', placeholder: 'e.g. Truck / Flatbed / Reefer' },
       { key: 'driver', label: 'Assigned Driver', placeholder: 'e.g. Usman Khan' },
     ],
@@ -122,14 +123,14 @@ vehicle: {
     title: 'Create Load',
     icon: 'loads',
     fields: [
-      { key: 'from', label: 'Pickup Location *', placeholder: 'e.g. Lahore', required: true },
-      { key: 'to', label: 'Destination *', placeholder: 'e.g. Karachi', required: true },
+      { key: 'from', label: 'Pickup Location *', placeholder: 'e.g. Mussafah', required: true },
+      { key: 'to', label: 'Destination *', placeholder: 'e.g. Jebel Ali', required: true },
       { key: 'date', label: 'Pickup Date', placeholder: 'e.g. 2026-09-05', keyboardType: 'numbers-and-punctuation' },
-      { key: 'price', label: 'Price (Rs.) *', placeholder: 'e.g. 750000', keyboardType: 'number-pad', required: true },
+      { key: 'price', label: `Price (${LOCALE.currencyCode}) *`, placeholder: 'e.g. 8500', keyboardType: 'number-pad', required: true },
       { key: 'truckType', label: 'Truck Type', placeholder: 'e.g. Box Truck (22 ft)' },
       { key: 'trucks', label: 'Number of Trucks', placeholder: '1', keyboardType: 'number-pad' },
       { key: 'cargo', label: 'Cargo Description', placeholder: 'e.g. Packaged consumer goods' },
-      { key: 'state', label: 'Region', placeholder: 'e.g. Punjab' },
+      { key: 'state', label: 'Region', placeholder: 'e.g. Abu Dhabi' },
       { key: 'customerName', label: 'Customer (Optional)', placeholder: 'e.g. ABC Logistics' },
     ],
     categoryOptions: [
@@ -143,11 +144,11 @@ vehicle: {
     icon: 'orders',
     fields: [
       { key: 'customer', label: 'Customer *', placeholder: 'e.g. ABC Logistics', required: true },
-      { key: 'pickup', label: 'Pickup Location *', placeholder: 'e.g. Faisalabad', required: true },
-      { key: 'delivery', label: 'Destination *', placeholder: 'e.g. Karachi', required: true },
-      { key: 'cargo', label: 'Cargo Description', placeholder: 'e.g. Textile rolls' },
+      { key: 'pickup', label: 'Pickup Location *', placeholder: 'e.g. Mussafah', required: true },
+      { key: 'delivery', label: 'Destination *', placeholder: 'e.g. Ruwais', required: true },
+      { key: 'cargo', label: 'Cargo Description', placeholder: 'e.g. Steel coils' },
       { key: 'quantity', label: 'Quantity', placeholder: 'e.g. 20 tons / 3 trucks' },
-      { key: 'amount', label: 'Amount (Rs.) *', placeholder: 'e.g. 485000', keyboardType: 'number-pad', required: true },
+      { key: 'amount', label: `Amount (${LOCALE.currencyCode}) *`, placeholder: 'e.g. 4850', keyboardType: 'number-pad', required: true },
       { key: 'orderDate', label: 'Order Date', placeholder: 'e.g. 2026-08-30', keyboardType: 'numbers-and-punctuation' },
     ],
     statusOptions: [
@@ -259,7 +260,7 @@ const AdminQuickActionModal: React.FC<AdminQuickActionModalProps> = ({
           trucks: nTrucks,
           cargo: trimmed('cargo'),
           category: (category || 'Domestic') as 'Domestic' | 'Cross Border',
-          state: trimmed('state') || 'Punjab',
+          state: trimmed('state') || 'Abu Dhabi',
           status: 'Available' as const,
           customerName: trimmed('customerName') || undefined,
         };

@@ -144,7 +144,7 @@ const DriverSupport: React.FC<Props> = ({ navigation }) => {
           >
             <TouchableOpacity
               style={styles.contactRow}
-              onPress={() => Linking.openURL('mailto:support@nfgt.pk').catch(() => {})}
+              onPress={() => Linking.openURL('mailto:support@nfgt.ae').catch(() => {})}
               accessibilityRole="button"
               accessibilityLabel="Email support"
             >
@@ -152,7 +152,7 @@ const DriverSupport: React.FC<Props> = ({ navigation }) => {
               <View style={styles.contactMain}>
                 <Text style={[styles.contactTitle, { color: colors.text }]}>Email</Text>
                 <Text style={[styles.contactSub, { color: colors.textSecondary }]}>
-                  support@nfgt.pk
+                  support@nfgt.ae
                 </Text>
               </View>
             </TouchableOpacity>
@@ -166,7 +166,7 @@ const DriverSupport: React.FC<Props> = ({ navigation }) => {
               <View style={styles.contactMain}>
                 <Text style={[styles.contactTitle, { color: colors.text }]}>Phone</Text>
                 <Text style={[styles.contactSub, { color: colors.textSecondary }]}>
-                  +92 300 1234567
+                                    +971 2 555 1234
                 </Text>
               </View>
             </TouchableOpacity>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import {
   View,
   Text,
@@ -116,7 +117,7 @@ const Expenses: React.FC = () => {
       </View>
       <View style={styles.row}>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Amount:</Text>
-        <Text style={[styles.amount, { color: colors.primary }]}>Rs. {Number(item.amount).toLocaleString()}</Text>
+        <Text style={[styles.amount, { color: colors.primary }]}>{formatCurrency(Number(item.amount))}</Text>
       </View>
       <View style={styles.row}>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Status:</Text>
@@ -146,7 +147,7 @@ const Expenses: React.FC = () => {
         ListHeaderComponent={
           <View style={[styles.summary, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>Total ({filtered.length})</Text>
-            <Text style={[styles.summaryValue, { color: colors.primary }]}>Rs. {total.toLocaleString()}</Text>
+            <Text style={[styles.summaryValue, { color: colors.primary }]}>{formatCurrency(total)}</Text>
           </View>
         }
         ListEmptyComponent={

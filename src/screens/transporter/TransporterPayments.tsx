@@ -10,7 +10,7 @@ import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
-import { ChipGroup, formatRs } from '../driver/driverWidgets';
+import { ChipGroup, formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
 type Props = NativeStackScreenProps<TransporterStackParamList, 'TransporterPayments'>;
@@ -52,10 +52,10 @@ const TransporterPayments: React.FC<Props> = ({ navigation }) => {
         <View style={[s.summaryCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[s.summaryTitle, { color: colors.text }]}>Payment Summary</Text>
           <View style={s.summaryGrid}>
-            <View style={s.summaryItem}><Text style={[s.summaryValue, { color: colors.success }]}>{formatRs(summary.paid)}</Text><Text style={[s.summaryLabel, { color: colors.textSecondary }]}>Paid</Text></View>
-            <View style={s.summaryItem}><Text style={[s.summaryValue, { color: colors.warning }]}>{formatRs(summary.pending)}</Text><Text style={[s.summaryLabel, { color: colors.textSecondary }]}>Pending</Text></View>
-            <View style={s.summaryItem}><Text style={[s.summaryValue, { color: colors.info }]}>{formatRs(summary.processing)}</Text><Text style={[s.summaryLabel, { color: colors.textSecondary }]}>Processing</Text></View>
-            <View style={s.summaryItem}><Text style={[s.summaryValue, { color: colors.error }]}>{formatRs(summary.overdue)}</Text><Text style={[s.summaryLabel, { color: colors.textSecondary }]}>Overdue</Text></View>
+            <View style={s.summaryItem}><Text style={[s.summaryValue, { color: colors.success }]}>{formatMoney(summary.paid)}</Text><Text style={[s.summaryLabel, { color: colors.textSecondary }]}>Paid</Text></View>
+            <View style={s.summaryItem}><Text style={[s.summaryValue, { color: colors.warning }]}>{formatMoney(summary.pending)}</Text><Text style={[s.summaryLabel, { color: colors.textSecondary }]}>Pending</Text></View>
+            <View style={s.summaryItem}><Text style={[s.summaryValue, { color: colors.info }]}>{formatMoney(summary.processing)}</Text><Text style={[s.summaryLabel, { color: colors.textSecondary }]}>Processing</Text></View>
+            <View style={s.summaryItem}><Text style={[s.summaryValue, { color: colors.error }]}>{formatMoney(summary.overdue)}</Text><Text style={[s.summaryLabel, { color: colors.textSecondary }]}>Overdue</Text></View>
           </View>
         </View>
 
@@ -71,7 +71,7 @@ const TransporterPayments: React.FC<Props> = ({ navigation }) => {
             </View>
             <View style={s.rowBottom}>
               <Text style={[s.rowKind, { color: colors.textMuted }]}>{p.kind === 'advance' ? 'Advance' : 'Final Balance'}</Text>
-              <Text style={[s.rowAmount, { color: colors.secondary }]}>{formatRs(p.amount)}</Text>
+              <Text style={[s.rowAmount, { color: colors.secondary }]}>{formatMoney(p.amount)}</Text>
             </View>
             {p.method && <Text style={[s.rowMethod, { color: colors.textMuted }]}>Via {p.method}{p.receiptNo ? ` · ${p.receiptNo}` : ''}</Text>}
           </View>

@@ -29,7 +29,7 @@ import {
   Avatar,
   DriverScreenHeader,
   SectionHeader,
-  formatRs,
+  formatMoney,
 } from './driverWidgets';
 
 type HomeProps = CompositeScreenProps<
@@ -259,7 +259,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
           <StatCard
             iconName="earnings"
             label="This Week"
-            value={formatRs(stats.earningsWeek)}
+            value={formatMoney(stats.earningsWeek)}
             color={colors.primary}
           />
           <StatCard
@@ -284,11 +284,11 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
               Earnings this month
             </Text>
             <Text style={[styles.earnValue, { color: colors.text }]}>
-              {formatRs(stats.earningsMonth)}
+              {formatMoney(stats.earningsMonth)}
             </Text>
             <Text style={[styles.earnNet, { color: colors.textSecondary }]}>
-              Net after expenses: {formatRs(stats.netEarnings)} · Today{' '}
-              {formatRs(stats.earningsDay)}
+              Net after expenses: {formatMoney(stats.netEarnings)} · Today{' '}
+              {formatMoney(stats.earningsDay)}
             </Text>
           </View>
           <Icon name="trending-up" size={26} color={colors.secondary} />

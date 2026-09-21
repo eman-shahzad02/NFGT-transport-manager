@@ -78,13 +78,13 @@ const TransporterProfile: React.FC<Props> = ({ navigation }) => {
         <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[s.cardTitle, { color: colors.text }]}>Business Information</Text>
           <Text style={[s.inputLabel, { color: colors.textSecondary }]}>Business Name *</Text>
-          <TextInput style={[s.input, { color: colors.text, borderColor: colors.border }]} value={name} onChangeText={setName} placeholder="e.g. Punjab Haulage" placeholderTextColor={colors.textMuted} />
+          <TextInput style={[s.input, { color: colors.text, borderColor: colors.border }]} value={name} onChangeText={setName} placeholder="e.g. Mussafah Transport LLC" placeholderTextColor={colors.textMuted} />
           <Text style={[s.inputLabel, { color: colors.textSecondary }]}>Phone</Text>
-          <TextInput style={[s.input, { color: colors.text, borderColor: colors.border }]} value={phone} onChangeText={setPhone} placeholder="042-35778901" placeholderTextColor={colors.textMuted} keyboardType="phone-pad" />
+                    <TextInput style={[s.input, { color: colors.text, borderColor: colors.border }]} value={phone} onChangeText={setPhone} placeholder="+971 2 555 7890" placeholderTextColor={colors.textMuted} keyboardType="phone-pad" />
           <Text style={[s.inputLabel, { color: colors.textSecondary }]}>Email</Text>
           <TextInput style={[s.input, { color: colors.text, borderColor: colors.border }]} value={email} onChangeText={setEmail} placeholder="contact@company.com" placeholderTextColor={colors.textMuted} keyboardType="email-address" autoCapitalize="none" />
           <Text style={[s.inputLabel, { color: colors.textSecondary }]}>City</Text>
-          <TextInput style={[s.input, { color: colors.text, borderColor: colors.border }]} value={city} onChangeText={setCity} placeholder="e.g. Lahore" placeholderTextColor={colors.textMuted} />
+                    <TextInput style={[s.input, { color: colors.text, borderColor: colors.border }]} value={city} onChangeText={setCity} placeholder="e.g. Abu Dhabi" placeholderTextColor={colors.textMuted} />
           <Text style={[s.inputLabel, { color: colors.textSecondary }]}>Address</Text>
           <TextInput style={[s.inputArea, { color: colors.text, borderColor: colors.border }]} value={address} onChangeText={setAddress} placeholder="Business address" placeholderTextColor={colors.textMuted} multiline numberOfLines={2} />
         </View>

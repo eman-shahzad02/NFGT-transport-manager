@@ -29,7 +29,7 @@ import PrimaryButton from '../../components/ui/PrimaryButton';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
-import { formatRs } from '../driver/driverWidgets';
+import { formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
 type BidDetailsProps = NativeStackScreenProps<
@@ -188,7 +188,7 @@ const TransporterBidDetails: React.FC<BidDetailsProps> = ({ route, navigation })
         <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.heroTop}>
             <Text style={[styles.amount, { color: colors.secondary }]}>
-              {formatRs(bid.amount)}
+              {formatMoney(bid.amount)}
             </Text>
             {status && <StatusBadge status={status} />}
           </View>
@@ -216,7 +216,7 @@ const TransporterBidDetails: React.FC<BidDetailsProps> = ({ route, navigation })
 
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.cardTitle, { color: colors.text }]}>Quotation</Text>
-          <InfoRow label="Amount" value={formatRs(bid.amount)} />
+          <InfoRow label="Amount" value={formatMoney(bid.amount)} />
           <InfoRow label="Trucks Committed" value={String(bid.trucks ?? 1)} />
           <InfoRow
             label="Delivery Time"
@@ -314,7 +314,7 @@ const TransporterBidDetails: React.FC<BidDetailsProps> = ({ route, navigation })
       <ConfirmModal
         visible={withdrawVisible}
         title="Withdraw this bid?"
-        message={`Your ${formatRs(bid.amount)} quotation on ${bid.loadId} will be withdrawn.`}
+        message={`Your ${formatMoney(bid.amount)} quotation on ${bid.loadId} will be withdrawn.`}
         confirmText="Withdraw"
         onCancel={() => setWithdrawVisible(false)}
         onConfirm={handleWithdraw}

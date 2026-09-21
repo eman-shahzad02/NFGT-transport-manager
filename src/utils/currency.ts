@@ -1,16 +1,21 @@
 /**
  * Shared currency formatting for the whole app.
  *
- * EVERY money value must go through this helper so the app never mixes "Rs."
- * with "PKR". One place, one prefix.
+ * EVERY money value must go through this helper so the app never mixes
+ * prefixes or locales. The currency code and locale come from the single
+ * locale config (constants/locale.ts) — AED / en-AE for NFGT.
  */
+import { LOCALE } from '../constants/locale';
 
-/** Currency code shown before every amount. */
-export const CURRENCY_CODE = 'PKR';
+/** Currency code shown before every amount (from the locale config). */
+export const CURRENCY_CODE = LOCALE.currencyCode;
+
+/** Locale tag used for digit grouping (from the locale config). */
+export const FORMAT_LOCALE = LOCALE.localeTag;
 
 /**
- * Formats a numeric amount as e.g. `PKR 245,000`.
- * Non-finite / empty input renders as `PKR 0` rather than `NaN`.
+ * Formats a numeric amount as e.g. `AED 1,250`.
+ * Non-finite / empty input renders as `AED 0` rather than `NaN`.
  */
 export const formatCurrency = (
   value: number | string | null | undefined,
@@ -27,8 +32,8 @@ export const formatCurrency = (
   }
 
   const formatted = options?.withDecimals
-    ? amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    : amount.toLocaleString('en-US');
+    ? amount.toLocaleString(FORMAT_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : amount.toLocaleString(FORMAT_LOCALE);
 
   return `${CURRENCY_CODE} ${formatted}`;
 };

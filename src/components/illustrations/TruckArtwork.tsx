@@ -16,8 +16,8 @@ import { Image, ImageStyle, StyleProp } from 'react-native';
  */
 
 /** Client bitmap artwork. */
-const SINGLE_TRUCK = require('../../assets/branding/truck-single.png');
-const FLEET_TRUCKS = require('../../assets/branding/truck-fleet.png');
+const SINGLE_TRUCK = require('../../../assets/branding/truck-single.png');
+const FLEET_TRUCKS = require('../../../assets/branding/truck-fleet.png');
 
 /** Native pixel sizes — used to keep the aspect ratio when sizing by height. */
 const SINGLE_SIZE = { width: 900, height: 863 };

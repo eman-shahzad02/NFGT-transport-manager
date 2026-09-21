@@ -34,6 +34,7 @@ import {
   Vehicle,
 } from '../../types/data';
 import { AdminStackParamList } from '../../types/navigation';
+import { formatCurrency } from '../../utils/currency';
 
 type ReportRoute = RouteProp<AdminStackParamList, 'Reports'>;
 
@@ -150,21 +151,21 @@ const Reports: React.FC = () => {
     const mkRow = (label: string, value: string | number) => lines.push(label + ': ' + value);
     switch (key) {
       case 'revenue':
-        mkRow('Completed order value', 'Rs. ' + revenueFromPayments.toLocaleString());
-        mkRow('Cash received', 'Rs. ' + revenueFromPayments.toLocaleString());
+        mkRow('Completed order value', formatCurrency(revenueFromPayments));
+        mkRow('Cash received', formatCurrency(revenueFromPayments));
         mkRow('Outstanding invoices', invoices.filter((i) => i.status === 'pending' || i.status === 'overdue').length);
         break;
       case 'expenses':
         lines.push('Expense breakdown:');
         const byCat = new Map<string, number>();
         expenses.filter((e) => inPeriod(e.date)).forEach((e) => byCat.set(e.category, (byCat.get(e.category) ?? 0) + Number(e.amount || 0)));
-        byCat.forEach((total, cat) => mkRow('  ' + cat, 'Rs. ' + total.toLocaleString()));
-        mkRow('Total expenses', 'Rs. ' + periodExpenses.toLocaleString());
+        byCat.forEach((total, cat) => mkRow('  ' + cat, formatCurrency(total)));
+        mkRow('Total expenses', formatCurrency(periodExpenses));
         break;
       case 'profit':
-        mkRow('Revenue', 'Rs. ' + revenueFromPayments.toLocaleString());
-        mkRow('Expenses', 'Rs. ' + periodExpenses.toLocaleString());
-        mkRow('Net profit', 'Rs. ' + profit.toLocaleString());
+        mkRow('Revenue', formatCurrency(revenueFromPayments));
+        mkRow('Expenses', formatCurrency(periodExpenses));
+        mkRow('Net profit', formatCurrency(profit));
         break;
       case 'customers':
         mkRow('Total customers', customers.length);
@@ -205,7 +206,7 @@ const Reports: React.FC = () => {
         mkRow('Total payments in period', periodPayments.length);
         mkRow('Paid', periodPayments.filter((p) => p.status === 'paid').length);
         mkRow('Pending', periodPayments.filter((p) => p.status === 'pending').length);
-        mkRow('Total value', 'Rs. ' + periodPayments.reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString());
+        mkRow('Total value', formatCurrency(periodPayments.reduce((s, p) => s + Number(p.amount || 0), 0)));
         break;
       case 'cancellations':
         mkRow('Cancelled orders', periodOrders.filter((o) => o.status === 'cancelled').length);
@@ -236,11 +237,11 @@ const Reports: React.FC = () => {
       case 'trips':
         return periodTrips.map((t) => ({ label: t.id, value: t.customer + ' · ' + t.pickup + ' to ' + t.delivery, status: t.status }));
       case 'payments':
-        return periodPayments.map((p) => ({ label: p.id, value: p.customer + ' · Rs. ' + Number(p.amount).toLocaleString(), status: p.status }));
+        return periodPayments.map((p) => ({ label: p.id, value: p.customer + ' · ' + formatCurrency(Number(p.amount)), status: p.status }));
       case 'expenses':
-        return expenses.filter((e) => inPeriod(e.date)).map((e) => ({ label: e.id, value: e.category + ' · Rs. ' + Number(e.amount).toLocaleString(), status: e.status }));
+        return expenses.filter((e) => inPeriod(e.date)).map((e) => ({ label: e.id, value: e.category + ' · ' + formatCurrency(Number(e.amount)), status: e.status }));
       case 'invoices':
-        return invoices.filter((i) => inPeriod(i.createdAt)).map((i) => ({ label: i.id, value: i.customerName + ' · Rs. ' + Number(i.amount).toLocaleString(), status: i.status }));
+        return invoices.filter((i) => inPeriod(i.createdAt)).map((i) => ({ label: i.id, value: i.customerName + ' · ' + formatCurrency(Number(i.amount)), status: i.status }));
       case 'customers':
         return customers.map((c) => ({ label: c.id, value: c.name + ' · ' + (c.address || '—'), status: c.status }));
       case 'transporters':
@@ -298,11 +299,11 @@ const Reports: React.FC = () => {
 
         {/* Summary cards */}
         <View style={styles.statsRow}>
-          <StatCard iconName="earnings" label="Revenue" value={"Rs. " + revenueFromPayments.toLocaleString()} color={colors.success} />
-          <StatCard iconName="expenses" label="Expenses" value={"Rs. " + periodExpenses.toLocaleString()} color={colors.error} />
+          <StatCard iconName="earnings" label="Revenue" value={formatCurrency(revenueFromPayments)} color={colors.success} />
+          <StatCard iconName="expenses" label="Expenses" value={formatCurrency(periodExpenses)} color={colors.error} />
         </View>
         <View style={styles.statsRow}>
-          <StatCard iconName="trending-up" label="Profit" value={"Rs. " + profit.toLocaleString()} color={profit >= 0 ? colors.secondary : colors.error} />
+          <StatCard iconName="trending-up" label="Profit" value={formatCurrency(profit)} color={profit >= 0 ? colors.secondary : colors.error} />
           <StatCard iconName="orders" label="Orders" value={periodOrders.length} color={colors.info} />
         </View>
 

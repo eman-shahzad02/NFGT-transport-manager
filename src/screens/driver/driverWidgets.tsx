@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import Icon, { IconName } from '../../components/Icon';
 import Logo from '../../components/brand/Logo';
+import { formatCurrency } from '../../utils/currency';
 
 /* ------------------------------------------------------------------ */
 /* Shared driver-panel widgets (local to src/screens/driver)           */
@@ -224,10 +225,8 @@ export function initials(name: string): string {
     .join('');
 }
 
-export function formatRs(value: string | number): string {
-  const n = Number(value);
-  return `Rs. ${(isNaN(n) ? 0 : n).toLocaleString('en-US')}`;
-}
+/** Money formatter shared by driver / customer / transporter widgets. */
+export const formatMoney = formatCurrency;
 
 const styles = StyleSheet.create({
   header: {

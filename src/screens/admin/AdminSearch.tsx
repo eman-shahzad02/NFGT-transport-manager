@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import { SectionList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -195,7 +196,7 @@ const AdminSearch: React.FC = () => {
           group: 'Invoices',
           icon: 'receipt',
           title: i.id,
-          subtitle: `${i.customerName} · Rs. ${Number(i.amount).toLocaleString()}`,
+          subtitle: `${i.customerName} · ${formatCurrency(Number(i.amount))}`,
           badge: i.status,
           go: () => navigation.navigate('Invoices'),
         });

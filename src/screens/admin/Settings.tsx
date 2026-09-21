@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert, Modal, ScrollV
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { dataRepository } from '../../services/dataRepository';
+import { LOCALE } from '../../constants/locale';
 import { AppSettings, AdminUser, CompanySettings } from '../../types/data';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import Icon from '../../components/Icon';
@@ -29,6 +30,32 @@ const USER_ROLES: { key: AdminUser['role']; label: string }[] = [
 
 type SettingsSection = 'preferences' | 'company' | 'users';
 
+/** Form model for the company settings editor (text inputs for every field). */
+interface CompanyForm {
+  companyName: string;
+  shortName: string;
+  email: string;
+  phone: string;
+  address: string;
+  currency: string;
+  commissionPercent: string;
+  taxPercent: string;
+  minLoadPrice: string;
+  paymentTermsDays: string;
+  allowBids: boolean;
+  bidWindowHours: string;
+  loadExpiryDays: string;
+  autoAssignTrips: boolean;
+  requirePOD: boolean;
+  requiredDriverDocs: string;
+  requiredVehicleDocs: string;
+  documentExpiryAlertDays: string;
+  notifyNewLoad: boolean;
+  notifyBidReceived: boolean;
+  notifyPaymentReceived: boolean;
+  notifyComplaintRaised: boolean;
+}
+
 const SECTIONS: { key: SettingsSection; label: string; icon: string }[] = [
   { key: 'preferences', label: 'Preferences', icon: 'settings-outline' },
   { key: 'company', label: 'Company Settings', icon: 'admin' },
@@ -45,13 +72,13 @@ const Settings: React.FC = () => {
   // Company settings
   const [companySettings, setCompanySettings] = useState<CompanySettings | null>(null);
   const [showCompanyModal, setShowCompanyModal] = useState(false);
-  const [companyForm, setCompanyForm] = useState({
+  const [companyForm, setCompanyForm] = useState<CompanyForm>({
     companyName: '',
     shortName: '',
     email: '',
     phone: '',
     address: '',
-    currency: 'PKR',
+    currency: LOCALE.currencyCode,
     commissionPercent: '',
     taxPercent: '',
     minLoadPrice: '',
@@ -109,7 +136,7 @@ const Settings: React.FC = () => {
           email: cs.email || '',
           phone: cs.phone || '',
           address: cs.address || '',
-          currency: cs.currency || 'PKR',
+          currency: cs.currency || LOCALE.currencyCode,
           commissionPercent: String(cs.commissionPercent ?? 8),
           taxPercent: String(cs.taxPercent ?? 0),
           minLoadPrice: String(cs.minLoadPrice ?? 5000),
@@ -183,9 +210,9 @@ const Settings: React.FC = () => {
         bidWindowHours: Number(companyForm.bidWindowHours) || current.bidWindowHours,
         loadExpiryDays: Number(companyForm.loadExpiryDays) || current.loadExpiryDays,
         autoAssignTrips: companyForm.autoAssignTrips,
-        requirePOD: companyForm.requirePOD,
-        requiredDriverDocs: companyForm.requiredDriverDocs.split(',').map((s) => s.trim()).filter(Boolean),
-        requiredVehicleDocs: companyForm.requiredVehicleDocs.split(',').map((s) => s.trim()).filter(Boolean),
+                requirePOD: companyForm.requirePOD,
+        requiredDriverDocs: companyForm.requiredDriverDocs.split(',').map((s: string) => s.trim()).filter(Boolean),
+        requiredVehicleDocs: companyForm.requiredVehicleDocs.split(',').map((s: string) => s.trim()).filter(Boolean),
         documentExpiryAlertDays: Number(companyForm.documentExpiryAlertDays) || current.documentExpiryAlertDays,
         notifyNewLoad: companyForm.notifyNewLoad,
         notifyBidReceived: companyForm.notifyBidReceived,
@@ -361,8 +388,8 @@ const Settings: React.FC = () => {
           {renderRow(
             'wallet',
             'Currency',
-            companySettings?.currency || 'PKR',
-            <Text style={[styles.valueText, { color: colors.text }]}>{companySettings?.currency || 'PKR'}</Text>
+            companySettings?.currency || LOCALE.currencyCode,
+            <Text style={[styles.valueText, { color: colors.text }]}>{companySettings?.currency || LOCALE.currencyCode}</Text>
           )}
           {renderRow(
             'earnings',

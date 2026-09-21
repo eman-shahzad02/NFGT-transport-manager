@@ -632,8 +632,8 @@ export async function addExpense(entry: {
 
 export const DOCUMENT_TYPES = [
   'Driving License',
-  'Vehicle Registration',
-  'CNIC / ID Card',
+    'Vehicle Registration',
+  'Emirates ID / ID Card',
   'Insurance Papers',
 ] as const;
 

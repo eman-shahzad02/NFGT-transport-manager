@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import {
   View,
   Text,
@@ -13,6 +14,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { DriverStackParamList } from '../../types/navigation';
 import { Expense, Trip } from '../../types/data';
+import { LOCALE } from '../../constants/locale';
 import {
   addExpense,
   EXPENSE_CATEGORIES,
@@ -169,7 +171,7 @@ const DriverExpenses: React.FC<ExpensesProps> = () => {
             This month
           </Text>
           <Text style={[styles.summaryValue, { color: colors.text }]}>
-            Rs. {monthTotal.toLocaleString()}
+            {formatCurrency(monthTotal)}
           </Text>
         </View>
         <View
@@ -245,7 +247,7 @@ const DriverExpenses: React.FC<ExpensesProps> = () => {
                   <StatusBadge status={expense.status} />
                 </View>
                 <Text style={[styles.rowAmount, { color: colors.error }]}>
-                  -Rs. {Number(expense.amount).toLocaleString()}
+                  - {formatCurrency(Number(expense.amount))}
                 </Text>
               </View>
             );
@@ -276,7 +278,7 @@ const DriverExpenses: React.FC<ExpensesProps> = () => {
                 onChange={setCategory}
               />
               <FormInput
-                label="Amount (Rs.) *"
+                label={`Amount (${LOCALE.currencyCode}) *`}
                 value={amount}
                 onChangeText={setAmount}
                 placeholder="e.g. 8500"

@@ -7,16 +7,16 @@
 export const required = (value: string, label: string): string | null =>
   value.trim().length === 0 ? `${label} is required` : null;
 
-/** Pakistani mobile number: 03XX-XXXXXXX, 03XXXXXXXXX or +92-3XX-XXXXXXX. */
+/** UAE mobile number: 05X-XXXXXXX (05x) or +971-5X-XXXXXXX. */
 export const validatePhone = (value: string): string | null => {
   const trimmed = value.trim();
   if (!trimmed) return 'Phone number is required';
   const digits = trimmed.replace(/[^0-9+]/g, '');
-  const normalized = digits.startsWith('+92')
-    ? '0' + digits.slice(3)
+  const normalized = digits.startsWith('+971')
+    ? '0' + digits.slice(4)
     : digits;
-  if (!/^03[0-9]{2}[- ]?[0-9]{7}$/.test(normalized.replace(/[- ]/g, '').replace(/^(\d{4})(\d{7})$/, '$1-$2'))) {
-    return 'Enter a valid mobile number (e.g. 0300-1234567)';
+  if (!/^05[025468][0-9]{7}$/.test(normalized.replace(/[- ]/g, ''))) {
+    return 'Enter a valid UAE mobile number (e.g. 050-1234567)';
   }
   return null;
 };
@@ -29,12 +29,14 @@ export const validateEmail = (value: string): string | null => {
   return null;
 };
 
-/** Pakistani CNIC: 13 digits, commonly formatted 35202-1234567-1. */
-export const validateCNIC = (value: string): string | null => {
+/** UAE Emirates ID: 15 digits starting with 784, e.g. 784-1990-1234567-1. */
+export const validateEmiratesId = (value: string): string | null => {
   const trimmed = value.trim();
-  if (!trimmed) return 'CNIC is required';
+  if (!trimmed) return 'Emirates ID is required';
   const digits = trimmed.replace(/[^0-9]/g, '');
-  if (digits.length !== 13) return 'CNIC must contain exactly 13 digits (e.g. 35202-1234567-1)';
+  if (digits.length !== 15 || !digits.startsWith('784')) {
+    return 'Emirates ID must be 15 digits starting with 784 (e.g. 784-1990-1234567-1)';
+  }
   return null;
 };
 
@@ -48,12 +50,12 @@ export const validateLicense = (value: string): string | null => {
   return null;
 };
 
-/** Vehicle / truck registration number: 2-6 chars, dash, 2-6 digits (e.g. LEA-102). */
+/** Vehicle / truck registration number: 2-6 chars, dash, 2-6 digits (e.g. AD-1024). */
 export const validateVehicleNumber = (value: string): string | null => {
   const trimmed = value.trim();
   if (!trimmed) return 'Vehicle number is required';
   if (!/^[a-zA-Z0-9]{2,6}-[a-zA-Z0-9]{2,6}$/.test(trimmed)) {
-    return 'Use a format like LEA-102';
+    return 'Use a format like AD-1024';
   }
   return null;
 };

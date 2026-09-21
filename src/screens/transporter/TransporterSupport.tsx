@@ -96,7 +96,7 @@ const TransporterSupport: React.FC<Props> = ({ navigation }) => {
 
         <View style={[s.contactCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Icon name="mail" size={20} color={colors.primary} />
-          <View style={s.contactMain}><Text style={[s.contactTitle, { color: colors.text }]}>Email Support</Text><Text style={[s.contactSub, { color: colors.textSecondary }]}>support@nfgt.app · Mon–Sat, 9am–6pm</Text></View>
+          <View style={s.contactMain}><Text style={[s.contactTitle, { color: colors.text }]}>Email Support</Text><Text style={[s.contactSub, { color: colors.textSecondary }]}>support@nfgt.ae · Mon–Sat, 9am–6pm</Text></View>
         </View>
         <View style={{ height: 24 }} />
       </ScrollView>

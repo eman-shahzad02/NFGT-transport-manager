@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { formatCurrency } from '../../utils/currency';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
@@ -101,7 +102,7 @@ const DriverEarnings: React.FC<EarningsProps> = () => {
             <Text style={styles.summaryLabel}>
               {EARNINGS_RANGE_LABELS[range]} earnings
             </Text>
-            <Text style={styles.summaryValue}>Rs. {total.toLocaleString()}</Text>
+            <Text style={styles.summaryValue}>{formatCurrency(total)}</Text>
             <View style={styles.summaryRow}>
               <View style={styles.summaryItem}>
                 <Icon name="trips" size={15} color="rgba(255,255,255,0.75)" />
@@ -113,7 +114,7 @@ const DriverEarnings: React.FC<EarningsProps> = () => {
               </View>
               <View style={styles.summaryItem}>
                 <Icon name="trending-up" size={15} color="rgba(255,255,255,0.75)" />
-                <Text style={styles.summaryItemText}>Avg Rs. {avg.toLocaleString()}</Text>
+                <Text style={styles.summaryItemText}>Avg {formatCurrency(avg)}</Text>
               </View>
             </View>
           </View>
@@ -145,7 +146,7 @@ const DriverEarnings: React.FC<EarningsProps> = () => {
                   </View>
                 </View>
                 <Text style={[styles.rowAmount, { color: colors.secondary }]}>
-                  +Rs. {entry.amount.toLocaleString()}
+                  + {formatCurrency(entry.amount)}
                 </Text>
               </View>
             );

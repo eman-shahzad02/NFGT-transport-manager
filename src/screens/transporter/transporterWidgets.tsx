@@ -8,7 +8,8 @@ import StatusBadge from '../../components/ui/StatusBadge';
 import { Load, Order, Trip } from '../../types/data';
 import { effectiveWorkflowStatus } from '../../services/driverService';
 import { tripMargin } from '../../services/transporterService';
-import { formatRs } from '../driver/driverWidgets';
+import { formatMoney } from '../driver/driverWidgets';
+import { LOCALE } from '../../constants/locale';
 
 /**
  * Shared phone-width content column — the ONE centered container every
@@ -325,15 +326,15 @@ export const TransporterOrderCard: React.FC<{
       </View>
 
       <View style={styles.routeRow}>
-        <Icon name="location" size={15} color={colors.secondary} />
+                        <Icon name="location" size={15} color={colors.secondary} />
         <Text style={[styles.routeText, { color: colors.text }]} numberOfLines={1}>
-          {order.pickup}, Pakistan
+          {order.pickup}, {LOCALE.country}
         </Text>
       </View>
       <View style={styles.routeRow}>
         <Icon name="location" size={15} color={colors.error} />
         <Text style={[styles.routeText, { color: colors.text }]} numberOfLines={1}>
-          {order.delivery}, Pakistan
+          {order.delivery}, {LOCALE.country}
         </Text>
       </View>
 
@@ -357,7 +358,7 @@ export const TransporterOrderCard: React.FC<{
             { color: completed ? colors.secondary : colors.primary },
           ]}
         >
-          {formatRs(margin)}
+          {formatMoney(margin)}
         </Text>
       </View>
 
