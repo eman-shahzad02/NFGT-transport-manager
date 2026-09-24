@@ -72,6 +72,7 @@ export type AdminOperationsParamList = {
   Loads: AdminLoadsParams | undefined;
   Orders: AdminOrdersParams | undefined;
   Fleet: NavigatorScreenParams<AdminFleetParamList>;
+  AdminRecovery: undefined;
 };
 
 export type AdminStackParamList = {
@@ -95,6 +96,8 @@ export type CustomerStackParamList = {
   CustomerTabs: NavigatorScreenParams<CustomerTabParamList>;
   CustomerCreateLoad: undefined;
   CustomerTrackShipment: { orderId: string };
+  CustomerRecoveryRequest: undefined;
+  CustomerRecoveryTracking: { requestId: string };
   /** Full load information + the bids received for it. */
   CustomerLoadDetails: { loadId: string };
   /** In-app notification centre (no push infrastructure in this release). */
@@ -115,6 +118,7 @@ export type DriverStackParamList = {
   DriverTabs: NavigatorScreenParams<DriverTabParamList>;
   /** Assignments board (my assignments + open pool); reached from More. */
   DriverJobs: undefined;
+  DriverRecoveryJobs: undefined;
   DriverTripHistory: undefined;
   DriverExpenses: undefined;
   DriverDocuments: undefined;

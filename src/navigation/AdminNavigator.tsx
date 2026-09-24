@@ -14,6 +14,7 @@ import Icon, { IconName } from '../components/Icon';
 import AdminDashboard from '../screens/admin/AdminDashboard';
 import Loads from '../screens/admin/Loads';
 import Orders from '../screens/admin/Orders';
+import AdminRecovery from '../screens/admin/AdminRecovery';
 import Operations from '../screens/admin/Operations';
 import OrderDetails from '../screens/admin/OrderDetails';
 import Fleet from '../screens/admin/Fleet';
@@ -104,6 +105,7 @@ const OperationsStack: React.FC = () => {
       />
       <OperationsStackNav.Screen name="Loads" component={Loads} />
       <OperationsStackNav.Screen name="Orders" component={Orders} />
+      <OperationsStackNav.Screen name="AdminRecovery" component={AdminRecovery} />
       <OperationsStackNav.Screen name="Fleet" component={FleetStack} />
     </OperationsStackNav.Navigator>
   );

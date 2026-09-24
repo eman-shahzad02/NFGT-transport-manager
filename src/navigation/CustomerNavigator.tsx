@@ -15,6 +15,8 @@ import CustomerCreateLoad from '../screens/customer/CustomerCreateLoad';
 import CustomerOrders from '../screens/customer/CustomerOrders';
 import CustomerTracking from '../screens/customer/CustomerTracking';
 import CustomerTrackShipment from '../screens/customer/CustomerTrackShipment';
+import CustomerRecoveryRequest from '../screens/customer/CustomerRecoveryRequest';
+import CustomerRecoveryTracking from '../screens/customer/CustomerRecoveryTracking';
 import CustomerLoadDetails from '../screens/customer/CustomerLoadDetails';
 import CustomerAccount from '../screens/customer/CustomerAccount';
 import CustomerNotifications from '../screens/customer/CustomerNotifications';
@@ -86,6 +88,12 @@ const CustomerNavigator: React.FC = () => {
         options={{ presentation: 'modal' }}
       />
       <Stack.Screen name="CustomerTrackShipment" component={CustomerTrackShipment} />
+      <Stack.Screen
+        name="CustomerRecoveryRequest"
+        component={CustomerRecoveryRequest}
+        options={{ presentation: 'modal' }}
+      />
+      <Stack.Screen name="CustomerRecoveryTracking" component={CustomerRecoveryTracking} />
       <Stack.Screen
         name="CustomerLoadDetails"
         component={CustomerLoadDetails}

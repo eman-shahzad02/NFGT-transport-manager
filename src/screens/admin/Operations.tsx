@@ -166,6 +166,20 @@ const Operations: React.FC = () => {
           <StatCard iconName="orders" label="Active Orders" value={activeOrders} color={colors.info} onPress={() => openOrders('All')} />
         </View>
 
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Car Recovery</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('AdminRecovery')} style={[styles.countPill, { backgroundColor: colors.primary }]}>
+            <Icon name="tow-truck" size={16} color={colors.surfaceLight} />
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity onPress={() => navigation.navigate('AdminRecovery')} style={[styles.assignmentCard, { backgroundColor: colors.surface, borderColor: colors.border }]} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open car recovery operations">
+          <View style={styles.assignmentLeft}>
+            <Text style={[styles.assignmentTitle, { color: colors.text }]}>Dispatch and monitor recovery jobs</Text>
+            <Text style={[styles.assignmentSub, { color: colors.textSecondary }]}>Review requests, assign drivers and vehicles, and update status.</Text>
+          </View>
+          <Icon name="chevron-right" size={20} color={colors.textMuted} />
+        </TouchableOpacity>
+
         {/* Pending assignments */}
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Pending Assignments</Text>

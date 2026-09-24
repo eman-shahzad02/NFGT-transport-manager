@@ -104,7 +104,8 @@ export type IconName =
   | 'tracking'
   | 'invoice'
   | 'download'
-  | 'share';
+  | 'share'
+  | 'tow-truck';
 
 type Family = 'ion' | 'mci';
 
@@ -205,6 +206,8 @@ const GLYPHS: Record<IconName, [Family, string]> = {
   'invoice': ['ion', 'receipt'],
   'download': ['ion', 'download-outline'],
   'share': ['ion', 'share-outline'],
+  'tow-truck': ['mci', 'tow-truck'],
+
 };
 
 /** Fallback glyph if a semantic name is missing entirely. */

@@ -238,6 +238,11 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
             label="Track Shipment"
             onPress={() => navigation.navigate('CustomerTracking')}
           />
+          <QuickAction
+            iconName="tow-truck"
+            label="Car Recovery"
+            onPress={() => navigation.navigate('CustomerRecoveryRequest')}
+          />
         </View>
 
         {/* Overview stats */}

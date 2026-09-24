@@ -90,6 +90,48 @@ export interface StatusEvent {
   note?: string;
 }
 
+/** Roadside recovery request shared by the customer, driver and admin panels. */
+export interface RecoveryRequest {
+  id: string; // RC-###
+  customerId?: string;
+  customerName: string;
+  customerPhone: string;
+  vehicleMake?: string;
+  vehicleModel?: string;
+  vehiclePlate?: string;
+  issueType:
+    | 'breakdown'
+    | 'accident'
+    | 'flat_tyre'
+    | 'battery'
+    | 'fuel'
+    | 'lockout'
+    | 'desert_recovery'
+    | 'other';
+  issueDescription?: string;
+  towType: 'flatbed' | 'wheel_lift' | 'rotator' | 'none_roadside_only';
+  location: { lat: number; lng: number; address?: string };
+  destination?: { lat: number; lng: number; address?: string }; // garage/drop-off
+  photoUris?: string[];
+  status:
+    | 'requested'
+    | 'dispatched'
+    | 'en_route'
+    | 'arrived'
+    | 'in_progress'
+    | 'completed'
+    | 'cancelled';
+  statusHistory: StatusEvent[];
+  assignedDriverId?: string;
+  assignedDriverName?: string;
+  assignedVehicleId?: string;
+  eta?: string;
+  price?: number;
+  paymentStatus?: 'pending' | 'paid';
+  createdAt: string;
+  completedAt?: string;
+}
+
 /** Full transport workflow statuses supported by the platform. */
 export type OrderWorkflowStatus =
   | 'Order Created'

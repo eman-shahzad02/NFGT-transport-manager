@@ -20,6 +20,7 @@ import {
   Complaint,
   AdminUser,
   CompanySettings,
+  RecoveryRequest,
 } from '../types/data';
 
 // Storage keys matching the web application
@@ -43,6 +44,7 @@ const STORAGE_KEYS = {
   complaints: 'complaints',
   users: 'adminUsers',
   companySettings: 'companySettings',
+  recoveryRequests: 'recoveryRequests',
 };
 
 class DataRepository {
@@ -243,6 +245,35 @@ class DataRepository {
     const orders = await this.getOrders();
     const filtered = orders.filter(o => o.id !== id);
     await this.saveOrders(filtered);
+  }
+
+  // Recovery request operations
+  async getRecoveryRequests(): Promise<RecoveryRequest[]> {
+    return this.getData<RecoveryRequest>(STORAGE_KEYS.recoveryRequests);
+  }
+
+  async saveRecoveryRequests(recoveryRequests: RecoveryRequest[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.recoveryRequests, recoveryRequests);
+  }
+
+  async addRecoveryRequest(request: Omit<RecoveryRequest, 'id'>): Promise<RecoveryRequest> {
+    const recoveryRequests = await this.getRecoveryRequests();
+    const newId = `RC-${String(recoveryRequests.length + 1).padStart(3, '0')}`;
+    const newRequest = { ...request, id: newId };
+    await this.saveRecoveryRequests([...recoveryRequests, newRequest]);
+    return newRequest;
+  }
+
+  async updateRecoveryRequest(id: string, updates: Partial<RecoveryRequest>): Promise<void> {
+    const recoveryRequests = await this.getRecoveryRequests();
+    const updated = recoveryRequests.map(r => (r.id === id ? { ...r, ...updates } : r));
+    await this.saveRecoveryRequests(updated);
+  }
+
+  async deleteRecoveryRequest(id: string): Promise<void> {
+    const recoveryRequests = await this.getRecoveryRequests();
+    const filtered = recoveryRequests.filter(r => r.id !== id);
+    await this.saveRecoveryRequests(filtered);
   }
 
   // Trip operations
@@ -645,6 +676,91 @@ class DataRepository {
 
   // Initialize with sample data if empty
   async initializeSampleData(): Promise<void> {
+    const recoveryRequests = await this.getRecoveryRequests();
+    if (recoveryRequests.length === 0) {
+      await this.saveRecoveryRequests([
+        {
+          id: 'RC-001',
+          customerId: 'CU-001',
+          customerName: 'ABC Logistics',
+          customerPhone: '06-555-1001',
+          vehicleMake: 'Toyota',
+          vehicleModel: 'Land Cruiser',
+          vehiclePlate: 'AD-1024',
+          issueType: 'flat_tyre',
+          issueDescription: 'Front left tyre needs a wheel lift.',
+          towType: 'wheel_lift',
+          location: { lat: 24.4539, lng: 54.4773, address: 'Mussafah Industrial Area, Abu Dhabi' },
+          destination: { lat: 24.4531, lng: 54.4856, address: 'Al Reef Auto Workshop, Abu Dhabi' },
+          status: 'in_progress',
+          statusHistory: [
+            { status: 'requested', at: '2026-09-24 08:10' },
+            { status: 'dispatched', at: '2026-09-24 08:25' },
+            { status: 'en_route', at: '2026-09-24 08:40' },
+            { status: 'arrived', at: '2026-09-24 09:05' },
+            { status: 'in_progress', at: '2026-09-24 09:15' },
+          ],
+          assignedDriverId: 'DR-001',
+          assignedDriverName: 'Ali Raza',
+          assignedVehicleId: 'VH-001',
+          eta: 'Today, 9:45 AM',
+          price: 350,
+          paymentStatus: 'pending',
+          createdAt: '2026-09-24T08:10:00.000Z',
+        },
+        {
+          id: 'RC-002',
+          customerId: 'CU-002',
+          customerName: 'XYZ Traders',
+          customerPhone: '06-555-2002',
+          vehicleMake: 'Nissan',
+          vehicleModel: 'Patrol',
+          vehiclePlate: 'DX-8842',
+          issueType: 'battery',
+          issueDescription: 'Vehicle will not start near the warehouse entrance.',
+          towType: 'none_roadside_only',
+          location: { lat: 24.4128, lng: 54.5503, address: 'Khalifa City, Abu Dhabi' },
+          status: 'requested',
+          statusHistory: [{ status: 'requested', at: '2026-09-24 09:20' }],
+          price: 180,
+          paymentStatus: 'pending',
+          createdAt: '2026-09-24T09:20:00.000Z',
+        },
+        {
+          id: 'RC-003',
+          customerId: 'CU-001',
+          customerName: 'ABC Logistics',
+          customerPhone: '06-555-1001',
+          vehicleMake: 'Mitsubishi',
+          vehicleModel: 'Pajero',
+          vehiclePlate: 'AD-7719',
+          issueType: 'breakdown',
+          issueDescription: 'Engine warning and vehicle immobilised on the access road.',
+          towType: 'flatbed',
+          location: { lat: 24.1186, lng: 54.4834, address: 'Al Reef, Abu Dhabi' },
+          destination: { lat: 24.4539, lng: 54.4773, address: 'Mussafah Service Centre, Abu Dhabi' },
+          status: 'completed',
+          statusHistory: [
+            { status: 'requested', at: '2026-09-23 14:05' },
+            { status: 'dispatched', at: '2026-09-23 14:20' },
+            { status: 'en_route', at: '2026-09-23 14:35' },
+            { status: 'arrived', at: '2026-09-23 15:00' },
+            { status: 'in_progress', at: '2026-09-23 15:10' },
+            { status: 'completed', at: '2026-09-23 16:25' },
+          ],
+          assignedDriverId: 'DR-001',
+          assignedDriverName: 'Ali Raza',
+          assignedVehicleId: 'VH-004',
+          eta: 'Today, 4:30 PM',
+          price: 650,
+          paymentStatus: 'paid',
+          createdAt: '2026-09-23T14:05:00.000Z',
+          completedAt: '2026-09-23T16:25:00.000Z',
+        },
+      ]);
+    }
+
+
     const vehicles = await this.getVehicles();
     if (vehicles.length === 0) {
       await this.saveVehicles([
