@@ -167,6 +167,26 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
             <Text style={[styles.docLabel, { color: colors.text }]}>Support</Text>
             <Icon name="chevron-right" size={16} color={colors.textMuted} />
           </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.docRow, { borderTopWidth: 1, borderTopColor: colors.border }]}
+            onPress={() => navigation.navigate('CustomerMyRentals')}
+            accessibilityRole="button"
+            accessibilityLabel="My Rentals"
+          >
+            <Icon name="crane" size={18} color={colors.textSecondary} />
+            <Text style={[styles.docLabel, { color: colors.text }]}>My Rentals</Text>
+            <Icon name="chevron-right" size={16} color={colors.textMuted} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.docRow, { borderTopWidth: 1, borderTopColor: colors.border }]}
+            onPress={() => navigation.navigate('CustomerEquipmentCatalog')}
+            accessibilityRole="button"
+            accessibilityLabel="Equipment Rental"
+          >
+            <Icon name="forklift" size={18} color={colors.textSecondary} />
+            <Text style={[styles.docLabel, { color: colors.text }]}>Equipment Rental</Text>
+            <Icon name="chevron-right" size={16} color={colors.textMuted} />
+          </TouchableOpacity>
         </View>
 
         {/* Documents */}

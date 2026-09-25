@@ -180,6 +180,27 @@ const Operations: React.FC = () => {
           <Icon name="chevron-right" size={20} color={colors.textMuted} />
         </TouchableOpacity>
 
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Equipment Rental</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('AdminEquipmentRentals')} style={[styles.countPill, { backgroundColor: colors.primary }]}>
+            <Icon name="crane" size={16} color={colors.surfaceLight} />
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity onPress={() => navigation.navigate('AdminEquipmentRentals')} style={[styles.assignmentCard, { backgroundColor: colors.surface, borderColor: colors.border }]} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open equipment rental requests">
+          <View style={styles.assignmentLeft}>
+            <Text style={[styles.assignmentTitle, { color: colors.text }]}>Review and confirm hire requests</Text>
+            <Text style={[styles.assignmentSub, { color: colors.textSecondary }]}>Confirm rentals, assign operators and update hire status.</Text>
+          </View>
+          <Icon name="chevron-right" size={20} color={colors.textMuted} />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('AdminEquipment')} style={[styles.assignmentCard, { backgroundColor: colors.surface, borderColor: colors.border }]} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open equipment catalog">
+          <View style={styles.assignmentLeft}>
+            <Text style={[styles.assignmentTitle, { color: colors.text }]}>Manage the hire fleet catalog</Text>
+            <Text style={[styles.assignmentSub, { color: colors.textSecondary }]}>Add or edit cranes, lowbeds, trailers and forklifts with their rates.</Text>
+          </View>
+          <Icon name="chevron-right" size={20} color={colors.textMuted} />
+        </TouchableOpacity>
+
         {/* Pending assignments */}
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Pending Assignments</Text>

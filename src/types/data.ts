@@ -131,6 +131,48 @@ export interface RecoveryRequest {
   createdAt: string;
   completedAt?: string;
 }
+export interface Equipment {
+  id: string; // EQ-###
+  name: string;
+  category: 'crane' | 'lowbed' | 'trailer' | 'forklift' | 'flatbed' | 'other';
+  plateOrSerial?: string;
+  capacity?: string;
+  operatorRequired: boolean;
+  status: 'available' | 'rented' | 'maintenance' | 'inactive';
+  dailyRate: number;
+  weeklyRate?: number;
+  monthlyRate?: number;
+  photoUris?: string[];
+  notes?: string;
+  createdAt: string;
+}
+
+export interface EquipmentRental {
+  id: string; // ER-###
+  equipmentId: string;
+  equipmentName: string;
+  customerId?: string;
+  customerName: string;
+  customerPhone: string;
+  startDate: string;
+  endDate: string;
+  billingPeriod: 'daily' | 'weekly' | 'monthly';
+  rate: number;
+  operatorIncluded: boolean;
+  assignedOperatorId?: string;
+  assignedOperatorName?: string;
+  deliveryLocation?: string;
+  siteContactPhone?: string;
+  status: 'requested' | 'confirmed' | 'delivered' | 'in_use' | 'returned' | 'cancelled';
+  statusHistory: StatusEvent[];
+  totalAmount?: number;
+  paymentStatus?: 'pending' | 'paid';
+  notes?: string;
+  createdAt: string;
+  completedAt?: string;
+}
+
+
 
 /** Full transport workflow statuses supported by the platform. */
 export type OrderWorkflowStatus =

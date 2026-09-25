@@ -41,9 +41,10 @@ const QUICK_ACTIONS: {
   key: string;
   label: string;
   icon: IconName;
-  route?: 'DriverTripHistory' | 'DriverExpenses' | 'DriverDocuments' | 'DriverRecoveryJobs';
+  route?: 'DriverTripHistory' | 'DriverExpenses' | 'DriverDocuments' | 'DriverRecoveryJobs' | 'DriverEquipmentJobs';
 }[] = [
   { key: 'recovery', label: 'Recovery Jobs', icon: 'tow-truck', route: 'DriverRecoveryJobs' },
+  { key: 'equipment', label: 'Equipment Jobs', icon: 'crane', route: 'DriverEquipmentJobs' },
   { key: 'history', label: 'Trip History', icon: 'history', route: 'DriverTripHistory' },
   { key: 'expenses', label: 'Expenses', icon: 'expenses', route: 'DriverExpenses' },
   { key: 'docs', label: 'Documents', icon: 'documents', route: 'DriverDocuments' },

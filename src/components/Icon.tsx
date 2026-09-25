@@ -105,7 +105,9 @@ export type IconName =
   | 'invoice'
   | 'download'
   | 'share'
-  | 'tow-truck';
+  | 'tow-truck'
+  | 'crane'
+  | 'forklift';
 
 type Family = 'ion' | 'mci';
 
@@ -207,6 +209,8 @@ const GLYPHS: Record<IconName, [Family, string]> = {
   'download': ['ion', 'download-outline'],
   'share': ['ion', 'share-outline'],
   'tow-truck': ['mci', 'tow-truck'],
+  crane: ['mci', 'crane'],
+  forklift: ['mci', 'forklift'],
 
 };
 

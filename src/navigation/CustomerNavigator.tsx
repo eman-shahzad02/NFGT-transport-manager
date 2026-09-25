@@ -17,6 +17,10 @@ import CustomerTracking from '../screens/customer/CustomerTracking';
 import CustomerTrackShipment from '../screens/customer/CustomerTrackShipment';
 import CustomerRecoveryRequest from '../screens/customer/CustomerRecoveryRequest';
 import CustomerRecoveryTracking from '../screens/customer/CustomerRecoveryTracking';
+import CustomerEquipmentCatalog from '../screens/customer/CustomerEquipmentCatalog';
+import CustomerEquipmentDetails from '../screens/customer/CustomerEquipmentDetails';
+import CustomerRentalTracking from '../screens/customer/CustomerRentalTracking';
+import CustomerMyRentals from '../screens/customer/CustomerMyRentals';
 import CustomerLoadDetails from '../screens/customer/CustomerLoadDetails';
 import CustomerAccount from '../screens/customer/CustomerAccount';
 import CustomerNotifications from '../screens/customer/CustomerNotifications';
@@ -94,6 +98,10 @@ const CustomerNavigator: React.FC = () => {
         options={{ presentation: 'modal' }}
       />
       <Stack.Screen name="CustomerRecoveryTracking" component={CustomerRecoveryTracking} />
+      <Stack.Screen name="CustomerEquipmentCatalog" component={CustomerEquipmentCatalog} />
+      <Stack.Screen name="CustomerEquipmentDetails" component={CustomerEquipmentDetails} />
+      <Stack.Screen name="CustomerRentalTracking" component={CustomerRentalTracking} />
+      <Stack.Screen name="CustomerMyRentals" component={CustomerMyRentals} />
       <Stack.Screen
         name="CustomerLoadDetails"
         component={CustomerLoadDetails}

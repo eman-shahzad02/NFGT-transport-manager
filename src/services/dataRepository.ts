@@ -21,6 +21,8 @@ import {
   AdminUser,
   CompanySettings,
   RecoveryRequest,
+  Equipment,
+  EquipmentRental,
 } from '../types/data';
 
 // Storage keys matching the web application
@@ -45,6 +47,8 @@ const STORAGE_KEYS = {
   users: 'adminUsers',
   companySettings: 'companySettings',
   recoveryRequests: 'recoveryRequests',
+  equipment: 'equipment',
+  equipmentRentals: 'equipmentRentals',
 };
 
 class DataRepository {
@@ -274,6 +278,62 @@ class DataRepository {
     const recoveryRequests = await this.getRecoveryRequests();
     const filtered = recoveryRequests.filter(r => r.id !== id);
     await this.saveRecoveryRequests(filtered);
+  }
+
+  // Equipment operations
+  async getEquipment(): Promise<Equipment[]> {
+    return this.getData<Equipment>(STORAGE_KEYS.equipment);
+  }
+
+  async saveEquipment(equipment: Equipment[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.equipment, equipment);
+  }
+
+  async addEquipment(equipment: Omit<Equipment, 'id'>): Promise<Equipment> {
+    const equipmentList = await this.getEquipment();
+    const newId = `EQ-${String(equipmentList.length + 1).padStart(3, '0')}`;
+    const newEquipment = { ...equipment, id: newId };
+    await this.saveEquipment([...equipmentList, newEquipment]);
+    return newEquipment;
+  }
+
+  async updateEquipment(id: string, updates: Partial<Equipment>): Promise<void> {
+    const equipmentList = await this.getEquipment();
+    const updated = equipmentList.map(item => (item.id === id ? { ...item, ...updates } : item));
+    await this.saveEquipment(updated);
+  }
+
+  async deleteEquipment(id: string): Promise<void> {
+    const equipmentList = await this.getEquipment();
+    await this.saveEquipment(equipmentList.filter(item => item.id !== id));
+  }
+
+  // Equipment rental operations
+  async getEquipmentRentals(): Promise<EquipmentRental[]> {
+    return this.getData<EquipmentRental>(STORAGE_KEYS.equipmentRentals);
+  }
+
+  async saveEquipmentRentals(rentals: EquipmentRental[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.equipmentRentals, rentals);
+  }
+
+  async addEquipmentRental(rental: Omit<EquipmentRental, 'id'>): Promise<EquipmentRental> {
+    const rentals = await this.getEquipmentRentals();
+    const newId = `ER-${String(rentals.length + 1).padStart(3, '0')}`;
+    const newRental = { ...rental, id: newId };
+    await this.saveEquipmentRentals([...rentals, newRental]);
+    return newRental;
+  }
+
+  async updateEquipmentRental(id: string, updates: Partial<EquipmentRental>): Promise<void> {
+    const rentals = await this.getEquipmentRentals();
+    const updated = rentals.map(item => (item.id === id ? { ...item, ...updates } : item));
+    await this.saveEquipmentRentals(updated);
+  }
+
+  async deleteEquipmentRental(id: string): Promise<void> {
+    const rentals = await this.getEquipmentRentals();
+    await this.saveEquipmentRentals(rentals.filter(item => item.id !== id));
   }
 
   // Trip operations
@@ -760,6 +820,183 @@ class DataRepository {
       ]);
     }
 
+    const equipment = await this.getEquipment();
+    if (equipment.length === 0) {
+      await this.saveEquipment([
+        {
+          id: 'EQ-001',
+          name: '50 Ton Mobile Crane',
+          category: 'crane',
+          plateOrSerial: 'MCR-5001',
+          capacity: '50 Ton',
+          operatorRequired: true,
+          status: 'rented',
+          dailyRate: 2800,
+          weeklyRate: 16800,
+          monthlyRate: 56000,
+          notes: 'Mussafah and ICAD project sites; delivery mobilisation applies.',
+          createdAt: '2026-09-20T07:30:00.000Z',
+        },
+        {
+          id: 'EQ-002',
+          name: '25 Ton Mobile Crane',
+          category: 'crane',
+          plateOrSerial: 'MCR-2502',
+          capacity: '25 Ton',
+          operatorRequired: true,
+          status: 'available',
+          dailyRate: 1800,
+          weeklyRate: 10800,
+          monthlyRate: 36000,
+          notes: 'Certified mobile crane based at Mussafah Industrial Area.',
+          createdAt: '2026-09-20T07:35:00.000Z',
+        },
+        {
+          id: 'EQ-003',
+          name: '40ft Lowbed Trailer',
+          category: 'lowbed',
+          plateOrSerial: 'AD-LB-4012',
+          capacity: '40ft · 30 Ton',
+          operatorRequired: true,
+          status: 'available',
+          dailyRate: 950,
+          weeklyRate: 5200,
+          monthlyRate: 18000,
+          notes: 'For project cargo between Mussafah, ICAD and Khalifa Port.',
+          createdAt: '2026-09-20T07:40:00.000Z',
+        },
+        {
+          id: 'EQ-004',
+          name: '20ft Flatbed Trailer',
+          category: 'flatbed',
+          plateOrSerial: 'AD-FB-2008',
+          capacity: '20ft · 12 Ton',
+          operatorRequired: false,
+          status: 'available',
+          dailyRate: 450,
+          weeklyRate: 2400,
+          monthlyRate: 8200,
+          notes: 'Available for customer collection or NFGT delivery.',
+          createdAt: '2026-09-20T07:45:00.000Z',
+        },
+        {
+          id: 'EQ-005',
+          name: '5 Ton Forklift',
+          category: 'forklift',
+          plateOrSerial: 'ICAD-FL-0504',
+          capacity: '5,000 kg',
+          operatorRequired: true,
+          status: 'rented',
+          dailyRate: 350,
+          weeklyRate: 1800,
+          monthlyRate: 6200,
+          notes: 'Diesel forklift with 4.5m mast; ICAD yard delivery available.',
+          createdAt: '2026-09-20T07:50:00.000Z',
+        },
+        {
+          id: 'EQ-006',
+          name: 'Heavy Cargo Trailer',
+          category: 'trailer',
+          plateOrSerial: 'KPT-TR-6010',
+          capacity: '60ft · 55 Ton',
+          operatorRequired: true,
+          status: 'maintenance',
+          dailyRate: 1400,
+          weeklyRate: 7800,
+          monthlyRate: 26000,
+          notes: 'Annual inspection in progress; return to service requires sign-off.',
+          createdAt: '2026-09-20T07:55:00.000Z',
+        },
+      ]);
+    }
+
+    const equipmentRentals = await this.getEquipmentRentals();
+    if (equipmentRentals.length === 0) {
+      await this.saveEquipmentRentals([
+        {
+          id: 'ER-001',
+          equipmentId: 'EQ-001',
+          equipmentName: '50 Ton Mobile Crane',
+          customerId: 'CU-001',
+          customerName: 'ABC Logistics',
+          customerPhone: '06-555-1001',
+          startDate: '2026-09-26',
+          endDate: '2026-09-28',
+          billingPeriod: 'daily',
+          rate: 2800,
+          operatorIncluded: true,
+          assignedOperatorId: 'DR-001',
+          assignedOperatorName: 'Ali Raza',
+          deliveryLocation: 'Mussafah Industrial Area, Abu Dhabi',
+          siteContactPhone: '050-1234567',
+          status: 'confirmed',
+          statusHistory: [
+            { status: 'requested', at: '2026-09-24T08:10:00.000Z' },
+            { status: 'confirmed', at: '2026-09-24T08:35:00.000Z' },
+          ],
+          totalAmount: 8400,
+          paymentStatus: 'pending',
+          notes: 'Mobilisation to the ICAD project gate before 07:30.',
+          createdAt: '2026-09-24T08:10:00.000Z',
+        },
+        {
+          id: 'ER-002',
+          equipmentId: 'EQ-005',
+          equipmentName: '5 Ton Forklift',
+          customerId: 'CU-002',
+          customerName: 'XYZ Traders',
+          customerPhone: '06-555-2002',
+          startDate: '2026-09-25',
+          endDate: '2026-09-30',
+          billingPeriod: 'weekly',
+          rate: 350,
+          operatorIncluded: true,
+          assignedOperatorId: 'DR-003',
+          assignedOperatorName: 'Ahmed Ali',
+          deliveryLocation: 'ICAD Yard 3, Abu Dhabi',
+          siteContactPhone: '054-9876543',
+          status: 'in_use',
+          statusHistory: [
+            { status: 'requested', at: '2026-09-22T09:00:00.000Z' },
+            { status: 'confirmed', at: '2026-09-22T09:20:00.000Z' },
+            { status: 'delivered', at: '2026-09-25T07:10:00.000Z' },
+            { status: 'in_use', at: '2026-09-25T07:30:00.000Z' },
+          ],
+          totalAmount: 2100,
+          paymentStatus: 'pending',
+          createdAt: '2026-09-22T09:00:00.000Z',
+        },
+        {
+          id: 'ER-003',
+          equipmentId: 'EQ-003',
+          equipmentName: '40ft Lowbed Trailer',
+          customerId: 'CU-001',
+          customerName: 'ABC Logistics',
+          customerPhone: '06-555-1001',
+          startDate: '2026-09-18',
+          endDate: '2026-09-20',
+          billingPeriod: 'daily',
+          rate: 950,
+          operatorIncluded: true,
+          assignedOperatorId: 'DR-001',
+          assignedOperatorName: 'Ali Raza',
+          deliveryLocation: 'Khalifa Port, Abu Dhabi',
+          siteContactPhone: '050-1234567',
+          status: 'returned',
+          statusHistory: [
+            { status: 'requested', at: '2026-09-15T08:00:00.000Z' },
+            { status: 'confirmed', at: '2026-09-15T08:20:00.000Z' },
+            { status: 'delivered', at: '2026-09-18T06:45:00.000Z' },
+            { status: 'in_use', at: '2026-09-18T07:00:00.000Z' },
+            { status: 'returned', at: '2026-09-20T16:30:00.000Z' },
+          ],
+          totalAmount: 2850,
+          paymentStatus: 'paid',
+          createdAt: '2026-09-15T08:00:00.000Z',
+          completedAt: '2026-09-20T16:30:00.000Z',
+        },
+      ]);
+    }
 
     const vehicles = await this.getVehicles();
     if (vehicles.length === 0) {

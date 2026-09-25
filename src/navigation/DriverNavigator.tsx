@@ -13,6 +13,7 @@ import DriverHome from '../screens/driver/DriverHome';
 import DriverActiveTrip from '../screens/driver/DriverActiveTrip';
 import DriverJobs from '../screens/driver/DriverJobs';
 import DriverRecoveryJobs from '../screens/driver/DriverRecoveryJobs';
+import DriverEquipmentJobs from '../screens/driver/DriverEquipmentJobs';
 import DriverEarnings from '../screens/driver/DriverEarnings';
 import DriverAccount from '../screens/driver/DriverAccount';
 import DriverTripHistory from '../screens/driver/DriverTripHistory';
@@ -85,6 +86,7 @@ const DriverNavigator: React.FC = () => {
       <Stack.Screen name="DriverTabs" component={DriverTabs} />
       <Stack.Screen name="DriverJobs" component={DriverJobs} />
       <Stack.Screen name="DriverRecoveryJobs" component={DriverRecoveryJobs} />
+      <Stack.Screen name="DriverEquipmentJobs" component={DriverEquipmentJobs} />
       <Stack.Screen name="DriverTripHistory" component={DriverTripHistory} />
       <Stack.Screen name="DriverExpenses" component={DriverExpenses} />
       <Stack.Screen name="DriverDocuments" component={DriverDocuments} />
