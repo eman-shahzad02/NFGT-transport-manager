@@ -14,6 +14,12 @@ import PrimaryButton from '../../components/ui/PrimaryButton';
 import Icon from '../../components/Icon';
 import FormInput from '../../components/forms/FormInput';
 import { LOCALE } from '../../constants/locale';
+import {
+  buildTaxInvoiceDraft,
+  invoiceDocumentTitle,
+  invoiceVatBreakdown,
+  vatRateLabel,
+} from '../../services/invoiceService';
 
 const FILTERS = ['All', 'pending', 'paid', 'overdue', 'draft'] as const;
 const PAYMENT_METHODS = ['Cash', 'Bank Transfer', 'Cheque', 'Card', 'Online'];
@@ -77,6 +83,14 @@ const Invoices: React.FC = () => {
   const outstandingFor = (inv: Invoice): number =>
     Math.max(Number(inv.amount || 0) - settledFor(inv), 0);
 
+  /**
+   * VAT breakdown for any invoice — including records created before tax
+   * snapshots existed, which are back-computed from `amount`.
+   */
+  const defaultVatPercent = Number(company?.taxPercent ?? LOCALE.vatPercent);
+  const vatBreakdown = (inv: Invoice) => invoiceVatBreakdown(inv, defaultVatPercent);
+  const selectedVat = selected ? vatBreakdown(selected) : null;
+
   /** Orders that do not have an invoice yet (prevents duplicate invoice generation). */
   const invoiceableOrders = orders.filter(
     (o) => o.status !== 'cancelled' && !invoices.some((i) => i.orderId === o.id)
@@ -128,16 +142,18 @@ const Invoices: React.FC = () => {
     const order = orders.find((o) => o.id === orderId);
     setSaving(true);
     try {
-      await dataRepository.addInvoice({
-        orderId,
-        customerId: order?.customerId ?? '',
-        customerName: order?.customer ?? 'Walk-in',
-        amount,
-        status: 'pending',
-        dueDate: createForm.dueDate || defaultDueDate(),
-        createdAt: new Date().toISOString(),
-        notes: createForm.notes.trim() || undefined,
-      });
+      // VAT rate, seller/buyer TRN and the subtotal → VAT → total breakdown are
+      // filled in by the invoice service so every invoice is a tax document.
+      await dataRepository.addInvoice(
+        await buildTaxInvoiceDraft({
+          orderId,
+          customerId: order?.customerId,
+          customerName: order?.customer ?? 'Walk-in',
+          amount,
+          dueDate: createForm.dueDate || defaultDueDate(),
+          notes: createForm.notes.trim() || undefined,
+        })
+      );
       setShowCreate(false);
       setCreateForm(emptyCreate);
       await load();
@@ -240,6 +256,20 @@ const Invoices: React.FC = () => {
           <Text style={[styles.label, { color: colors.textSecondary }]}>Amount:</Text>
           <Text style={[styles.amount, { color: colors.primary }]}>{formatCurrency(Number(item.amount))}</Text>
         </View>
+        <View style={styles.row}>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Net of VAT:</Text>
+          <Text style={[styles.value, { color: colors.text }]}>
+            {formatCurrency(vatBreakdown(item).subtotal, { withDecimals: true })}
+          </Text>
+        </View>
+        <View style={styles.row}>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>
+            {vatRateLabel(vatBreakdown(item).vatPercent)}:
+          </Text>
+          <Text style={[styles.value, { color: colors.text }]}>
+            {formatCurrency(vatBreakdown(item).vatAmount, { withDecimals: true })}
+          </Text>
+        </View>
         {settled > 0 && (
           <View style={styles.row}>
             <Text style={[styles.label, { color: colors.textSecondary }]}>Settled:</Text>
@@ -311,7 +341,7 @@ const Invoices: React.FC = () => {
         ))}
       </ScrollView>
       <View style={[styles.summary, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>Total ({filtered.length})</Text>
+        <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>Total incl. VAT ({filtered.length})</Text>
         <Text style={[styles.summaryValue, { color: colors.primary }]}>{formatCurrency(total)}</Text>
       </View>
       {loading ? (
@@ -334,11 +364,57 @@ const Invoices: React.FC = () => {
             {selected && (
               <>
                 <Text style={[styles.modalTitle, { color: colors.text }]}>{selected.id}</Text>
+                {selectedVat && (
+                  <Text
+                    style={[
+                      styles.taxInvoiceTag,
+                      { color: selectedVat.isTaxInvoice ? colors.success : colors.textSecondary },
+                    ]}
+                  >
+                    {invoiceDocumentTitle(selectedVat)}
+                  </Text>
+                )}
                 <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
                   <View style={styles.detailRow}>
                     <Text style={[styles.label, { color: colors.textSecondary }]}>Customer:</Text>
                     <Text style={[styles.value, { color: colors.text }]}>{selected.customerName}</Text>
                   </View>
+                  {selectedVat && (
+                    <>
+                      <View style={styles.detailRow}>
+                        <Text style={[styles.label, { color: colors.textSecondary }]}>Seller TRN:</Text>
+                        <Text style={[styles.value, { color: colors.text }]}>
+                          {selectedVat.sellerTrn ?? 'Not configured'}
+                        </Text>
+                      </View>
+                      <View style={styles.detailRow}>
+                        <Text style={[styles.label, { color: colors.textSecondary }]}>Buyer TRN:</Text>
+                        <Text style={[styles.value, { color: colors.text }]}>
+                          {selectedVat.buyerTrn ?? '—'}
+                        </Text>
+                      </View>
+                      <View style={styles.detailRow}>
+                        <Text style={[styles.label, { color: colors.textSecondary }]}>Subtotal (net):</Text>
+                        <Text style={[styles.value, { color: colors.text }]}>
+                          {formatCurrency(selectedVat.subtotal, { withDecimals: true })}
+                        </Text>
+                      </View>
+                      <View style={styles.detailRow}>
+                        <Text style={[styles.label, { color: colors.textSecondary }]}>
+                          {vatRateLabel(selectedVat.vatPercent)}:
+                        </Text>
+                        <Text style={[styles.value, { color: colors.text }]}>
+                          {formatCurrency(selectedVat.vatAmount, { withDecimals: true })}
+                        </Text>
+                      </View>
+                      <View style={styles.detailRow}>
+                        <Text style={[styles.label, { color: colors.textSecondary }]}>Total incl. VAT:</Text>
+                        <Text style={[styles.value, { color: colors.primary }]}>
+                          {formatCurrency(selectedVat.totalAmount, { withDecimals: true })}
+                        </Text>
+                      </View>
+                    </>
+                  )}
                   <View style={styles.detailRow}>
                     <Text style={[styles.label, { color: colors.textSecondary }]}>Order:</Text>
                     <Text style={[styles.value, { color: colors.text }]}>{selected.orderId || '—'}</Text>
@@ -532,6 +608,7 @@ const styles = StyleSheet.create({
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalContent: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 24, maxHeight: '90%' },
   modalTitle: { fontSize: 22, fontWeight: 'bold', marginBottom: 12 },
+  taxInvoiceTag: { fontSize: 12, fontWeight: '800', letterSpacing: 1, marginTop: -8, marginBottom: 10 },
   modalScroll: { marginBottom: 12 },
   paySubtitle: { fontSize: 13, marginBottom: 12 },
   fieldLabel: { fontSize: 14, fontWeight: '500', marginBottom: 8 },

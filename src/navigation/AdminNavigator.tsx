@@ -33,6 +33,7 @@ import Expenses from '../screens/admin/Expenses';
 import Finance from '../screens/admin/Finance';
 import Reports from '../screens/admin/Reports';
 import Documents from '../screens/admin/Documents';
+import AdminDocumentExpiry from '../screens/admin/AdminDocumentExpiry';
 import Support from '../screens/admin/Support';
 import AIAssistant from '../screens/admin/AIAssistant';
 import Settings from '../screens/admin/Settings';
@@ -139,6 +140,11 @@ const MoreStack: React.FC = () => {
       <MoreStackNav.Screen name="Invoices" component={Invoices} options={{ title: 'Invoices' }} />
       <MoreStackNav.Screen name="Expenses" component={Expenses} options={{ title: 'Expenses' }} />
       <MoreStackNav.Screen name="Documents" component={Documents} options={{ title: 'Documents' }} />
+      <MoreStackNav.Screen
+        name="AdminDocumentExpiry"
+        component={AdminDocumentExpiry}
+        options={{ title: 'Document Expiry' }}
+      />
       <MoreStackNav.Screen name="Support" component={Support} options={{ title: 'Support' }} />
       <MoreStackNav.Screen name="AdminNotifications" component={AdminNotifications} options={{ title: 'Notifications' }} />
       <MoreStackNav.Screen name="AdminSearch" component={AdminSearch} options={{ title: 'Search' }} />

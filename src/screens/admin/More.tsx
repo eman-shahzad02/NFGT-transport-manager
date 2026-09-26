@@ -20,6 +20,7 @@ const More: React.FC = () => {
     { icon: 'receipt', title: 'Invoices', subtitle: 'Billing and invoices', screen: 'Invoices' },
     { icon: 'expenses', title: 'Expenses', subtitle: 'Track business expenses', screen: 'Expenses' },
     { icon: 'documents', title: 'Documents', subtitle: 'Document management', screen: 'Documents' },
+    { icon: 'time', title: 'Document Expiry', subtitle: 'UAE papers & compliance alerts', screen: 'AdminDocumentExpiry' },
     { icon: 'support', title: 'Support', subtitle: 'Help and support', screen: 'Support' },
     { icon: 'ai', title: 'AI Assistant', subtitle: 'Smart logistics assistant', screen: 'AIAssistant' },
     { icon: 'settings-outline', title: 'Settings', subtitle: 'App configuration', screen: 'Settings' },

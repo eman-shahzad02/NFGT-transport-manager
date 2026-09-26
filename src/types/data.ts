@@ -1,4 +1,24 @@
 // Data types matching the existing web application
+
+/**
+ * UAE statutory document types the platform tracks.
+ *
+ * The free-text `type` field on `Document` / `DriverDocument` is kept for
+ * backward compatibility (it still carries the human label shown in the
+ * existing screens); `docType` carries this union so requirements can be
+ * matched against real uploaded documents.
+ */
+export type UAEDocumentType =
+  | 'trade_license'
+  | 'emirates_id'
+  | 'mulkiya' // vehicle registration
+  | 'driving_license'
+  | 'insurance'
+  | 'site_access_hse'
+  | 'passport'
+  | 'visa'
+  | 'other';
+
 export interface Vehicle {
   id: string;
   number: string;
@@ -35,6 +55,8 @@ export interface Customer {
   email: string;
   address: string;
   status: 'active' | 'inactive';
+  /** UAE Tax Registration Number for B2B buyers (printed on tax invoices). */
+  trn?: string;
 }
 
 /** Quotation submitted by a transporter against a marketplace load. */
@@ -78,6 +100,8 @@ export interface Transporter {
   contactPhone?: string;
   /** Business address mirrored from profile editing. */
   address?: string;
+  /** UAE Tax Registration Number for B2B buyers (printed on tax invoices). */
+  trn?: string;
 }
 
 /**
@@ -228,6 +252,8 @@ export interface Quotation {
   quotedAt?: string;
   respondedAt?: string;
 }
+
+export type QuotationStatus = Quotation['status'];
 
 /** Full transport workflow statuses supported by the platform. */
 export type OrderWorkflowStatus =
@@ -387,7 +413,10 @@ export interface Expense {
 export interface DriverDocument {
   id: string;
   driverId: string;
+  /** Human label shown in the driver panel (e.g. 'Driving License'). */
   type: string;
+  /** UAE statutory type used for requirement matching (see UAEDocumentType). */
+  docType?: UAEDocumentType;
   /** Local file uri produced by the image picker. */
   uri: string;
   fileName?: string;
@@ -431,15 +460,42 @@ export interface Invoice {
   orderId: string;
   customerId: string;
   customerName: string;
+  /** Grand total billed to the customer (VAT inclusive) in LOCALE.currencyCode. */
   amount: number;
   status: 'draft' | 'pending' | 'paid' | 'overdue';
   dueDate: string;
   createdAt: string;
   paidAt?: string;
+  /** Tax-EXCLUSIVE line items (vatAmount is charged on top of `subtotal`). */
   items?: InvoiceItem[];
   notes?: string;
+  /** --- UAE VAT / TRN extensions (backwards-compatible) --- */
+  /**
+   * Seller (our company) UAE Tax Registration Number, snapshotted from
+   * CompanySettings.trn when the invoice was issued.
+   */
+  sellerTrn?: string;
+  /** Buyer (customer) TRN, snapshotted from Customer.trn when known (B2B). */
+  buyerTrn?: string;
+  /** Net amount before VAT. */
+  subtotal?: number;
+  /**
+   * VAT rate applied at issue time. Snapshotted so a later change in
+   * CompanySettings.taxPercent can never rewrite an issued document.
+   */
+  vatPercent?: number;
+  /** VAT charged on `subtotal`. */
+  vatAmount?: number;
+  /** `subtotal + vatAmount`; equals `amount` for invoices issued by this build. */
+  totalAmount?: number;
+  /** True when the seller is VAT registered → document is titled "Tax Invoice". */
+  isTaxInvoice?: boolean;
 }
 
+/**
+ * One priced line on an invoice. `rate`/`amount` are NET of VAT — the VAT is
+ * calculated once on the invoice subtotal (see services/invoiceService.ts).
+ */
 export interface InvoiceItem {
   description: string;
   quantity: number;
@@ -485,7 +541,14 @@ export interface Document {
   id: string;
   entityType: 'load' | 'order' | 'vehicle' | 'driver' | 'invoice' | 'customer' | 'transporter' | 'other';
   entityId: string;
+  /** Human label shown in the admin panel (e.g. 'Vehicle Registration'). */
   type: string;
+  /**
+   * UAE statutory document type. `type` above stays the human label so legacy
+   * records keep rendering; `docType` is what requirements and the expiry
+   * dashboard match on.
+   */
+  docType?: UAEDocumentType;
   fileName: string;
   uri: string;
   sizeKb?: number;
@@ -571,9 +634,11 @@ export interface CompanySettings {
   phone: string;
   address: string;
   currency: string;
+  /** UAE Tax Registration Number printed on every tax invoice. */
+  trn?: string;
   /** Platform commission percentage applied to order value. */
   commissionPercent: number;
-  /** Sales tax percentage applied on invoices. */
+  /** VAT percentage applied on invoices and quotations (the ONE tax rate). */
   taxPercent: number;
   /** Minimum acceptable load price. */
   minLoadPrice: number;
@@ -587,8 +652,14 @@ export interface CompanySettings {
   autoAssignTrips: boolean;
   requirePOD: boolean;
   /** Document requirements. */
-  requiredDriverDocs: string[];
-  requiredVehicleDocs: string[];
+  /**
+   * UAE document types every driver must keep on file. Values come from the
+   * UAEDocumentType union so they can be matched against real uploads
+   * (see services/documentService.ts).
+   */
+  requiredDriverDocs: UAEDocumentType[];
+  /** UAE document types every fleet vehicle must keep on file. */
+  requiredVehicleDocs: UAEDocumentType[];
   /** Days before expiry when documents are flagged as expiring. */
   documentExpiryAlertDays: number;
   /** Notification preferences. */

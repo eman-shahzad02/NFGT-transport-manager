@@ -2,7 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Modal, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { dataRepository } from '../../services/dataRepository';
-import { Document } from '../../types/data';
+import { Document, UAEDocumentType } from '../../types/data';
+import {
+  UAE_DOCUMENT_LABELS,
+  UAE_DOCUMENT_TYPES,
+} from '../../services/documentService';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import DataCard from '../../components/ui/DataCard';
 import ConfirmModal from '../../components/ui/ConfirmModal';
@@ -34,13 +38,15 @@ const Documents: React.FC = () => {
   const [uploadForm, setUploadForm] = useState({
     entityType: 'other' as Document['entityType'],
     entityId: '',
+    docType: 'other' as UAEDocumentType,
     type: 'Other',
     fileName: '',
     issueDate: '',
     expiryDate: '',
   });
 
-  const DOC_TYPES = ['Company Registration', 'Trade License', 'Vehicle Registration', 'Insurance', 'Driver License', 'Contract', 'POD', 'Other'];
+  /** Categories are the UAE statutory union — free text is no longer accepted. */
+  const DOC_TYPES: UAEDocumentType[] = UAE_DOCUMENT_TYPES;
   const ENTITY_TYPES: { value: Document['entityType']; label: string }[] = [
     { value: 'customer', label: 'Customer' },
     { value: 'transporter', label: 'Transporter' },
@@ -160,6 +166,7 @@ const Documents: React.FC = () => {
         entityType: uploadForm.entityType,
         entityId,
         type: uploadForm.type,
+        docType: uploadForm.docType,
         fileName,
         uri: `local://${fileName}`,
         uploadedAt: new Date().toISOString(),
@@ -169,7 +176,7 @@ const Documents: React.FC = () => {
         verificationStatus: 'pending',
       });
       setShowUpload(false);
-      setUploadForm({ entityType: 'other', entityId: '', type: 'Other', fileName: '', issueDate: '', expiryDate: '' });
+      setUploadForm({ entityType: 'other', entityId: '', docType: 'other', type: 'Other', fileName: '', issueDate: '', expiryDate: '' });
       load();
       Alert.alert('Document added', `"${fileName}" is now pending verification.`);
     } catch (e) {
@@ -424,10 +431,10 @@ const Documents: React.FC = () => {
                 {DOC_TYPES.map((t) => (
                   <TouchableOpacity
                     key={t}
-                    style={[styles.entityChip, { borderColor: colors.border }, uploadForm.type === t && { backgroundColor: colors.primary, borderColor: colors.primary }]}
-                    onPress={() => setUploadForm({ ...uploadForm, type: t })}
+                    style={[styles.entityChip, { borderColor: colors.border }, uploadForm.docType === t && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+                    onPress={() => setUploadForm({ ...uploadForm, docType: t, type: UAE_DOCUMENT_LABELS[t] })}
                   >
-                    <Text style={[styles.entityChipText, { color: uploadForm.type === t ? '#FFFFFF' : colors.text }]}>{t}</Text>
+                    <Text style={[styles.entityChipText, { color: uploadForm.docType === t ? '#FFFFFF' : colors.text }]}>{UAE_DOCUMENT_LABELS[t]}</Text>
                   </TouchableOpacity>
                 ))}
               </View>

@@ -15,12 +15,20 @@ import {
 import { useTheme } from '../../contexts/ThemeContext';
 import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
 import { dataRepository } from '../../services/dataRepository';
+import { LOCALE } from '../../constants/locale';
+import {
+  buildTaxInvoiceDraft,
+  invoiceDocumentTitle,
+  invoiceVatBreakdown,
+  vatRateLabel,
+} from '../../services/invoiceService';
 import {
   Order,
   Driver,
   Vehicle,
   Transporter,
   Invoice,
+  CompanySettings,
   Document,
   Trip,
   Notification,
@@ -172,6 +180,7 @@ const OrderDetails: React.FC = () => {
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [transporters, setTransporters] = useState<Transporter[]>([]);
+  const [company, setCompany] = useState<CompanySettings | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -188,7 +197,7 @@ const OrderDetails: React.FC = () => {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [o, invs, docs, trips, drvs, vehs, trps] = await Promise.all([
+      const [o, invs, docs, trips, drvs, vehs, trps, settings] = await Promise.all([
         dataRepository.getOrderById(id),
         dataRepository.getInvoices(),
         dataRepository.getDocuments(),
@@ -196,6 +205,7 @@ const OrderDetails: React.FC = () => {
         dataRepository.getDrivers(),
         dataRepository.getVehicles(),
         dataRepository.getTransporters(),
+        dataRepository.getCompanySettings(),
       ]);
       setOrder(o ?? null);
       if (o) {
@@ -206,6 +216,7 @@ const OrderDetails: React.FC = () => {
       setDrivers(drvs);
       setVehicles(vehs);
       setTransporters(trps);
+      setCompany(settings);
     } catch (error) {
       console.error('Error loading order details:', error);
     } finally {
@@ -289,17 +300,22 @@ const OrderDetails: React.FC = () => {
           ? (await dataRepository.getInvoices()).find((i) => i.id === order.invoiceId)
           : undefined;
         if (!existingInvoice) {
-          const createdInvoice = await dataRepository.addInvoice({
-            orderId: order.id,
-            customerId: order.customerId ?? '',
-            customerName: order.customer,
-            amount: amountNum,
-            status: 'pending',
-            dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
-            createdAt: new Date().toISOString().slice(0, 10),
-            items: [{ description: `Transportation ${order.pickup} → ${order.delivery}`, quantity: 1, rate: amountNum, amount: amountNum }],
-            notes: '',
-          });
+          const createdInvoice = await dataRepository.addInvoice(
+            await buildTaxInvoiceDraft({
+              orderId: order.id,
+              customerId: order.customerId,
+              customerName: order.customer,
+              lineItems: [
+                {
+                  description: `Transportation ${order.pickup} → ${order.delivery}`,
+                  quantity: 1,
+                  rate: amountNum,
+                },
+              ],
+              dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+              notes: '',
+            })
+          );
           patch.invoiceId = createdInvoice.id;
           setInvoice(createdInvoice);
           const existingPayment = (await dataRepository.getPayments()).find(
@@ -373,17 +389,22 @@ const OrderDetails: React.FC = () => {
         ? (await dataRepository.getInvoices()).find((i) => i.id === order.invoiceId)
         : undefined;
       if (!existingInvoice) {
-        const createdInvoice = await dataRepository.addInvoice({
-          orderId: order.id,
-          customerId: order.customerId ?? '',
-          customerName: order.customer,
-          amount: amountNum,
-          status: 'pending',
-          dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
-          createdAt: new Date().toISOString().slice(0, 10),
-          items: [{ description: `Transportation ${order.pickup} → ${order.delivery}`, quantity: 1, rate: amountNum, amount: amountNum }],
-          notes: '',
-        });
+        const createdInvoice = await dataRepository.addInvoice(
+          await buildTaxInvoiceDraft({
+            orderId: order.id,
+            customerId: order.customerId,
+            customerName: order.customer,
+            lineItems: [
+              {
+                description: `Transportation ${order.pickup} → ${order.delivery}`,
+                quantity: 1,
+                rate: amountNum,
+              },
+            ],
+            dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+            notes: '',
+          })
+        );
         patch.invoiceId = createdInvoice.id;
         setInvoice(createdInvoice);
         const existingPayment = (await dataRepository.getPayments()).find(
@@ -589,6 +610,9 @@ const OrderDetails: React.FC = () => {
   const activeVehicle = vehicles.find((v) => v.id === order.assignedVehicleId) ?? null;
   const activeTransporter = transporters.find((t) => t.id === order.transporterId) ?? null;
   const canPay = !!invoice && invoice.status !== 'paid' && order.status === 'completed';
+  /** VAT rate used for legacy invoices that carry no snapshot of their own. */
+  const defaultVatPercent = Number(company?.taxPercent ?? LOCALE.vatPercent);
+  const invoiceVat = invoice ? invoiceVatBreakdown(invoice, defaultVatPercent) : null;
 
   // ---- render -----------------------------------------------------------
 
@@ -755,12 +779,41 @@ const OrderDetails: React.FC = () => {
             <>
               <View style={styles.metaRow}>
                 <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Invoice</Text>
-                <Text style={[styles.metaValue, { color: colors.text }]}>{invoice.id}</Text>
+                <Text style={[styles.metaValue, { color: colors.text }]}>{invoice.id} · {invoiceVat ? invoiceDocumentTitle(invoiceVat) : ""}</Text>
               </View>
               <View style={styles.metaRow}>
-                <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Amount</Text>
-                <Text style={[styles.metaAmount, { color: colors.primary }]}>{formatCurrency(Number(invoice.amount))}</Text>
+                <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Subtotal (net)</Text>
+                <Text style={[styles.metaValue, { color: colors.text }]}>
+                  {invoiceVat ? formatCurrency(invoiceVat.subtotal, { withDecimals: true }) : ""}
+                </Text>
               </View>
+              <View style={styles.metaRow}>
+                <Text style={[styles.metaLabel, { color: colors.textMuted }]}>
+                  {invoiceVat ? vatRateLabel(invoiceVat.vatPercent) : ""}
+                </Text>
+                <Text style={[styles.metaValue, { color: colors.text }]}>
+                  {invoiceVat ? formatCurrency(invoiceVat.vatAmount, { withDecimals: true }) : ""}
+                </Text>
+              </View>
+              <View style={styles.metaRow}>
+                <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Seller TRN</Text>
+                <Text style={[styles.metaValue, { color: colors.text }]}>
+                  {invoiceVat?.sellerTrn ?? "Not configured"}
+                </Text>
+              </View>
+              {invoiceVat?.buyerTrn ? (
+                <View style={styles.metaRow}>
+                  <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Buyer TRN</Text>
+                  <Text style={[styles.metaValue, { color: colors.text }]}>{invoiceVat.buyerTrn}</Text>
+                </View>
+              ) : null}
+              <View style={styles.metaRow}>
+                <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Total (incl. VAT)</Text>
+                <Text style={[styles.metaAmount, { color: colors.primary }]}>
+                  {formatCurrency(Number(invoice.amount), { withDecimals: true })}
+                </Text>
+              </View>
+
               <View style={styles.metaRow}>
                 <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Due</Text>
                 <Text style={[styles.metaValue, { color: colors.text }]}>{invoice.dueDate}</Text>

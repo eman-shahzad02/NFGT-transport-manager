@@ -19,6 +19,10 @@ import {
   loadDriverSnapshot,
 } from '../../services/driverService';
 import { dataRepository } from '../../services/dataRepository';
+import {
+  normalizeDocType,
+  resolveDocumentType,
+} from '../../services/documentService';
 import { DriverDocument } from '../../types/data';
 import Icon from '../../components/Icon';
 import LoadingState from '../../components/ui/LoadingState';
@@ -147,7 +151,10 @@ const DriverDocuments: React.FC = () => {
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           {DOCUMENT_TYPES.map(docType => {
-            const docs = documents.filter(d => d.type === docType);
+            const resolved = normalizeDocType(docType);
+            const docs = documents.filter(d =>
+              resolved ? resolveDocumentType(d) === resolved : d.type === docType
+            );
             const uploading = uploadingType === docType;
             return (
               <View

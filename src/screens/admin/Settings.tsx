@@ -3,6 +3,12 @@ import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert, Modal, ScrollV
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { dataRepository } from '../../services/dataRepository';
+import {
+  UAE_DOCUMENT_TYPES,
+  formatDocTypeList,
+  parseDocTypeList,
+  uaeDocumentLabel,
+} from '../../services/documentService';
 import { LOCALE } from '../../constants/locale';
 import { AppSettings, AdminUser, CompanySettings } from '../../types/data';
 import ScreenContainer from '../../components/ui/ScreenContainer';
@@ -37,6 +43,8 @@ interface CompanyForm {
   email: string;
   phone: string;
   address: string;
+  /** UAE Tax Registration Number printed on tax invoices. */
+  trn: string;
   currency: string;
   commissionPercent: string;
   taxPercent: string;
@@ -78,6 +86,7 @@ const Settings: React.FC = () => {
     email: '',
     phone: '',
     address: '',
+    trn: '',
     currency: LOCALE.currencyCode,
     commissionPercent: '',
     taxPercent: '',
@@ -136,6 +145,7 @@ const Settings: React.FC = () => {
           email: cs.email || '',
           phone: cs.phone || '',
           address: cs.address || '',
+          trn: cs.trn ?? '',
           currency: cs.currency || LOCALE.currencyCode,
           commissionPercent: String(cs.commissionPercent ?? 8),
           taxPercent: String(cs.taxPercent ?? 0),
@@ -146,8 +156,8 @@ const Settings: React.FC = () => {
           loadExpiryDays: String(cs.loadExpiryDays ?? 7),
           autoAssignTrips: cs.autoAssignTrips ?? false,
           requirePOD: cs.requirePOD ?? true,
-          requiredDriverDocs: (cs.requiredDriverDocs ?? []).join(', '),
-          requiredVehicleDocs: (cs.requiredVehicleDocs ?? []).join(', '),
+          requiredDriverDocs: formatDocTypeList(cs.requiredDriverDocs ?? []),
+          requiredVehicleDocs: formatDocTypeList(cs.requiredVehicleDocs ?? []),
           documentExpiryAlertDays: String(cs.documentExpiryAlertDays ?? 30),
           notifyNewLoad: cs.notifyNewLoad ?? true,
           notifyBidReceived: cs.notifyBidReceived ?? true,
@@ -201,6 +211,7 @@ const Settings: React.FC = () => {
         email: companyForm.email || current.email,
         phone: companyForm.phone || current.phone,
         address: companyForm.address || current.address,
+        trn: companyForm.trn.trim() || current.trn,
         currency: companyForm.currency || current.currency,
         commissionPercent: Number(companyForm.commissionPercent) || current.commissionPercent,
         taxPercent: Number(companyForm.taxPercent) || current.taxPercent,
@@ -211,8 +222,8 @@ const Settings: React.FC = () => {
         loadExpiryDays: Number(companyForm.loadExpiryDays) || current.loadExpiryDays,
         autoAssignTrips: companyForm.autoAssignTrips,
                 requirePOD: companyForm.requirePOD,
-        requiredDriverDocs: companyForm.requiredDriverDocs.split(',').map((s: string) => s.trim()).filter(Boolean),
-        requiredVehicleDocs: companyForm.requiredVehicleDocs.split(',').map((s: string) => s.trim()).filter(Boolean),
+        requiredDriverDocs: parseDocTypeList(companyForm.requiredDriverDocs),
+        requiredVehicleDocs: parseDocTypeList(companyForm.requiredVehicleDocs),
         documentExpiryAlertDays: Number(companyForm.documentExpiryAlertDays) || current.documentExpiryAlertDays,
         notifyNewLoad: companyForm.notifyNewLoad,
         notifyBidReceived: companyForm.notifyBidReceived,
@@ -459,6 +470,7 @@ const Settings: React.FC = () => {
               <FormInput label="Email" value={companyForm.email} onChangeText={(v) => setCompanyForm({ ...companyForm, email: v })} keyboardType="email-address" />
               <FormInput label="Phone" value={companyForm.phone} onChangeText={(v) => setCompanyForm({ ...companyForm, phone: v })} keyboardType="phone-pad" />
               <FormInput label="Address" value={companyForm.address} onChangeText={(v) => setCompanyForm({ ...companyForm, address: v })} />
+              <FormInput label="TRN (VAT Registration No.)" value={companyForm.trn} onChangeText={(v) => setCompanyForm({ ...companyForm, trn: v })} placeholder="100XXXXXXXXXXXX" keyboardType="numeric" />
               <FormInput label="Currency" value={companyForm.currency} onChangeText={(v) => setCompanyForm({ ...companyForm, currency: v })} />
               <FormInput label="Commission Rate (%)" value={companyForm.commissionPercent} onChangeText={(v) => setCompanyForm({ ...companyForm, commissionPercent: v })} keyboardType="numeric" />
               <FormInput label="Tax Rate (%)" value={companyForm.taxPercent} onChangeText={(v) => setCompanyForm({ ...companyForm, taxPercent: v })} keyboardType="numeric" />
@@ -468,6 +480,10 @@ const Settings: React.FC = () => {
               <FormInput label="Load Expiry (days)" value={companyForm.loadExpiryDays} onChangeText={(v) => setCompanyForm({ ...companyForm, loadExpiryDays: v })} keyboardType="numeric" />
               <FormInput label="Required Driver Docs (comma separated)" value={companyForm.requiredDriverDocs} onChangeText={(v) => setCompanyForm({ ...companyForm, requiredDriverDocs: v })} />
               <FormInput label="Required Vehicle Docs (comma separated)" value={companyForm.requiredVehicleDocs} onChangeText={(v) => setCompanyForm({ ...companyForm, requiredVehicleDocs: v })} />
+              <Text style={[styles.docTypeHint, { color: colors.textMuted }]}>
+                Accepted types: {UAE_DOCUMENT_TYPES.map(uaeDocumentLabel).join(', ')}. Entries that
+                do not match a UAE document type are ignored.
+              </Text>
               <FormInput label="Document Expiry Alert (days)" value={companyForm.documentExpiryAlertDays} onChangeText={(v) => setCompanyForm({ ...companyForm, documentExpiryAlertDays: v })} keyboardType="numeric" />
               
               <View style={styles.switchRow}>
@@ -638,6 +654,7 @@ const styles = StyleSheet.create({
   modalScroll: { marginBottom: 20 },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   switchLabel: { fontSize: 14, fontWeight: '500' },
+  docTypeHint: { fontSize: 11.5, lineHeight: 16, marginTop: -6, marginBottom: 12 },
   pickerLabel: { fontSize: 14, fontWeight: '500', marginBottom: 8 },
   pickerButtons: { flexDirection: 'row', gap: 8 },
   pickerButton: { flex: 1, padding: 12, borderRadius: 8, borderWidth: 1, alignItems: 'center' },

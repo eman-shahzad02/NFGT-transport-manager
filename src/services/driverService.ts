@@ -13,6 +13,7 @@ import {
 } from '../types/data';
 import { User } from '../types/user';
 import { legacyToWorkflow, workflowProgressPct } from '../constants/orderStatus';
+import { normalizeDocType } from './documentService';
 
 /**
  * Driver panel domain service.
@@ -648,6 +649,8 @@ export async function addDriverDocument(doc: {
 }): Promise<DriverDocument> {
   return dataRepository.addDriverDocument({
     ...doc,
+    // Union value used for requirement matching + the expiry dashboard.
+    docType: normalizeDocType(doc.type),
     uploadedAt: new Date().toISOString(),
   });
 }

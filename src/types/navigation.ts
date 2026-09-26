@@ -54,6 +54,8 @@ export type AdminMoreParamList = {
   Invoices: undefined;
   Expenses: undefined;
   Documents: { filter?: string } | undefined;
+  /** UAE document expiry dashboard (expired / expiring / valid / missing). */
+  AdminDocumentExpiry: undefined;
   Support: { tab?: SupportTab } | undefined;
   AIAssistant: undefined;
   Settings: { section?: string } | undefined;
