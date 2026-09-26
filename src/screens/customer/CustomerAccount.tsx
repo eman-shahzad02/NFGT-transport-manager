@@ -187,6 +187,16 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
             <Text style={[styles.docLabel, { color: colors.text }]}>Equipment Rental</Text>
             <Icon name="chevron-right" size={16} color={colors.textMuted} />
           </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.docRow, { borderTopWidth: 1, borderTopColor: colors.border }]}
+            onPress={() => navigation.navigate('CustomerRFQList')}
+            accessibilityRole="button"
+            accessibilityLabel="My Quotations"
+          >
+            <Icon name="quotation" size={18} color={colors.textSecondary} />
+            <Text style={[styles.docLabel, { color: colors.text }]}>My Quotations</Text>
+            <Icon name="chevron-right" size={16} color={colors.textMuted} />
+          </TouchableOpacity>
         </View>
 
         {/* Documents */}

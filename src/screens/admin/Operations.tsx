@@ -201,6 +201,20 @@ const Operations: React.FC = () => {
           <Icon name="chevron-right" size={20} color={colors.textMuted} />
         </TouchableOpacity>
 
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Quotations / RFQ</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('AdminRFQ')} style={[styles.countPill, { backgroundColor: colors.primary }]}>
+            <Icon name="quotation" size={16} color={colors.surfaceLight} />
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity onPress={() => navigation.navigate('AdminRFQ')} style={[styles.assignmentCard, { backgroundColor: colors.surface, borderColor: colors.border }]} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open quotation requests">
+          <View style={styles.assignmentLeft}>
+            <Text style={[styles.assignmentTitle, { color: colors.text }]}>Price bespoke project logistics requests</Text>
+            <Text style={[styles.assignmentSub, { color: colors.textSecondary }]}>Quote lifting, relocation and freight work that is not tied to a load.</Text>
+          </View>
+          <Icon name="chevron-right" size={20} color={colors.textMuted} />
+        </TouchableOpacity>
+
         {/* Pending assignments */}
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Pending Assignments</Text>

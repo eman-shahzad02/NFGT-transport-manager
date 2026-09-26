@@ -23,6 +23,7 @@ import {
   RecoveryRequest,
   Equipment,
   EquipmentRental,
+  Quotation,
 } from '../types/data';
 
 // Storage keys matching the web application
@@ -49,6 +50,7 @@ const STORAGE_KEYS = {
   recoveryRequests: 'recoveryRequests',
   equipment: 'equipment',
   equipmentRentals: 'equipmentRentals',
+  quotations: 'quotations',
 };
 
 class DataRepository {
@@ -334,6 +336,34 @@ class DataRepository {
   async deleteEquipmentRental(id: string): Promise<void> {
     const rentals = await this.getEquipmentRentals();
     await this.saveEquipmentRentals(rentals.filter(item => item.id !== id));
+  }
+
+  // Quotation / RFQ operations (bespoke project logistics module)
+  async getQuotations(): Promise<Quotation[]> {
+    return this.getData<Quotation>(STORAGE_KEYS.quotations);
+  }
+
+  async saveQuotations(quotations: Quotation[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.quotations, quotations);
+  }
+
+  async addQuotation(quotation: Omit<Quotation, 'id'>): Promise<Quotation> {
+    const quotations = await this.getQuotations();
+    const newId = `RFQ-${String(quotations.length + 1).padStart(3, '0')}`;
+    const newQuotation = { ...quotation, id: newId };
+    await this.saveQuotations([...quotations, newQuotation]);
+    return newQuotation;
+  }
+
+  async updateQuotation(id: string, updates: Partial<Quotation>): Promise<void> {
+    const quotations = await this.getQuotations();
+    const updated = quotations.map(item => (item.id === id ? { ...item, ...updates } : item));
+    await this.saveQuotations(updated);
+  }
+
+  async deleteQuotation(id: string): Promise<void> {
+    const quotations = await this.getQuotations();
+    await this.saveQuotations(quotations.filter(item => item.id !== id));
   }
 
   // Trip operations
@@ -994,6 +1024,239 @@ class DataRepository {
           paymentStatus: 'paid',
           createdAt: '2026-09-15T08:00:00.000Z',
           completedAt: '2026-09-20T16:30:00.000Z',
+        },
+      ]);
+    }
+
+    const quotations = await this.getQuotations();
+    if (quotations.length === 0) {
+      await this.saveQuotations([
+        {
+          id: 'RFQ-001',
+          customerId: 'CU-001',
+          customerName: 'ABC Logistics',
+          customerPhone: '06-555-1001',
+          companyName: 'Gulf Horizon Contracting LLC',
+          serviceType: 'project_logistics',
+          scopeDescription:
+            'Door-to-door movement of a 2.5 MVA power transformer from the supplier yard in Jebel Ali to the Expo Site substation pad, including offloading, shunting and placement on the plinth. Escort and route survey required.',
+          siteLocation: 'Expo Site, Dubai South, Dubai',
+          requestedDate: '2026-10-05',
+          status: 'submitted',
+          statusHistory: [{ status: 'submitted', at: '2026-09-25T07:20:00.000Z' }],
+          createdAt: '2026-09-25T07:20:00.000Z',
+        },
+        {
+          id: 'RFQ-002',
+          customerId: 'CU-001',
+          customerName: 'ABC Logistics',
+          customerPhone: '06-555-1001',
+          companyName: 'Gulf Horizon Contracting LLC',
+          serviceType: 'heavy_lifting',
+          scopeDescription:
+            'Crane hire for a structural steel lift at the ICAD project site: four 12-tonne trusses to be lifted from ground level to the second-floor deck between 09:00 and 16:00, with a certified operator and a banksman on site.',
+          siteLocation: 'ICAD Gate 4, Abu Dhabi',
+          requestedDate: '2026-10-01',
+          status: 'quoted',
+          statusHistory: [
+            { status: 'submitted', at: '2026-09-22T09:05:00.000Z' },
+            { status: 'under_review', at: '2026-09-22T11:40:00.000Z' },
+            { status: 'quoted', at: '2026-09-23T08:15:00.000Z' },
+          ],
+          lineItems: [
+            {
+              id: 'LI-001',
+              description: '50 Ton Mobile Crane with certified operator',
+              quantity: 2,
+              unit: 'day',
+              rate: 4800,
+              amount: 9600,
+            },
+            {
+              id: 'LI-002',
+              description: 'Rigging crew (2 riggers + 1 banksman)',
+              quantity: 2,
+              unit: 'day',
+              rate: 1400,
+              amount: 2800,
+            },
+            {
+              id: 'LI-003',
+              description: 'Mob mobilisation / demobilisation to ICAD Gate 4',
+              quantity: 1,
+              unit: 'trip',
+              rate: 2200,
+              amount: 2200,
+            },
+          ],
+          subtotal: 14600,
+          vatAmount: 730,
+          totalAmount: 15330,
+          validUntil: '2026-10-10',
+          internalNotes:
+            'Rate held at the ICAD contract rate; margin is thin but the account is strategic.',
+          createdAt: '2026-09-22T09:05:00.000Z',
+          quotedAt: '2026-09-23T08:15:00.000Z',
+        },
+        {
+          id: 'RFQ-003',
+          customerId: 'CU-002',
+          customerName: 'XYZ Traders',
+          customerPhone: '06-555-2002',
+          companyName: 'XYZ Traders',
+          serviceType: 'relocation',
+          scopeDescription:
+            'Full site relocation for our textile finishing unit: 12 machines to be packed, loaded, transported and re-commissioned over two consecutive nights between the old Al Quoz unit and the new Jebel Ali facility.',
+          siteLocation: 'Al Quoz Industrial Area 3 to Jebel Ali Free Zone, Dubai',
+          requestedDate: '2026-09-28',
+          status: 'accepted',
+          statusHistory: [
+            { status: 'submitted', at: '2026-09-16T10:30:00.000Z' },
+            { status: 'under_review', at: '2026-09-16T13:00:00.000Z' },
+            { status: 'quoted', at: '2026-09-17T09:45:00.000Z' },
+            { status: 'accepted', at: '2026-09-18T08:20:00.000Z' },
+          ],
+          lineItems: [
+            {
+              id: 'LI-004',
+              description: 'Packing and crating of 12 production machines',
+              quantity: 12,
+              unit: 'lump sum',
+              rate: 450,
+              amount: 5400,
+            },
+            {
+              id: 'LI-005',
+              description: 'Night shift crew for loading and unloading',
+              quantity: 16,
+              unit: 'hour',
+              rate: 95,
+              amount: 1520,
+            },
+            {
+              id: 'LI-006',
+              description: 'Round-trip line haul, Al Quoz to Jebel Ali',
+              quantity: 2,
+              unit: 'trip',
+              rate: 3800,
+              amount: 7600,
+            },
+            {
+              id: 'LI-007',
+              description: 'Re-commissioning and alignment support',
+              quantity: 1,
+              unit: 'lump sum',
+              rate: 3100,
+              amount: 3100,
+            },
+          ],
+          subtotal: 17620,
+          vatAmount: 881,
+          totalAmount: 18501,
+          validUntil: '2026-09-26',
+          internalNotes: 'Signed off by operations. Awaiting customer to confirm the start date.',
+          createdAt: '2026-09-16T10:30:00.000Z',
+          quotedAt: '2026-09-17T09:45:00.000Z',
+          respondedAt: '2026-09-18T08:20:00.000Z',
+        },
+        {
+          id: 'RFQ-004',
+          customerId: 'CU-001',
+          customerName: 'ABC Logistics',
+          customerPhone: '06-555-1001',
+          companyName: 'Gulf Horizon Contracting LLC',
+          serviceType: 'freight',
+          scopeDescription:
+            'Abnormal load movement: a 24 m pre-cast concrete girder set from the casting yard in Habtoor to the interchange works at Yas Island, needing a pilot vehicle, night permit and two escort cars.',
+          siteLocation: 'Habtoor, Sharjah to Yas Island, Abu Dhabi',
+          requestedDate: '2026-09-12',
+          status: 'converted',
+          statusHistory: [
+            { status: 'submitted', at: '2026-09-03T08:10:00.000Z' },
+            { status: 'under_review', at: '2026-09-03T10:00:00.000Z' },
+            { status: 'quoted', at: '2026-09-04T09:30:00.000Z' },
+            { status: 'accepted', at: '2026-09-05T11:00:00.000Z' },
+            { status: 'converted', at: '2026-09-05T11:20:00.000Z' },
+          ],
+          lineItems: [
+            {
+              id: 'LI-008',
+              description: 'Abnormal load trailer and certified driver',
+              quantity: 1,
+              unit: 'lump sum',
+              rate: 26000,
+              amount: 26000,
+            },
+            {
+              id: 'LI-009',
+              description: 'Police pilot and permit handling',
+              quantity: 1,
+              unit: 'lump sum',
+              rate: 4500,
+              amount: 4500,
+            },
+            {
+              id: 'LI-010',
+              description: 'Escort vehicles (2)',
+              quantity: 2,
+              unit: 'day',
+              rate: 900,
+              amount: 1800,
+            },
+          ],
+          subtotal: 32300,
+          vatAmount: 1615,
+          totalAmount: 33915,
+          validUntil: '2026-09-20',
+          internalNotes: 'Converted to ORD-004 on customer acceptance.',
+          convertedOrderId: 'ORD-004',
+          createdAt: '2026-09-03T08:10:00.000Z',
+          quotedAt: '2026-09-04T09:30:00.000Z',
+          respondedAt: '2026-09-05T11:00:00.000Z',
+        },
+        {
+          id: 'RFQ-005',
+          customerId: 'CU-002',
+          customerName: 'XYZ Traders',
+          customerPhone: '06-555-2002',
+          companyName: 'XYZ Traders',
+          serviceType: 'other',
+          scopeDescription:
+            'Urgent same-week collection and export packing of 8 pallets of spare parts from the Ruwais warehouse for onward sea freight from Khalifa Port.',
+          siteLocation: 'Ruwais Industrial City, Abu Dhabi',
+          requestedDate: '2026-08-30',
+          status: 'expired',
+          statusHistory: [
+            { status: 'submitted', at: '2026-08-24T09:00:00.000Z' },
+            { status: 'under_review', at: '2026-08-24T12:30:00.000Z' },
+            { status: 'quoted', at: '2026-08-25T10:15:00.000Z' },
+          ],
+          lineItems: [
+            {
+              id: 'LI-011',
+              description: 'Warehouse collection and export crating',
+              quantity: 8,
+              unit: 'pallet',
+              rate: 320,
+              amount: 2560,
+            },
+            {
+              id: 'LI-012',
+              description: 'Port delivery to Khalifa Port, Abu Dhabi',
+              quantity: 1,
+              unit: 'trip',
+              rate: 2400,
+              amount: 2400,
+            },
+          ],
+          subtotal: 4960,
+          vatAmount: 248,
+          totalAmount: 5208,
+          validUntil: '2026-09-02',
+          internalNotes:
+            'Customer never responded before the validity date. Close as expired; they may come back.',
+          createdAt: '2026-08-24T09:00:00.000Z',
+          quotedAt: '2026-08-25T10:15:00.000Z',
         },
       ]);
     }

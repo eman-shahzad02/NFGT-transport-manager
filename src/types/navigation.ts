@@ -75,6 +75,10 @@ export type AdminOperationsParamList = {
   AdminRecovery: undefined;
   AdminEquipment: undefined;
   AdminEquipmentRentals: undefined;
+  /** Bespoke quotation / RFQ desk (not tied to a marketplace load). */
+  AdminRFQ: undefined;
+  /** Full RFQ record: scope, line-item builder, quote / revise / convert. */
+  AdminRFQDetails: { quotationId: string };
 };
 
 export type AdminStackParamList = {
@@ -104,6 +108,12 @@ export type CustomerStackParamList = {
   CustomerEquipmentDetails: { equipmentId: string };
   CustomerRentalTracking: { rentalId: string };
   CustomerMyRentals: undefined;
+  /** Submit a bespoke quotation request (RFQ) for project / lifting work. */
+  CustomerRFQRequest: undefined;
+  /** Every quotation this customer has raised, with live status badges. */
+  CustomerRFQList: undefined;
+  /** One quotation: scope, priced line items, accept / reject decision. */
+  CustomerRFQDetails: { quotationId: string };
   /** Full load information + the bids received for it. */
   CustomerLoadDetails: { loadId: string };
   /** In-app notification centre (no push infrastructure in this release). */

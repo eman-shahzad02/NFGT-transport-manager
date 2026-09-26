@@ -21,6 +21,9 @@ import CustomerEquipmentCatalog from '../screens/customer/CustomerEquipmentCatal
 import CustomerEquipmentDetails from '../screens/customer/CustomerEquipmentDetails';
 import CustomerRentalTracking from '../screens/customer/CustomerRentalTracking';
 import CustomerMyRentals from '../screens/customer/CustomerMyRentals';
+import CustomerRFQRequest from '../screens/customer/CustomerRFQRequest';
+import CustomerRFQList from '../screens/customer/CustomerRFQList';
+import CustomerRFQDetails from '../screens/customer/CustomerRFQDetails';
 import CustomerLoadDetails from '../screens/customer/CustomerLoadDetails';
 import CustomerAccount from '../screens/customer/CustomerAccount';
 import CustomerNotifications from '../screens/customer/CustomerNotifications';
@@ -102,6 +105,13 @@ const CustomerNavigator: React.FC = () => {
       <Stack.Screen name="CustomerEquipmentDetails" component={CustomerEquipmentDetails} />
       <Stack.Screen name="CustomerRentalTracking" component={CustomerRentalTracking} />
       <Stack.Screen name="CustomerMyRentals" component={CustomerMyRentals} />
+      <Stack.Screen
+        name="CustomerRFQRequest"
+        component={CustomerRFQRequest}
+        options={{ presentation: 'modal' }}
+      />
+      <Stack.Screen name="CustomerRFQList" component={CustomerRFQList} />
+      <Stack.Screen name="CustomerRFQDetails" component={CustomerRFQDetails} />
       <Stack.Screen
         name="CustomerLoadDetails"
         component={CustomerLoadDetails}

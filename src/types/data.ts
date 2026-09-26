@@ -172,7 +172,62 @@ export interface EquipmentRental {
   completedAt?: string;
 }
 
+/** One priced row on an issued quotation. */
+export interface RFQLineItem {
+  id: string;
+  description: string; // e.g. "50 Ton Crane - 3 days", "Manpower - 4 riggers"
+  quantity: number;
+  unit: string; // e.g. "day", "trip", "hour", "lump sum"
+  rate: number;
+  amount: number; // quantity * rate
+}
 
+/**
+ * Bespoke enquiry (RFQ) for work that is NOT tied to a marketplace Load:
+ * project logistics, heavy lifting, relocation and other ad-hoc jobs. The
+ * customer submits the request, operations quotes it with line items, the
+ * customer accepts or rejects, and an accepted quote can be converted into
+ * a regular Order.
+ */
+export interface Quotation {
+  id: string; // RFQ-###
+  customerId?: string;
+  customerName: string;
+  customerPhone: string;
+  companyName?: string; // for B2B project logistics clients
+  serviceType:
+    | 'project_logistics'
+    | 'heavy_lifting'
+    | 'relocation'
+    | 'freight'
+    | 'other';
+  scopeDescription: string; // free text describing the job
+  siteLocation?: string;
+  requestedDate?: string; // ISO date, when the customer wants the work
+  attachmentUris?: string[]; // photos/documents describing the job
+  status:
+    | 'submitted'
+    | 'under_review'
+    | 'quoted'
+    | 'negotiating'
+    | 'accepted'
+    | 'rejected'
+    | 'expired'
+    | 'converted';
+  statusHistory: StatusEvent[];
+  lineItems?: RFQLineItem[]; // filled in by admin when quoting
+  subtotal?: number;
+  vatAmount?: number;
+  totalAmount?: number;
+  validUntil?: string; // ISO date - quote expiry
+  revisionOf?: string; // id of the quotation this one revises
+  internalNotes?: string; // admin-only notes
+  rejectionReason?: string;
+  convertedOrderId?: string; // set when accepted and turned into an Order
+  createdAt: string;
+  quotedAt?: string;
+  respondedAt?: string;
+}
 
 /** Full transport workflow statuses supported by the platform. */
 export type OrderWorkflowStatus =
