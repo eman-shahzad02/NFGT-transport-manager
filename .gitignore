@@ -6,6 +6,7 @@ node_modules/
 # Expo
 .expo/
 dist/
+dist_audit/
 web-build/
 expo-env.d.ts
 
@@ -26,6 +27,20 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 
+# scratch and build logs
+tsc*.txt
+_tsc*.txt
+_exp*.txt
+_rs_lines*.txt
+_staged_*.txt
+_git_status.txt
+_patch_*.py
+_refactor.ps1
+*.done
+exp_*.txt
+tmp_*.txt
+tsc_out/
+
 # macOS
 .DS_Store
 *.pem
@@ -39,3 +54,4 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+

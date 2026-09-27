@@ -1,3 +1,0 @@
-Starting Metro Bundler
-
-^C
