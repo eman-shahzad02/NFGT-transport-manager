@@ -20,8 +20,9 @@ import {
   DriverStepDef,
   advanceOrderStep,
   currentStepIndex,
-  effectiveWorkflowStatus,
 } from './driverService';
+import { TRIP_BY_WORKFLOW } from '../constants/orderStatus';
+import { effectiveWorkflowStatus, transition } from './orderTransition';
 import type { IconName } from '../components/Icon';
 import type { ActivityItem } from '../components/ui/ActivityFeed';
 
@@ -499,7 +500,8 @@ export async function assignTruckToOrder(
       vehicle: vehicleNumber,
       pickup: order.pickup,
       delivery: order.delivery,
-      status: wf === 'In Transit' ? 'in-transit' : 'pending',
+      // Derived from the order's workflow, never guessed from the coarse axis.
+      status: TRIP_BY_WORKFLOW[wf],
       orderId: order.id,
       eta: order.eta,
       distanceKm: order.distanceKm,

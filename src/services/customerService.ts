@@ -2,7 +2,8 @@ import { dataRepository } from './dataRepository';
 import { formatCurrency } from '../utils/currency';
 import { Bid, Load, Order, Payment, Trip } from '../types/data';
 import { User } from '../types/user';
-import { legacyToWorkflow } from '../constants/orderStatus';
+import { effectiveWorkflowStatus, transition } from './orderTransition';
+import { COARSE_BY_WORKFLOW } from '../constants/orderStatus';
 
 /**
  * Customer panel domain service.
@@ -51,12 +52,14 @@ export async function loadCustomerSnapshot(user: User): Promise<CustomerSnapshot
   };
 }
 
-/** Fine-grained workflow label shown to the customer (legacy-safe). */
-export function effectiveWorkflowStatus(order: Order): string {
-  if (order.workflowStatus) return order.workflowStatus;
-  if (order.status === 'cancelled') return 'Cancelled';
-  return legacyToWorkflow(order.status);
-}
+/**
+ * Fine-grained workflow label shown to the customer.
+ *
+ * Re-exported from the single canonical implementation in `orderTransition`
+ * (audit Risk 9) — this used to be duplicated verbatim in two services, which
+ * is how the customer and driver panels came to disagree about an order.
+ */
+export { effectiveWorkflowStatus } from './orderTransition';
 
 export function isOngoingOrder(order: Order): boolean {
   return order.status !== 'completed' && order.status !== 'cancelled';
@@ -244,13 +247,15 @@ export async function acceptBid(
       amount: bid.amount,
       transporterId: bid.transporterId,
       transporterName: bid.transporterName,
-      status: existing.status === 'pending' ? 'confirmed' : existing.status,
-      workflowStatus:
-        existing.status === 'pending'
-          ? 'Vehicle Assigned'
-          : existing.workflowStatus,
-      statusHistory: [...(existing.statusHistory ?? []), historyEntry],
     });
+    // Derive `status` from the workflow instead of hand-picking it. Previously
+    // this preserved a stale coarse value while forcing the fine axis to
+    // 'Vehicle Assigned' (defect I9 — the fine axis could move backwards).
+    await transition(
+      { ...existing, amount: bid.amount },
+      'Vehicle Assigned',
+      { note: `Bid ${bid.id} accepted from ${bid.transporterName}`, mirrorTrip: false }
+    );
   } else {
     created = true;
     const newOrder = await dataRepository.addOrder({
@@ -265,7 +270,8 @@ export async function acceptBid(
         ? `${load.weightTons} tons`
         : `${load.trucks} truck(s)`,
       amount: bid.amount,
-      status: 'confirmed',
+      // `status` is the DERIVED projection of `workflowStatus` (Risk 9).
+      status: COARSE_BY_WORKFLOW['Vehicle Assigned'],
       paymentStatus: 'pending',
       workflowStatus: 'Vehicle Assigned',
       transporterId: bid.transporterId,

@@ -38,9 +38,14 @@ import {
 import { AdminMoreParamList } from '../../types/navigation';
 import {
   ORDER_STATUS_FLOW,
+  TRIP_BY_WORKFLOW,
   workflowIndex,
   workflowProgressPct,
 } from '../../constants/orderStatus';
+import {
+  effectiveWorkflowStatus,
+  transition,
+} from '../../services/orderTransition';
 import * as ImagePicker from 'expo-image-picker';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import LoadingState from '../../components/ui/LoadingState';
@@ -248,33 +253,32 @@ const OrderDetails: React.FC = () => {
   // ---- handlers ----------------------------------------------------------
 
   const advanceStatus = async () => {
-    const workflow = order.workflowStatus ?? 'Order Created';
+    const workflow = effectiveWorkflowStatus(order);
     const idx = ORDER_STATUS_FLOW.indexOf(workflow);
     if (idx < 0 || idx >= ORDER_STATUS_FLOW.length - 1) return;
     const next = ORDER_STATUS_FLOW[idx + 1];
     setBusy(true);
     try {
-      const patch: Partial<Order> = { workflowStatus: next };
+      // Side effects owned by specific steps, kept OUT of the write so that
+      // `transition()` stays the single owner of every status field.
+      const extraOrderPatch: Partial<Order> = {};
+      const extraTripPatch: Partial<Trip> = {};
 
       if (next === 'Vehicle Assigned') {
-        patch.paymentStatus = order.paymentStatus ?? 'pending';
+        extraOrderPatch.paymentStatus = order.paymentStatus ?? 'pending';
       } else if (next === 'Loading Pending') {
         await notify(
           order.customerId, 'customer', 'Pickup Scheduled',
           `Loading for order ${order.id} is pending.`, 'info', 'order', order.id, 'track'
         );
       } else if (next === 'In Transit') {
-        patch.status = 'in-transit';
         const startedAt = new Date().toISOString();
         if (trip) {
-          // Existing trip: synchronise status + assignment snapshots, never duplicate.
-          await dataRepository.updateTrip(trip.id, {
-            status: 'in-transit',
-            startedAt,
-            driver: order.driverName ?? trip.driver,
-            vehicle: order.vehicleNumber ?? trip.vehicle,
-            updatedAt: startedAt,
-          });
+          // Existing trip: keep the assignment snapshots; transition() below owns
+          // the derived `Trip.status` / `progressPct` (Risk 9).
+          extraTripPatch.startedAt = startedAt;
+          extraTripPatch.driver = order.driverName ?? trip.driver;
+          extraTripPatch.vehicle = order.vehicleNumber ?? trip.vehicle;
         } else {
           // No trip yet: create one from the order assignment data.
           await dataRepository.addTrip({
@@ -283,7 +287,7 @@ const OrderDetails: React.FC = () => {
             vehicle: order.vehicleNumber ?? '',
             pickup: order.pickup,
             delivery: order.delivery,
-            status: 'in-transit',
+            status: TRIP_BY_WORKFLOW['In Transit'],
             orderId: order.id,
             eta: order.eta,
             startedAt,
@@ -292,8 +296,6 @@ const OrderDetails: React.FC = () => {
           });
         }
       } else if (next === 'Completed') {
-        patch.status = 'completed';
-        patch.progressPct = 100;
         const amountNum = order.amount;
         // Guard against duplicate invoice/payment generation (e.g. re-advance).
         const existingInvoice = order.invoiceId
@@ -316,7 +318,7 @@ const OrderDetails: React.FC = () => {
               notes: '',
             })
           );
-          patch.invoiceId = createdInvoice.id;
+          extraOrderPatch.invoiceId = createdInvoice.id;
           setInvoice(createdInvoice);
           const existingPayment = (await dataRepository.getPayments()).find(
             (p) => p.orderId === order.id && p.payeeType === 'customer'
@@ -339,7 +341,15 @@ const OrderDetails: React.FC = () => {
         }
       }
 
-      await pushHistory(order.id, patch, next, 'Advanced by admin');
+      // Single write (Risk 9): `transition()` derives `status` + `progressPct`
+      // from the workflow, appends the history entry and mirrors `Trip.status`.
+      // Previously `status` was only assigned in two of the eleven branches, so
+      // advancing to e.g. 'Delivered' left the coarse axis at 'pending'.
+      await transition(order, next, {
+        note: 'Advanced by admin',
+        extraOrderPatch,
+        extraTripPatch,
+      });
       await loadData();
     } catch (error) {
       console.error('advanceStatus error:', error);
@@ -381,7 +391,7 @@ const OrderDetails: React.FC = () => {
       Alert.alert('POD required', 'Upload a proof of delivery before completing.');
       return;
     }
-    const patch: Partial<Order> = { status: 'completed', workflowStatus: 'Completed', progressPct: 100 };
+    const patch: Partial<Order> = {};
     setBusy(true);
     try {
       const amountNum = order.amount;
@@ -426,7 +436,10 @@ const OrderDetails: React.FC = () => {
           });
         }
       }
-      await pushHistory(order.id, patch, 'Completed', 'Order completed & invoice generated');
+      await transition(order, 'Completed', {
+        note: 'Order completed & invoice generated',
+        extraOrderPatch: patch,
+      });
       await loadData();
     } catch (error) {
       console.error('completeOrder error:', error);
@@ -486,9 +499,11 @@ const OrderDetails: React.FC = () => {
     }
     setBusy(true);
     try {
-      const patch: Partial<Order> = { status: 'cancelled', workflowStatus: 'Cancelled', cancelledReason: cancelReason };
-      await dataRepository.updateOrder(order.id, patch);
-      await pushHistory(order.id, patch, 'Cancelled', cancelReason);
+      // Was a double-write that also left the linked Trip running (defect I5).
+      await transition(order, 'Cancelled', {
+        cancelReason,
+        note: cancelReason,
+      });
       await notify(
         order.customerId, 'customer', 'Order Cancelled',
         `Order ${order.id} has been cancelled.`, 'warning', 'order', order.id, 'view'
@@ -586,8 +601,16 @@ const OrderDetails: React.FC = () => {
         statusHistory: [{ status: 'open', at: new Date().toISOString() }],
         createdAt: new Date().toISOString(),
       });
-      await dataRepository.updateOrder(order.id, { disputeId: `CPL-${Date.now().toString(36).toUpperCase()}`, status: 'cancelled' });
-      await pushHistory(order.id, {}, 'Disputed', disputeText.slice(0, 80));
+      const disputeId = `CPL-${Date.now().toString(36).toUpperCase()}`;
+      // Was `status: 'cancelled'` written ALONE, leaving `workflowStatus` on
+      // whatever it was (e.g. 'In Transit') — so the customer tracking screen
+      // showed a "cancelled" order still in transit, and admin counters counted
+      // it as both cancelled and active (defect I1/D1). Now one derived write,
+      // which also stops the linked trip.
+      await transition(order, 'Cancelled', {
+        note: disputeText.slice(0, 80),
+        extraOrderPatch: { disputeId },
+      });
       setDisputeModal(false);
       setDisputeText('');
       await loadData();
@@ -601,8 +624,12 @@ const OrderDetails: React.FC = () => {
 
   // ---- derived values for render ----------------------------------------
 
-  const workflow = order.workflowStatus ?? 'Order Created';
-  const isTerminal = order.status === 'completed' || order.status === 'cancelled';
+  // `workflowStatus` is the source of truth (Risk 9); fall back to the legacy
+  // coarse value so records written before the migration still resolve.
+  const workflow = effectiveWorkflowStatus(order);
+  // Terminal is derived from the workflow, not the coarse axis, so an order can
+  // never be simultaneously "cancelled" and advancing.
+  const isTerminal = workflow === 'Completed' || workflow === 'Cancelled';
   const idx = workflowIndex(workflow);
   const nextStatus: OrderWorkflowStatus | null =
     idx >= 0 && idx < ORDER_STATUS_FLOW.length - 1 ? ORDER_STATUS_FLOW[idx + 1] : null;

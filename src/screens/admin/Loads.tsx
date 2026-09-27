@@ -4,6 +4,7 @@ import { useRoute, RouteProp } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { dataRepository } from '../../services/dataRepository';
 import { Load, Bid } from '../../types/data';
+import { COARSE_BY_WORKFLOW } from '../../constants/orderStatus';
 import { AdminOperationsParamList } from '../../types/navigation';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import SearchBar from '../../components/ui/SearchBar';
@@ -129,7 +130,8 @@ const Loads: React.FC = () => {
         cargo: selectedLoad.cargo,
         quantity: String(selectedLoad.trucks ?? 1),
         amount: bid.amount || selectedLoad.minPrice,
-        status: 'pending',
+        // `status` is the DERIVED projection of `workflowStatus` (Risk 9).
+        status: COARSE_BY_WORKFLOW['Order Created'],
         transporterId: bid.transporterId,
         transporterName: transporter?.name ?? bid.transporterName,
         loadId: selectedLoad.id,

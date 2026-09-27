@@ -824,6 +824,10 @@ class DataRepository {
     // Normalise legacy money BEFORE anything seeds or reads orders, so every
     // record in the store already matches the current `Order` type.
     await this.migrateLegacyAmounts();
+    // Then reconcile Order.status / Trip.status against workflowStatus (Risk 9).
+    // Imported lazily to keep this repository free of a service-level cycle.
+    const { repairOrderConsistency } = await import('./orderTransition');
+    await repairOrderConsistency();
 
     const recoveryRequests = await this.getRecoveryRequests();
     if (recoveryRequests.length === 0) {

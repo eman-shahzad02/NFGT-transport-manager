@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { dataRepository } from '../../services/dataRepository';
+import { COARSE_BY_WORKFLOW } from '../../constants/orderStatus';
 import { LOCALE } from '../../constants/locale';
 import Icon, { IconName } from '../../components/Icon';
 import FormInput from '../../components/forms/FormInput';
@@ -312,7 +313,15 @@ const AdminQuickActionModal: React.FC<AdminQuickActionModalProps> = ({
           cargo: trimmed('cargo'),
           quantity: trimmed('quantity'),
           amount: numericValue('amount'),
-          status: (status || 'pending') as 'pending' | 'confirmed',
+          // A quick-added order always starts at 'Order Created', and `status`
+          // is its derived coarse projection (Risk 9). The admin can still pick
+          // 'confirmed' — that maps to 'Vehicle Assigned' on the fine axis.
+          status: status === 'confirmed'
+            ? COARSE_BY_WORKFLOW['Vehicle Assigned']
+            : COARSE_BY_WORKFLOW['Order Created'],
+          workflowStatus:
+            status === 'confirmed' ? 'Vehicle Assigned' : 'Order Created',
+          statusHistory: [],
           paymentStatus: 'pending' as const,
         };
       }

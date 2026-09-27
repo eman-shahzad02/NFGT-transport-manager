@@ -2,6 +2,7 @@ import { dataRepository } from './dataRepository';
 import { Order, Quotation, RFQLineItem, StatusEvent } from '../types/data';
 import { User } from '../types/user';
 import { LOCALE } from '../constants/locale';
+import { COARSE_BY_WORKFLOW } from '../constants/orderStatus';
 import { formatCurrency } from '../utils/currency';
 
 /**
@@ -487,7 +488,9 @@ export async function convertToOrder(quotationId: string): Promise<ConvertQuotat
     }`,
     quantity: `${quotation.lineItems?.length ?? 0} line item(s)`,
     amount: quotation.totalAmount ?? quotation.subtotal ?? 0,
-    status: 'confirmed',
+    // `status` is the DERIVED projection of `workflowStatus` (Risk 9). This pair
+    // used to be born contradictory: 'confirmed' alongside 'Order Created'.
+    status: COARSE_BY_WORKFLOW['Order Created'],
     paymentStatus: 'pending',
     workflowStatus: 'Order Created',
     statusHistory: [{ status: 'Order Created', at, note: `Converted from ${quotation.id}` }],

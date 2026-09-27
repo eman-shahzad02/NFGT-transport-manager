@@ -12,7 +12,8 @@ import {
   Vehicle,
 } from '../types/data';
 import { User } from '../types/user';
-import { legacyToWorkflow, workflowProgressPct } from '../constants/orderStatus';
+import { TRIP_BY_WORKFLOW, legacyToWorkflow, workflowProgressPct } from '../constants/orderStatus';
+import { effectiveWorkflowStatus, transition } from './orderTransition';
 import { normalizeDocType } from './documentService';
 
 /**
@@ -80,12 +81,14 @@ export async function loadDriverSnapshot(user: User): Promise<DriverSnapshot> {
 /* Workflow helpers                                                    */
 /* ------------------------------------------------------------------ */
 
-/** Fine-grained workflow label (legacy-safe), mirroring customerService. */
-export function effectiveWorkflowStatus(order: Order): string {
-  if (order.workflowStatus) return order.workflowStatus;
-  if (order.status === 'cancelled') return 'Cancelled';
-  return legacyToWorkflow(order.status);
-}
+/**
+ * Fine-grained workflow label (legacy-safe).
+ *
+ * Re-exported from the single canonical implementation in `orderTransition`
+ * (audit Risk 9) — this used to be duplicated verbatim in two services, which
+ * is how the driver and customer panels came to disagree about an order.
+ */
+export { effectiveWorkflowStatus } from './orderTransition';
 
 /** Canonical timestamp used across statusHistory entries ("YYYY-MM-DD HH:mm"). */
 export function formatTimestamp(date: Date = new Date()): string {
@@ -187,9 +190,12 @@ const TRIP_STATUS_BY_STEP: Record<DriverStep, Trip['status']> = {
 
 /**
  * Advance an order/trip pair to the given driver step.
- * Returns patched records ready for `dataRepository.updateOrder/-Trip`.
- * Every call appends to `statusHistory` so the change shows up live in the
- * customer tracking timeline.
+ *
+ * Deprecated as a patch BUILDER: `advanceOrderStep` now routes through the
+ * canonical `transition()` helper, which derives `status` / `progressPct` /
+ * `Trip.status` from `workflowStatus` in one place (audit Risk 9). This
+ * function is retained only for callers that need the computed values without
+ * performing the write.
  */
 export function buildStepUpdate(
   order: Order,
@@ -231,22 +237,45 @@ export function buildStepUpdate(
   return { order: orderUpdates, trip: tripUpdates };
 }
 
-/** Persist a driver step change for an order (+ its linked trip, when any). */
+/**
+ * Persist a driver step change for an order (+ its linked trip, when any).
+ *
+ * Now routes through the canonical `transition()` helper (audit Risk 9): it
+ * derives `status`, `progressPct` and `Trip.status` from `workflowStatus` in
+ * one place, so a driver "Confirm Delivery" can no longer leave the order
+ * `completed` while its trip stays `in-transit` (defect I4 — which silently
+ * dropped the delivery from `buildEarningsLedger`).
+ */
 export async function advanceOrderStep(
   order: Order,
   step: DriverStepDef
 ): Promise<void> {
-  const trips = await dataRepository.getTrips();
-  const trip = trips.find(t => t.orderId === order.id);
-  const { order: orderUpdates, trip: tripUpdates } = buildStepUpdate(
-    order,
-    trip,
-    step
-  );
-  await dataRepository.updateOrder(order.id, orderUpdates);
-  if (trip && Object.keys(tripUpdates).length > 0) {
-    await dataRepository.updateTrip(trip.id, tripUpdates);
+  const finalWorkflow = step.extraWorkflow ?? step.workflow;
+  const when = new Date();
+
+  // The 'delivered' step emits two canonical events (Delivered, then Completed);
+  // transition() writes the terminal one and we append the intermediate label.
+  const extraOrderPatch: Partial<Order> | undefined = step.extraWorkflow
+    ? {
+        statusHistory: [
+          ...(order.statusHistory ?? []),
+          { status: step.workflow, at: formatTimestamp(when) },
+        ],
+      }
+    : undefined;
+
+  const extraTripPatch: Partial<Trip> = { startedAt: when.toISOString() };
+  if (step.key === 'delivered') {
+    extraTripPatch.completedAt = when.toISOString();
+    extraTripPatch.driverEarnings = tripEarningsFor(order);
   }
+
+  await transition(order, finalWorkflow, {
+    when,
+    extraOrderPatch,
+    extraTripPatch,
+    note: step.description,
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -313,23 +342,24 @@ export async function acceptJob(
   user: User,
   vehicleNumber?: string
 ): Promise<void> {
-  const at = formatTimestamp();
-  const history = order.statusHistory ?? [];
-  const alreadyMarked =
-    history[history.length - 1]?.status === 'Driver Assigned';
-
   await dataRepository.updateOrder(order.id, {
     driverName: user.name,
     vehicleNumber: order.vehicleNumber ?? vehicleNumber,
     jobState: 'accepted',
-    workflowStatus: 'Driver Assigned',
     progressPct: Math.max(
       order.progressPct ?? 0,
       workflowProgressPct('Driver Assigned')
     ),
-    statusHistory: alreadyMarked
-      ? history
-      : [...history, { status: 'Driver Assigned', at }],
+  });
+
+  // Derive `status` (and history) from the workflow via the canonical helper.
+  // This is defect I6: previously only `workflowStatus` was written, so an
+  // accepted order kept `status: 'pending'` and reappeared in
+  // `loadOpenJobPool()` (which filters on the coarse axis), letting a second
+  // driver claim the same job.
+  await transition(order, 'Driver Assigned', {
+    note: `Accepted by ${user.name}`,
+    mirrorTrip: false,
   });
 
   // Ensure a trip record exists so the assignment appears across panels.
@@ -365,7 +395,14 @@ export async function rejectJob(order: Order): Promise<void> {
   });
 }
 
-/** Mirror latest order workflow fields onto its linked trip record. */
+/**
+ * Mirror the order's non-status fields onto its linked trip.
+ *
+ * `Trip.status` is now DERIVED from `workflowStatus` via TRIP_BY_WORKFLOW
+ * (Risk 9) rather than re-derived here from the coarse axis — the old version
+ * only recognised 'In Transit', so a 'Delivered'/'Unloading' order silently
+ * reset its trip back to 'pending'.
+ */
 async function syncTripFromOrder(orderId: string): Promise<void> {
   const [orders, trips] = await Promise.all([
     dataRepository.getOrders(),
@@ -382,12 +419,7 @@ async function syncTripFromOrder(orderId: string): Promise<void> {
     eta: order.eta,
     distanceKm: order.distanceKm,
     progressPct: order.progressPct,
-    status:
-      order.status === 'completed'
-        ? 'completed'
-        : wf === 'In Transit'
-          ? 'in-transit'
-          : 'pending',
+    status: TRIP_BY_WORKFLOW[wf],
     updatedAt: new Date().toISOString(),
   });
 }
