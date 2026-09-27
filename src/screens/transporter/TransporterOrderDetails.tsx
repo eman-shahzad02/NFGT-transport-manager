@@ -279,7 +279,7 @@ const TransporterOrderDetails: React.FC<Props> = ({ route, navigation }) => {
 
         {nextStep && <PrimaryButton title={`${nextStep.label} →`} onPress={() => setStepConfirm(nextStep.label)} disabled={busy} style={s.actionBtn} />}
         {order.status === 'in-transit' && (
-          <TouchableOpacity style={[s.trackBtn, { borderColor: colors.primary }]} onPress={() => navigation.navigate('TransporterTracking' as never)}>
+          <TouchableOpacity style={[s.trackBtn, { borderColor: colors.primary }]} onPress={() => navigation.navigate('TransporterTracking')}>
             <Icon name="tracking" size={16} color={colors.primary} />
             <Text style={[s.trackText, { color: colors.primary }]}>Track Live</Text>
           </TouchableOpacity>

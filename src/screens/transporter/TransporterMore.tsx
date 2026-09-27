@@ -16,7 +16,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
   TransporterStackParamList,
+  TransporterStackRouteName,
   TransporterTabParamList,
+  TransporterTabRouteName,
 } from '../../types/navigation';
 import { loadTransporterSnapshot, TransporterSnapshot } from '../../services/transporterService';
 import { getTransporterType } from '../../services/transporterTypeService';
@@ -32,25 +34,33 @@ type MoreProps = CompositeScreenProps<
   NativeStackScreenProps<TransporterStackParamList>
 >;
 
+/** Root-stack routes a More link can push. */
+type MoreStackRoute = Extract<
+  TransporterStackRouteName,
+  | 'TransporterMyBids'
+  | 'TransporterBookmarks'
+  | 'TransporterDrivers'
+  | 'TransporterEarnings'
+  | 'TransporterTracking'
+  | 'TransporterCompliance'
+  | 'TransporterNotifications'
+  | 'TransporterPayments'
+  | 'TransporterTrips'
+  | 'TransporterProfile'
+  | 'TransporterSettings'
+  | 'TransporterSupport'
+>;
+
+/** Tab routes a More link can switch to. */
+type MoreTabRoute = Extract<TransporterTabRouteName, 'TMyTruck'>;
+
 interface MoreLink {
   key: string;
   label: string;
   sub: string;
   icon: IconName;
-  route:
-    | 'TransporterMyBids'
-    | 'TransporterBookmarks'
-    | 'TransporterDrivers'
-    | 'TransporterEarnings'
-    | 'TransporterTracking'
-    | 'TransporterCompliance'
-    | 'TransporterNotifications'
-    | 'TransporterPayments'
-    | 'TransporterTrips'
-    | 'TransporterProfile'
-    | 'TransporterSettings'
-    | 'TransporterSupport'
-    | 'TMyTruck';
+  /** A stack route pushes a screen; the one tab route switches tab. */
+  route: MoreStackRoute | MoreTabRoute;
 }
 
 /** Sections adapt to the owner type (fleet owners get drivers, individuals get My Truck). */
@@ -301,7 +311,16 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
                     idx > 0 && { borderTopWidth: 1, borderTopColor: colors.border },
                   ]}
                   activeOpacity={0.7}
-                  onPress={() => navigation.navigate(link.route as never)}
+                  onPress={() => {
+                    // The single tab route and the stack routes need separate
+                    // calls: one navigate() cannot take a union spanning two
+                    // navigators without a cast.
+                    if (link.route === 'TMyTruck') {
+                      navigation.navigate('TMyTruck');
+                      return;
+                    }
+                    navigation.navigate(link.route);
+                  }}
                 >
                   <View
                     style={[

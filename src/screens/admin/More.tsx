@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AdminMoreParamList } from '../../types/navigation';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
 import ScreenContainer from '../../components/ui/ScreenContainer';
@@ -9,13 +11,24 @@ import Icon, { IconName } from '../../components/Icon';
 import Logo from '../../components/brand/Logo';
 import { APP_VERSION } from '../../constants/app';
 
+/** Menu entries in the admin More stack, excluding the hub and detail routes. */
+type AdminMoreMenuRoute = Exclude<
+  keyof AdminMoreParamList,
+  'More' | 'OrderDetails'
+>;
+
 const More: React.FC = () => {
   const { colors, isDark, toggleTheme, darkModeEnabled } = useTheme();
   const { logout } = useAuth();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<AdminMoreParamList>>();
   const [logoutVisible, setLogoutVisible] = useState(false);
 
-  const menuItems: { icon: IconName; title: string; subtitle: string; screen: string }[] = [
+  const menuItems: {
+    icon: IconName;
+    title: string;
+    subtitle: string;
+    screen: AdminMoreMenuRoute;
+  }[] = [
     { icon: 'customers-outline', title: 'Customers', subtitle: 'Manage customer accounts', screen: 'Customers' },
     { icon: 'receipt', title: 'Invoices', subtitle: 'Billing and invoices', screen: 'Invoices' },
     { icon: 'expenses', title: 'Expenses', subtitle: 'Track business expenses', screen: 'Expenses' },
@@ -27,8 +40,8 @@ const More: React.FC = () => {
     { icon: 'profile-outline', title: 'Profile', subtitle: 'Account settings', screen: 'Profile' },
   ];
 
-  const handleMenuPress = (screen: string) => {
-    navigation.navigate(screen as never);
+  const handleMenuPress = (screen: AdminMoreMenuRoute) => {
+    navigation.navigate(screen);
   };
 
   return (

@@ -8,10 +8,12 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
+import type { CompositeScreenProps } from '@react-navigation/native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { TransporterStackParamList } from '../../types/navigation';
+import { TransporterStackParamList, TransporterTabParamList } from '../../types/navigation';
 import { Bid, Load } from '../../types/data';
 import {
   bidLoadOf,
@@ -32,9 +34,13 @@ import StatusBadge from '../../components/ui/StatusBadge';
 import { formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
-type BidDetailsProps = NativeStackScreenProps<
-  TransporterStackParamList,
-  'TransporterBidDetails'
+/**
+ * Stack screen that can also jump back to a bottom tab (Orders), so it is
+ * typed as a composite of the root stack and the tab navigator.
+ */
+type BidDetailsProps = CompositeScreenProps<
+  NativeStackScreenProps<TransporterStackParamList, 'TransporterBidDetails'>,
+  BottomTabScreenProps<TransporterTabParamList>
 >;
 
 const STATUS_EXPLANATION: Record<Bid['status'], string> = {
@@ -253,7 +259,7 @@ const TransporterBidDetails: React.FC<BidDetailsProps> = ({ route, navigation })
         {status === 'accepted' && (
           <PrimaryButton
             title="Open Related Orders"
-            onPress={() => navigation.navigate('TOrders' as never)}
+            onPress={() => navigation.navigate('TOrders')}
             style={styles.actionBtn}
           />
         )}

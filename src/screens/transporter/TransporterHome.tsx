@@ -15,7 +15,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
   TransporterStackParamList,
+  TransporterStackRouteName,
   TransporterTabParamList,
+  TransporterTabRouteName,
 } from '../../types/navigation';
 import { Order, Notification } from '../../types/data';
 import {
@@ -54,21 +56,31 @@ type HomeProps = CompositeScreenProps<
   NativeStackScreenProps<TransporterStackParamList, 'TransporterTabs'>
 >;
 
+/** Tab routes a Home quick action can switch to. */
+type QuickActionTabRoute = Extract<
+  TransporterTabRouteName,
+  'TLoads' | 'TOrders' | 'TFleet'
+>;
+
+/** Root-stack routes a Home quick action can push. */
+type QuickActionStackRoute = Extract<
+  TransporterStackRouteName,
+  | 'TransporterMyBids'
+  | 'TransporterBookmarks'
+  | 'TransporterDrivers'
+  | 'TransporterEarnings'
+  | 'TransporterNotifications'
+  | 'TransporterCompliance'
+>;
+
 /** Quick actions rendered 4-per-row, wrapping responsively on any width. */
 const QUICK_ACTIONS: {
   key: string;
   label: string;
   icon: IconName;
-  route:
-    | 'TLoads'
-    | 'TOrders'
-    | 'TFleet'
-    | 'TransporterMyBids'
-    | 'TransporterBookmarks'
-    | 'TransporterDrivers'
-    | 'TransporterEarnings'
-    | 'TransporterNotifications'
-    | 'TransporterCompliance';
+  /** Tab route (switch tab) or root-stack route (push a screen). */
+  route: QuickActionTabRoute | QuickActionStackRoute;
+  /** Set when the action opens a root-stack screen directly. */
   fleetScreen?: 'TransporterTracking';
   /** Shown only for Multiple Fleet (fleet company) owners. */
   fleetOnly?: boolean;
@@ -235,20 +247,28 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
 
   const handleQuickAction = (action: (typeof QUICK_ACTIONS)[number]) => {
     // Individual owners keep their single truck under the "Fleet" tab backed
-    // by TMyTruck; fleet owners use the TFleet tab stack.
+    // by TMyTruck; fleet owners use the TFleet tab.
     if (action.route === 'TFleet' && ownerType === 'individual') {
       navigation.navigate('TMyTruck');
       return;
     }
+    // Tracking is a single root-stack screen, so both owner types reach the
+    // same canonical registration instead of a per-tab duplicate.
     if (action.fleetScreen) {
-      if (ownerType === 'individual') {
-        navigation.navigate(action.fleetScreen);
-      } else {
-        navigation.navigate('TFleet', { screen: action.fleetScreen });
-      }
+      navigation.navigate(action.fleetScreen);
       return;
     }
-    navigation.navigate(action.route as never);
+    // Tab routes and stack routes need separate calls: a single navigate()
+    // cannot accept a union that spans two navigators without a cast.
+    if (
+      action.route === 'TLoads' ||
+      action.route === 'TOrders' ||
+      action.route === 'TFleet'
+    ) {
+      navigation.navigate(action.route);
+      return;
+    }
+    navigation.navigate(action.route);
   };
 
   const handleAdvance = async () => {
@@ -362,9 +382,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
             {stats && stats.runningTrips > 0 && (
               <TouchableOpacity
                 style={[styles.trackBtn, { backgroundColor: colors.accent }]}
-                onPress={() =>
-                  navigation.navigate('TFleet', { screen: 'TransporterTracking' })
-                }
+                onPress={() => navigation.navigate('TransporterTracking')}
               >
                 <Icon name="tracking" size={14} color="#FFFFFF" />
                 <Text style={styles.trackBtnText}>
@@ -911,9 +929,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
                       <TouchableOpacity
                         style={[styles.orderBtnOutline, { borderColor: colors.border }]}
                         onPress={() =>
-                          navigation.navigate('TFleet', {
-                            screen: 'TransporterTracking',
-                          })
+                          navigation.navigate('TransporterTracking')
                         }
                       >
                         <Icon name="tracking" size={13} color={colors.accent} />

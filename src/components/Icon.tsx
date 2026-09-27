@@ -68,6 +68,7 @@ export type IconName =
   | 'support'
   | 'ai'
   | 'admin'
+  | 'company'
   | 'trending-up'
   | 'trending-down'
   | 'check-circle'
@@ -171,6 +172,7 @@ const GLYPHS: Record<IconName, [Family, string]> = {
   support: ['ion', 'headset-outline'],
   ai: ['mci', 'robot'],
   admin: ['mci', 'crown'],
+  company: ['ion', 'business-outline'],
   'trending-up': ['ion', 'trending-up-outline'],
   'trending-down': ['ion', 'trending-down-outline'],
   'check-circle': ['ion', 'checkmark-circle'],
@@ -255,11 +257,24 @@ export interface IconProps {
 const Icon: React.FC<IconProps> = ({ name, size = 22, color, style }) => {
   const { colors } = useTheme();
   const [family, glyph] = resolveGlyph(name);
-  const VectorIcon = family === 'ion' ? Ionicons : MaterialCommunityIcons;
+
+  // Ionicons / MaterialCommunityIcons glyphMap types don't unify across the two
+  // libraries, so each render branch casts to its own component's glyph type;
+  // glyph existence is already checked at runtime by resolveGlyph's fallback.
+  if (family === 'ion') {
+    return (
+      <Ionicons
+        name={glyph as keyof typeof Ionicons.glyphMap}
+        size={size}
+        color={color ?? colors.text}
+        style={style}
+      />
+    );
+  }
 
   return (
-    <VectorIcon
-      name={glyph as never}
+    <MaterialCommunityIcons
+      name={glyph as keyof typeof MaterialCommunityIcons.glyphMap}
       size={size}
       color={color ?? colors.text}
       style={style}

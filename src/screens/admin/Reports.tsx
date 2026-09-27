@@ -19,7 +19,7 @@ import StatCard from '../../components/ui/StatCard';
 import StatusBadge from '../../components/ui/StatusBadge';
 import LoadingState from '../../components/ui/LoadingState';
 import PrimaryButton from '../../components/ui/PrimaryButton';
-import Icon from '../../components/Icon';
+import Icon, { IconName } from '../../components/Icon';
 import FormInput from '../../components/forms/FormInput';
 import {
   Order,
@@ -47,7 +47,7 @@ const PERIODS: { key: PeriodKey; label: string }[] = [
   { key: 'custom', label: 'Custom' },
 ];
 
-const REPORTS: { key: string; label: string; icon: string }[] = [
+const REPORTS: { key: string; label: string; icon: IconName }[] = [
   { key: 'revenue', label: 'Revenue', icon: 'earnings' },
   { key: 'expenses', label: 'Expenses', icon: 'expenses' },
   { key: 'profit', label: 'Profit / Loss', icon: 'trending-up' },
@@ -319,7 +319,7 @@ const Reports: React.FC = () => {
               ]}
               onPress={() => setReport(r.key)}
             >
-              <Icon name={r.icon as never} size={22} color={report === r.key ? '#FFFFFF' : colors.primary} />
+              <Icon name={r.icon} size={22} color={report === r.key ? '#FFFFFF' : colors.primary} />
               <Text style={[styles.reportCellText, { color: report === r.key ? '#FFFFFF' : colors.text }]} numberOfLines={2}>
                 {r.label}
               </Text>

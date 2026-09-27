@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { TransporterFleetParamList } from '../../types/navigation';
+import { TransporterStackParamList } from '../../types/navigation';
 import { Driver } from '../../types/data';
 import { dataRepository } from '../../services/dataRepository';
 import {
@@ -23,7 +23,7 @@ import ConfirmModal from '../../components/ui/ConfirmModal';
 import { ChipGroup } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
-type DriversProps = NativeStackScreenProps<TransporterFleetParamList, 'TransporterDrivers'>;
+type DriversProps = NativeStackScreenProps<TransporterStackParamList, 'TransporterDrivers'>;
 
 const TAB_FILTERS = [
   { key: 'all', label: 'All' },

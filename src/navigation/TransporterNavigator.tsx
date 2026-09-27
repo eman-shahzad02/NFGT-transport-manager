@@ -4,7 +4,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
 import {
-  TransporterFleetParamList, TransporterMyTruckParamList,
   TransporterStackParamList, TransporterTabParamList,
 } from '../types/navigation';
 import { TransporterType } from '../types/user';
@@ -39,8 +38,6 @@ import TransporterSettings from '../screens/transporter/TransporterSettings';
 
 const Tab = createBottomTabNavigator<TransporterTabParamList>();
 const Stack = createNativeStackNavigator<TransporterStackParamList>();
-const FleetStackNav = createNativeStackNavigator<TransporterFleetParamList>();
-const MyTruckStackNav = createNativeStackNavigator<TransporterMyTruckParamList>();
 
 const stackScreenOptions = (colors: { surface: string; text: string; border: string }) => ({
   headerShown: true,
@@ -49,23 +46,6 @@ const stackScreenOptions = (colors: { surface: string; text: string; border: str
   headerTitleStyle: { fontWeight: '700' as const },
   headerShadowVisible: false,
 });
-
-const FleetStack: React.FC = () => (
-  <FleetStackNav.Navigator screenOptions={{ headerShown: false }}>
-    <FleetStackNav.Screen name="TFleet" component={TransporterFleet} />
-    <FleetStackNav.Screen name="TransporterDrivers" component={TransporterDrivers} />
-    <FleetStackNav.Screen name="TransporterDriverDetails" component={TransporterDriverDetails} />
-    <FleetStackNav.Screen name="TransporterTruckDetails" component={TransporterTruckDetails} />
-    <FleetStackNav.Screen name="TransporterTracking" component={TransporterTracking} />
-  </FleetStackNav.Navigator>
-);
-
-const MyTruckStack: React.FC = () => (
-  <MyTruckStackNav.Navigator screenOptions={{ headerShown: false }}>
-    <MyTruckStackNav.Screen name="TMyTruck" component={TransporterMyTruck} />
-    <MyTruckStackNav.Screen name="TransporterTracking" component={TransporterTracking} />
-  </MyTruckStackNav.Navigator>
-);
 
 interface TabsProps { type: TransporterType; }
 
@@ -96,9 +76,9 @@ const TransporterTabs: React.FC<TabsProps> = ({ type }) => {
       <Tab.Screen name="TLoads" component={TransporterLoads} options={{ title: 'Loads', tabBarIcon: icon('loads-outline', 'loads') }} />
       <Tab.Screen name="TOrders" component={TransporterOrders} options={{ title: 'Orders', tabBarIcon: icon('orders-outline', 'orders') }} />
       {type === 'fleet' ? (
-        <Tab.Screen name="TFleet" component={FleetStack} options={{ title: 'Fleet', tabBarIcon: icon('fleet-outline', 'fleet') }} />
+        <Tab.Screen name="TFleet" component={TransporterFleet} options={{ title: 'Fleet', tabBarIcon: icon('fleet-outline', 'fleet') }} />
       ) : (
-        <Tab.Screen name="TMyTruck" component={MyTruckStack} options={{ title: 'Fleet', tabBarIcon: icon('vehicle-outline', 'vehicle') }} />
+        <Tab.Screen name="TMyTruck" component={TransporterMyTruck} options={{ title: 'Fleet', tabBarIcon: icon('vehicle-outline', 'vehicle') }} />
       )}
       <Tab.Screen name="TMore" component={TransporterMore} options={{ title: 'More', tabBarIcon: icon('more-outline', 'more') }} />
     </Tab.Navigator>

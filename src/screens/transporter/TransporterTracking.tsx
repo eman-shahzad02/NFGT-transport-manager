@@ -4,7 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { TransporterFleetParamList } from '../../types/navigation';
+import { TransporterStackParamList } from '../../types/navigation';
 import { Order, Trip } from '../../types/data';
 import {
   loadTransporterSnapshot,
@@ -17,7 +17,7 @@ import { ChipGroup } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
 type TransporterTrackingProps = NativeStackScreenProps<
-  TransporterFleetParamList,
+  TransporterStackParamList,
   'TransporterTracking'
 >;
 

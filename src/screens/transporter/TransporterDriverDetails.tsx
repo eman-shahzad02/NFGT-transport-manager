@@ -102,7 +102,7 @@ const TransporterDriverDetails: React.FC<Props> = ({ route, navigation }) => {
         </View>
 
         {currentTrip && (
-          <TouchableOpacity style={[s.tripBtn, { borderColor: colors.primary }]} onPress={() => navigation.navigate('TransporterTracking' as never)}>
+          <TouchableOpacity style={[s.tripBtn, { borderColor: colors.primary }]} onPress={() => navigation.navigate('TransporterTracking')}>
             <Icon name="tracking" size={16} color={colors.primary} /><Text style={[s.tripText, { color: colors.primary }]}>Track Active Trip</Text>
           </TouchableOpacity>
         )}

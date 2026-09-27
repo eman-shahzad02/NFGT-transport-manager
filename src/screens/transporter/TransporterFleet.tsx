@@ -7,12 +7,12 @@ import {
   Modal,
   TouchableOpacity,
 } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
-  TransporterFleetParamList,
+  TransporterTabParamList,
 } from '../../types/navigation';
 import { Vehicle } from '../../types/data';
 import {
@@ -33,7 +33,7 @@ import PrimaryButton from '../../components/ui/PrimaryButton';
 import { ChipGroup } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader, TruckCard } from './transporterWidgets';
 
-type FleetProps = NativeStackScreenProps<TransporterFleetParamList, 'TFleet'>;
+type FleetProps = BottomTabScreenProps<TransporterTabParamList, 'TFleet'>;
 
 const TAB_FILTERS = [
   { key: 'all', label: 'All' },
@@ -50,7 +50,7 @@ const VEHICLE_TYPES = [
   'Box Truck',
 ];
 
-const TransporterFleet: React.FC<FleetProps> = ({ navigation }) => {
+const TransporterFleet: React.FC<FleetProps> = () => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const [loading, setLoading] = useState(true);

@@ -27,7 +27,11 @@ type Filter = 'all' | QuotationStatus;
 
 const filters: { label: string; value: Filter }[] = [
   { label: 'All', value: 'all' },
-  ...(Object.entries(QUOTATION_STATUS_LABELS) as { label: string; value: QuotationStatus }[]),
+  // QUOTATION_STATUS_LABELS is keyed by status, so Object.entries() yields
+  // [status, label] pairs once the key side is narrowed to QuotationStatus.
+  ...(Object.entries(QUOTATION_STATUS_LABELS) as [QuotationStatus, string][]).map(
+    ([value, label]) => ({ label, value })
+  ),
 ];
 
 const AdminRFQ: React.FC<Props> = ({ navigation }) => {

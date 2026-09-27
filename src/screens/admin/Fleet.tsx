@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AdminFleetParamList } from '../../types/navigation';
 import { dataRepository } from '../../services/dataRepository';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import LoadingState from '../../components/ui/LoadingState';
@@ -9,9 +11,12 @@ import StatCard from '../../components/ui/StatCard';
 import Icon, { IconName } from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
 
+/** Every route inside the admin Fleet stack except the "Fleet" hub itself. */
+type AdminFleetChildRoute = Exclude<keyof AdminFleetParamList, 'Fleet'>;
+
 const Fleet: React.FC = () => {
   const { colors } = useTheme();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<AdminFleetParamList>>();
   const [drivers, setDrivers] = useState<any[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [transporters, setTransporters] = useState<any[]>([]);
@@ -57,7 +62,12 @@ const Fleet: React.FC = () => {
     );
   }
 
-  const actions: { icon: IconName; title: string; subtitle: string; screen: string }[] = [
+  const actions: {
+    icon: IconName;
+    title: string;
+    subtitle: string;
+    screen: AdminFleetChildRoute;
+  }[] = [
     { icon: 'driver', title: 'Manage Drivers', subtitle: 'Add, edit, and manage driver fleet', screen: 'Drivers' },
     { icon: 'vehicle', title: 'Manage Vehicles', subtitle: 'Add, edit, and manage vehicle fleet', screen: 'Vehicles' },
     { icon: 'transporter', title: 'Manage Transporters', subtitle: 'Manage transporter companies', screen: 'Transporters' },
@@ -118,7 +128,7 @@ const Fleet: React.FC = () => {
             <TouchableOpacity
               key={a.screen}
               style={[styles.actionCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
-              onPress={() => navigation.navigate(a.screen as never)}
+              onPress={() => navigation.navigate(a.screen)}
               activeOpacity={0.7}
             >
               <View style={[styles.actionIconWrap, { backgroundColor: `${colors.primary}15` }]}>

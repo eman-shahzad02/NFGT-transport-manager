@@ -148,32 +148,18 @@ export type DriverStackParamList = {
   DriverSupport: undefined;
 };
 
-/** Nested stack living inside the Transporter "Fleet" tab (fleet owners). */
-export type TransporterFleetParamList = {
-  TFleet: undefined;
-  TransporterDrivers: undefined;
-  /** Detail profile for one fleet driver. */
-  TransporterDriverDetails: { driverId: string };
-  /** Detail profile for one fleet truck. */
-  TransporterTruckDetails: { vehicleId: string };
-  TransporterTracking: undefined;
-};
-
-/**
- * Nested stack living inside the Transporter "My Truck" tab (individual
- * owners): single-truck dashboard + tracking for its trips.
- */
-export type TransporterMyTruckParamList = {
-  TMyTruck: undefined;
-  TransporterTracking: undefined;
-};
-
 export type TransporterTabParamList = {
   THome: undefined;
   TLoads: undefined;
   TOrders: undefined;
-  TFleet: NavigatorScreenParams<TransporterFleetParamList> | undefined;
-  TMyTruck: NavigatorScreenParams<TransporterMyTruckParamList> | undefined;
+  /**
+   * Fleet tab. Direct screen (not a nested stack): driver / truck / tracking
+   * screens live once on TransporterStackParamList so they can be reached from
+   * Home, More and the tab itself without duplicating registrations.
+   */
+  TFleet: undefined;
+  /** "My Truck" tab for individual owners; see TFleet. */
+  TMyTruck: undefined;
   TMore: undefined;
 };
 
@@ -216,3 +202,13 @@ export type TransporterStackParamList = {
   /** App settings: notifications, appearance, owner type, logout. */
   TransporterSettings: undefined;
 };
+
+/**
+ * Every bottom-tab route name. Used by screens that dispatch a dynamic tab
+ * route from a data table (e.g. Home quick actions) so the value is checked
+ * against the real param list instead of a bare `string`.
+ */
+export type TransporterTabRouteName = keyof TransporterTabParamList;
+
+/** Every root-stack route name; see {@link TransporterTabRouteName}. */
+export type TransporterStackRouteName = keyof TransporterStackParamList;

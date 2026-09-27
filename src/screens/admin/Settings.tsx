@@ -12,7 +12,7 @@ import {
 import { LOCALE } from '../../constants/locale';
 import { AppSettings, AdminUser, CompanySettings } from '../../types/data';
 import ScreenContainer from '../../components/ui/ScreenContainer';
-import Icon from '../../components/Icon';
+import Icon, { IconName } from '../../components/Icon';
 import FormInput from '../../components/forms/FormInput';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import StatusBadge from '../../components/ui/StatusBadge';
@@ -64,7 +64,7 @@ interface CompanyForm {
   notifyComplaintRaised: boolean;
 }
 
-const SECTIONS: { key: SettingsSection; label: string; icon: string }[] = [
+const SECTIONS: { key: SettingsSection; label: string; icon: IconName }[] = [
   { key: 'preferences', label: 'Preferences', icon: 'settings-outline' },
   { key: 'company', label: 'Company Settings', icon: 'admin' },
   { key: 'users', label: 'Users & Permissions', icon: 'customers' },
@@ -279,14 +279,14 @@ const Settings: React.FC = () => {
   };
 
   const renderRow = (
-    icon: string,
+    icon: IconName,
     title: string,
     subtitle: string,
     right?: React.ReactNode
   ) => (
     <View style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={[styles.iconWrap, { backgroundColor: `${colors.primary}15` }]}>
-        <Icon name={icon as never} size={20} color={colors.primary} />
+        <Icon name={icon} size={20} color={colors.primary} />
       </View>
       <View style={styles.rowContent}>
         <Text style={[styles.rowTitle, { color: colors.text }]}>{title}</Text>

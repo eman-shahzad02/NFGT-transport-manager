@@ -1,10 +1,15 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { CompositeScreenProps } from '@react-navigation/native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { TransporterMyTruckParamList } from '../../types/navigation';
+import {
+  TransporterStackParamList,
+  TransporterTabParamList,
+} from '../../types/navigation';
 import { Document, Vehicle } from '../../types/data';
 import { dataRepository } from '../../services/dataRepository';
 import { loadTransporterSnapshot, TransporterSnapshot, truckOperationalState } from '../../services/transporterService';
@@ -13,7 +18,15 @@ import EmptyState from '../../components/ui/EmptyState';
 import Icon from '../../components/Icon';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
-type Props = BottomTabScreenProps<TransporterMyTruckParamList, 'TMyTruck'>;
+/**
+ * "My Truck" is a bottom tab, but its quick actions open root-stack screens
+ * (bids, earnings, tracking) and sibling tabs (loads), so it is typed as a
+ * composite of both navigators.
+ */
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<TransporterTabParamList, 'TMyTruck'>,
+  NativeStackScreenProps<TransporterStackParamList>
+>;
 
 const InfoRow: React.FC<{ label: string; value: string }> = ({ label, value }) => {
   const { colors } = useTheme();
@@ -83,7 +96,7 @@ const TransporterMyTruck: React.FC<Props> = ({ navigation }) => {
         </View>
 
         {assignedDriver && (
-          <TouchableOpacity style={[s.driverCard, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => navigation.navigate('TransporterTracking' as never)} activeOpacity={0.85}>
+          <TouchableOpacity style={[s.driverCard, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => navigation.navigate('TransporterTracking')} activeOpacity={0.85}>
             <Icon name="driver" size={18} color={colors.primary} />
             <View style={s.driverMain}><Text style={[s.driverName, { color: colors.text }]}>{assignedDriver.name}</Text><Text style={[s.driverMeta, { color: colors.textSecondary }]}>{assignedDriver.phone}</Text></View>
             <Icon name="chevron-right" size={16} color={colors.textMuted} />
@@ -106,16 +119,16 @@ const TransporterMyTruck: React.FC<Props> = ({ navigation }) => {
         <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[s.cardTitle, { color: colors.text }]}>Quick Actions</Text>
           <View style={s.actionGrid}>
-            <TouchableOpacity style={[s.actionTile, { borderColor: colors.border }]} onPress={() => navigation.getParent()?.navigate('TransporterLoads' as never)}>
+            <TouchableOpacity style={[s.actionTile, { borderColor: colors.border }]} onPress={() => navigation.navigate('TLoads')}>
               <Icon name="loads" size={20} color={colors.primary} /><Text style={[s.actionLabel, { color: colors.text }]}>Find Loads</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[s.actionTile, { borderColor: colors.border }]} onPress={() => navigation.getParent()?.navigate('TransporterMyBids' as never)}>
+            <TouchableOpacity style={[s.actionTile, { borderColor: colors.border }]} onPress={() => navigation.navigate('TransporterMyBids')}>
               <Icon name="note" size={20} color={colors.primary} /><Text style={[s.actionLabel, { color: colors.text }]}>My Bids</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[s.actionTile, { borderColor: colors.border }]} onPress={() => navigation.navigate('TransporterTracking' as never)}>
+            <TouchableOpacity style={[s.actionTile, { borderColor: colors.border }]} onPress={() => navigation.navigate('TransporterTracking')}>
               <Icon name="tracking" size={20} color={colors.primary} /><Text style={[s.actionLabel, { color: colors.text }]}>Tracking</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[s.actionTile, { borderColor: colors.border }]} onPress={() => navigation.getParent()?.navigate('TransporterEarnings' as never)}>
+            <TouchableOpacity style={[s.actionTile, { borderColor: colors.border }]} onPress={() => navigation.navigate('TransporterEarnings')}>
               <Icon name="earnings" size={20} color={colors.primary} /><Text style={[s.actionLabel, { color: colors.text }]}>Earnings</Text>
             </TouchableOpacity>
           </View>
