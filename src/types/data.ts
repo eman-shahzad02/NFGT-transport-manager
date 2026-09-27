@@ -309,7 +309,14 @@ export interface Order {
   delivery: string;
   cargo: string;
   quantity: string;
-  amount: string;
+  /**
+   * Agreed order value as a NUMBER (matches `Bid.amount`, `Payment.amount`,
+   * `Invoice.amount`). Never a formatted string and never a range — use
+   * `formatCurrency()` for display. Records written before this field was
+   * normalised may still hold a string; `dataRepository.migrateLegacyAmounts()`
+   * converts them on startup.
+   */
+  amount: number;
   status: 'pending' | 'confirmed' | 'in-transit' | 'completed' | 'cancelled';
   /** --- optional customer-panel extensions (backwards-compatible) --- */
   customerId?: string;

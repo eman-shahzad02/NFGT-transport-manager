@@ -45,6 +45,12 @@ interface QuickAddField {
     | 'phone-pad'
     | 'numbers-and-punctuation';
   required?: boolean;
+  /**
+   * Money field. Any character that cannot belong to a number is stripped as
+   * the user types, and the value is stored as a number — so an order can
+   * never be created with a free-text amount like "AED 5,100" or a range.
+   */
+  numeric?: boolean;
 }
 
 interface QuickAddConfig {
@@ -148,7 +154,14 @@ vehicle: {
       { key: 'delivery', label: 'Destination *', placeholder: 'e.g. Ruwais', required: true },
       { key: 'cargo', label: 'Cargo Description', placeholder: 'e.g. Steel coils' },
       { key: 'quantity', label: 'Quantity', placeholder: 'e.g. 20 tons / 3 trucks' },
-      { key: 'amount', label: `Amount (${LOCALE.currencyCode}) *`, placeholder: 'e.g. 4850', keyboardType: 'number-pad', required: true },
+      {
+        key: 'amount',
+        label: `Amount (${LOCALE.currencyCode}) *`,
+        placeholder: 'e.g. 4850',
+        keyboardType: 'decimal-pad',
+        required: true,
+        numeric: true,
+      },
       { key: 'orderDate', label: 'Order Date', placeholder: 'e.g. 2026-08-30', keyboardType: 'numbers-and-punctuation' },
     ],
     statusOptions: [
@@ -204,10 +217,34 @@ const AdminQuickActionModal: React.FC<AdminQuickActionModalProps> = ({
 
   const trimmed = (key: string) => (form[key] ?? '').trim();
 
+  /**
+   * Keeps only characters that can belong to a decimal number (one leading
+   * minus, digits, one decimal point). Applied on every keystroke for fields
+   * flagged `numeric`, so an operator typing "AED 5,100" ends up with "5100"
+   * rather than a corrupted amount reaching the store.
+   */
+  const sanitizeNumeric = (text: string): string => {
+    const cleaned = text.replace(/[^0-9.]/g, '');
+    const [whole, ...rest] = cleaned.split('.');
+    // Keep only the first decimal point; drop empty trailing parts.
+    const decimal = rest.length ? `.${rest.join('').replace(/\./g, '')}` : '';
+    return `${whole}${decimal}`;
+  };
+
+  /** Numeric form value, already sanitized — returns NaN when unusable. */
+  const numericValue = (key: string): number => Number(sanitizeNumeric(trimmed(key)));
+
   const validate = (): string[] | null => {
     const missing = config.fields.filter(f => f.required && !trimmed(f.key));
     if (missing.length > 0) {
       return missing.map(f => f.label.replace(/\s*\*$/, ''));
+    }
+    // A money field must resolve to a real number, not NaN ("." / "1.2.3").
+    const badNumber = config.fields.find(
+      f => f.numeric && !Number.isFinite(numericValue(f.key))
+    );
+    if (badNumber) {
+      return [badNumber.label.replace(/\s*\*$/, '')];
     }
     return null;
   };
@@ -274,7 +311,7 @@ const AdminQuickActionModal: React.FC<AdminQuickActionModalProps> = ({
           delivery: trimmed('delivery'),
           cargo: trimmed('cargo'),
           quantity: trimmed('quantity'),
-          amount: trimmed('amount'),
+          amount: numericValue('amount'),
           status: (status || 'pending') as 'pending' | 'confirmed',
           paymentStatus: 'pending' as const,
         };
@@ -384,7 +421,10 @@ return (
                 label={field.label}
                 value={form[field.key] ?? ''}
                 onChangeText={text =>
-                  setForm(prev => ({ ...prev, [field.key]: text }))
+                  setForm(prev => ({
+                    ...prev,
+                    [field.key]: field.numeric ? sanitizeNumeric(text) : text,
+                  }))
                 }
                 placeholder={field.placeholder}
                 keyboardType={field.keyboardType}

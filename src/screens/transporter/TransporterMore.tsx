@@ -219,7 +219,7 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
   const pendingEarnings = snapshot
     ? snapshot.orders
         .filter(o => o.status !== 'cancelled' && o.paymentStatus !== 'paid')
-        .reduce((s, o) => s + (Number(o.amount) || 0) * 0.65, 0)
+        .reduce((s, o) => s + o.amount * 0.65, 0)
     : 0;
 
   if (loading || !snapshot) {

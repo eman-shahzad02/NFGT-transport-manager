@@ -9,7 +9,7 @@ import ScreenContainer from '../../components/ui/ScreenContainer';
 import SearchBar from '../../components/ui/SearchBar';
 import ScreenHeader from '../../components/ui/ScreenHeader';
 import StatusChip from '../../components/ui/StatusChip';
-import MoneyText from '../../components/ui/MoneyText';
+import { formatCurrency } from '../../utils/currency';
 import DataCard from '../../components/ui/DataCard';
 import Icon from '../../components/Icon';
 import Fab from '../../components/ui/Fab';
@@ -102,7 +102,7 @@ const Orders: React.FC = () => {
         </View>
         <View style={styles.detailRow}>
           <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Amount:</Text>
-          <MoneyText amount={Number(item.amount)} currency="Rs" size="medium" style={styles.amountText} />
+          <Text style={[styles.detailValue, { color: colors.primary }]}>{formatCurrency(item.amount)}</Text>
         </View>
         <View style={styles.detailRow}>
           <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Status:</Text>
@@ -246,7 +246,7 @@ const Orders: React.FC = () => {
                   <Text style={[styles.detailSectionTitle, { color: colors.text }]}>Financial Information</Text>
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Amount:</Text>
-                    <MoneyText amount={Number(selectedOrder.amount)} currency="Rs" size="medium" style={styles.amountText} />
+                    <Text style={[styles.detailValue, { color: colors.primary }]}>{formatCurrency(selectedOrder.amount)}</Text>
                   </View>
                 </View>
               </ScrollView>
@@ -368,9 +368,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginBottom: 12,
-  },
-  amountText: {
-    fontWeight: '700',
   },
   modalButtons: {
     flexDirection: 'row',

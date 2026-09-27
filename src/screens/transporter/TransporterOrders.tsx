@@ -109,7 +109,7 @@ const TransporterOrders: React.FC<OrdersProps> = ({ navigation }) => {
     });
     list = [...list].sort((a, b) =>
       sort === 'amount'
-        ? Number(b.amount) - Number(a.amount)
+        ? b.amount - a.amount
         : b.id.localeCompare(a.id)
     );
     return list;

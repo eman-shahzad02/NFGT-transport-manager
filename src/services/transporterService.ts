@@ -135,9 +135,10 @@ export async function loadTransporterSnapshot(
 /* Earnings                                                            */
 /* ------------------------------------------------------------------ */
 
+/** `Order.amount` is a number; kept tolerant of pre-migration records. */
 export function orderAmount(order?: Order | null): number {
   const n = Number(order?.amount);
-  return isNaN(n) ? 0 : n;
+  return Number.isFinite(n) ? n : 0;
 }
 
 /** Transporter share of an order value (net of the driver's recorded cut). */

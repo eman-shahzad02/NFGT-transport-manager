@@ -483,7 +483,7 @@ const Invoices: React.FC = () => {
                       <TouchableOpacity
                         key={o.id}
                         style={[styles.suggestChip, { borderColor: colors.border }]}
-                        onPress={() => setCreateForm({ ...createForm, orderId: o.id, amount: String(Number(o.amount)) })}
+                        onPress={() => setCreateForm({ ...createForm, orderId: o.id, amount: String(o.amount) })}
                       >
                         <Text style={[styles.suggestText, { color: colors.primary }]}>{o.id}</Text>
                       </TouchableOpacity>

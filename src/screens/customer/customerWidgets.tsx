@@ -11,6 +11,7 @@ import Logo from '../../components/brand/Logo';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { Load, Order } from '../../types/data';
 import { effectiveWorkflowStatus } from '../../services/customerService';
+import { formatCurrency } from '../../utils/currency';
 
 /* ------------------------------------------------------------------ */
 /* Screen header (brand row shared by every customer tab screen)       */
@@ -304,9 +305,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onTrack, onPress })
 
       <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
         <Text style={[styles.price, { color: colors.primary }]}>
-          {Number(order.amount) > 0
-            ? Number(order.amount).toLocaleString('en-US')
-            : '—'}
+          {order.amount > 0 ? formatCurrency(order.amount) : '—'}
         </Text>
         <View style={styles.footerRight}>
           {(order.paymentStatus ?? 'pending') === 'paid' ? (

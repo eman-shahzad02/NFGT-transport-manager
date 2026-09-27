@@ -128,7 +128,7 @@ const Loads: React.FC = () => {
         orderDate: new Date().toISOString().slice(0, 10),
         cargo: selectedLoad.cargo,
         quantity: String(selectedLoad.trucks ?? 1),
-        amount: String(bid.amount || selectedLoad.minPrice),
+        amount: bid.amount || selectedLoad.minPrice,
         status: 'pending',
         transporterId: bid.transporterId,
         transporterName: transporter?.name ?? bid.transporterName,

@@ -294,7 +294,7 @@ const OrderDetails: React.FC = () => {
       } else if (next === 'Completed') {
         patch.status = 'completed';
         patch.progressPct = 100;
-        const amountNum = Number(order.amount) || 0;
+        const amountNum = order.amount;
         // Guard against duplicate invoice/payment generation (e.g. re-advance).
         const existingInvoice = order.invoiceId
           ? (await dataRepository.getInvoices()).find((i) => i.id === order.invoiceId)
@@ -384,7 +384,7 @@ const OrderDetails: React.FC = () => {
     const patch: Partial<Order> = { status: 'completed', workflowStatus: 'Completed', progressPct: 100 };
     setBusy(true);
     try {
-      const amountNum = Number(order.amount) || 0;
+      const amountNum = order.amount;
       const existingInvoice = order.invoiceId
         ? (await dataRepository.getInvoices()).find((i) => i.id === order.invoiceId)
         : undefined;
@@ -640,7 +640,7 @@ const OrderDetails: React.FC = () => {
           </View>
           <View style={styles.metaRow}>
             <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Amount</Text>
-            <Text style={[styles.metaAmount, { color: colors.primary }]}>{formatCurrency(Number(order.amount))}</Text>
+            <Text style={[styles.metaAmount, { color: colors.primary }]}>{formatCurrency(order.amount)}</Text>
           </View>
           <View style={styles.metaRow}>
             <Text style={[styles.metaLabel, { color: colors.textMuted }]}>Payment</Text>

@@ -80,7 +80,7 @@ export function computeCustomerStats(snapshot: CustomerSnapshot): CustomerStats 
 
   const orderPendingTotal = snapshot.orders
     .filter(o => (o.paymentStatus ?? 'pending') === 'pending')
-    .reduce((sum, o) => sum + (Number(o.amount) || 0), 0);
+    .reduce((sum, o) => sum + o.amount, 0);
 
   const invoicePendingTotal = snapshot.payments
     .filter(p => p.status === 'pending')
@@ -241,7 +241,7 @@ export async function acceptBid(
   if (existing) {
     orderId = existing.id;
     await dataRepository.updateOrder(existing.id, {
-      amount: String(bid.amount),
+      amount: bid.amount,
       transporterId: bid.transporterId,
       transporterName: bid.transporterName,
       status: existing.status === 'pending' ? 'confirmed' : existing.status,
@@ -264,7 +264,7 @@ export async function acceptBid(
       quantity: load.weightTons
         ? `${load.weightTons} tons`
         : `${load.trucks} truck(s)`,
-      amount: String(bid.amount),
+      amount: bid.amount,
       status: 'confirmed',
       paymentStatus: 'pending',
       workflowStatus: 'Vehicle Assigned',

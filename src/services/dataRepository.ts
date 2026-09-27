@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LOCALE } from '../constants/locale';
+import { parseAmount } from '../utils/currency';
 import {
   Vehicle,
   Driver,
@@ -251,6 +252,59 @@ class DataRepository {
     const orders = await this.getOrders();
     const filtered = orders.filter(o => o.id !== id);
     await this.saveOrders(filtered);
+  }
+
+  /**
+   * One-way data migration (audit Risk 5).
+   *
+   * `Order.amount` used to be typed `string`, so records written by older
+   * builds can hold `"AED 5,100"`, `"5100"` or any other free text, while
+   * `Payment.amount` / `Invoice.amount` / `Bid.amount` were always numbers.
+   * This walks the stored orders and rewrites any string `amount` as a number
+   * using the SAME cleanup `formatCurrency` applies (see `parseAmount`), so a
+   * legacy value can never be rendered as `AED 0` or break arithmetic.
+   *
+   * Idempotent: a second run finds nothing to convert. Returns the number of
+   * records converted (and how many were unrecoverable, coerced to 0).
+   */
+  async migrateLegacyAmounts(): Promise<number> {
+    const orders = await this.getData<Record<string, unknown>>(STORAGE_KEYS.orders);
+    if (orders.length === 0) return 0;
+
+    let migrated = 0;
+    let invalid = 0;
+    let changed = false;
+
+    const normalised = orders.map(order => {
+      const raw = order.amount;
+      if (typeof raw === 'number') return order;
+
+      const parsed = parseAmount(raw as string | null | undefined);
+      changed = true;
+      if (Number.isFinite(parsed)) {
+        migrated += 1;
+      } else {
+        // Malformed ("abc", "", null) — keep the record usable but shout about it.
+        invalid += 1;
+        console.warn(
+          `[migrateLegacyAmounts] ${String(order.id ?? 'unknown order')}: unparseable amount ` +
+          `${JSON.stringify(raw)} — set to 0`
+        );
+      }
+      return { ...order, amount: Number.isFinite(parsed) ? parsed : 0 };
+    });
+
+    if (changed) {
+      await this.setData(STORAGE_KEYS.orders, normalised);
+      console.log(
+        `[migrateLegacyAmounts] converted ${migrated} legacy string amount(s) to numbers` +
+        (invalid > 0 ? ` (${invalid} unparseable, set to 0)` : '')
+      );
+    } else {
+      console.log('[migrateLegacyAmounts] no legacy string amounts found — nothing to do');
+    }
+
+    return migrated;
   }
 
   // Recovery request operations
@@ -767,6 +821,10 @@ class DataRepository {
 
   // Initialize with sample data if empty
   async initializeSampleData(): Promise<void> {
+    // Normalise legacy money BEFORE anything seeds or reads orders, so every
+    // record in the store already matches the current `Order` type.
+    await this.migrateLegacyAmounts();
+
     const recoveryRequests = await this.getRecoveryRequests();
     if (recoveryRequests.length === 0) {
       await this.saveRecoveryRequests([
@@ -1749,7 +1807,7 @@ class DataRepository {
           delivery: 'Jebel Ali, Dubai',
           cargo: 'Electronics',
           quantity: '10 Tons',
-          amount: '25500',
+          amount: 25500,
           status: 'completed',
           customerId: 'CU-001',
           driverName: 'Ali Raza',
@@ -1776,7 +1834,7 @@ class DataRepository {
           delivery: 'Mussafah Industrial Area, Abu Dhabi',
           cargo: 'Textiles',
           quantity: '5 Tons',
-          amount: '15500',
+          amount: 15500,
           status: 'in-transit',
           customerId: 'CU-002',
           driverName: 'Usman Khan',
@@ -1805,7 +1863,7 @@ class DataRepository {
           delivery: 'Mussafah Industrial Area, Abu Dhabi',
           cargo: 'Industrial Machinery',
           quantity: '8 Tons',
-          amount: '18500',
+          amount: 18500,
           status: 'confirmed',
           customerId: 'CU-001',
           driverName: 'Ali Raza',
@@ -1831,7 +1889,7 @@ class DataRepository {
           delivery: 'Mussafah Industrial Area, Abu Dhabi',
           cargo: 'FMCG - Palletized Goods',
           quantity: '9 Tons',
-          amount: '17000',
+          amount: 17000,
           status: 'completed',
           customerId: 'CU-002',
           driverName: 'Usman Khan',

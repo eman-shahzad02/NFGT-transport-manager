@@ -486,7 +486,7 @@ export async function convertToOrder(quotationId: string): Promise<ConvertQuotat
       quotation.companyName ?? quotation.customerName
     }`,
     quantity: `${quotation.lineItems?.length ?? 0} line item(s)`,
-    amount: String(quotation.totalAmount ?? quotation.subtotal ?? 0),
+    amount: quotation.totalAmount ?? quotation.subtotal ?? 0,
     status: 'confirmed',
     paymentStatus: 'pending',
     workflowStatus: 'Order Created',

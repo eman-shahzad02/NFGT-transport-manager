@@ -478,7 +478,7 @@ export interface EarningsEntry {
 
 export function tripEarningsFor(order: Order): number {
   const amount = Number(order.amount);
-  if (isNaN(amount)) return 0;
+  if (!Number.isFinite(amount)) return 0;
   return Math.round(amount * DRIVER_EARNINGS_SHARE);
 }
 

@@ -461,7 +461,7 @@ const DriverActiveTrip: React.FC<{
           <InfoRow
             iconName="receipt"
             label="Order Value"
-            value={`${formatCurrency(Number(order.amount))}`}
+            value={formatCurrency(order.amount)}
             valueColor={colors.primary}
           />
         </View>
