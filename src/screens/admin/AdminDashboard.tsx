@@ -1,12 +1,12 @@
 import React, { useCallback, useState } from 'react';
 import { formatCurrency } from '../../utils/currency';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Dimensions, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Dimensions, Platform, RefreshControl } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { TypeScale } from '../../theme/theme';
+import { Layout, TypeScale } from '../../theme/theme';
 import { dataRepository } from '../../services/dataRepository';
 import { aiSuggestionService } from '../../services/aiSuggestions';
 import StatCard from '../../components/ui/StatCard';
@@ -584,7 +584,15 @@ const styles = StyleSheet.create({
   logoutButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
   quickActionsGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 8 },
   quickActionButton: {
-    width: (Dimensions.get('window').width - 48) / 2,
+    // Clamp to the centred web column (480px) instead of the browser width.
+    // The web AppShell column includes 2x1px side borders, so its inner grid
+    // is 478px — subtract those 2px on web so exactly two tiles fit per row.
+    // Native phones are unchanged: ((w - 48) / 2) exactly as before.
+    width:
+      (Math.min(Dimensions.get('window').width, Layout.contentMaxWidth) -
+        (Platform.OS === 'web' ? 2 : 0) -
+        48) /
+      2,
     margin: 8,
     padding: 16,
     borderRadius: 12,

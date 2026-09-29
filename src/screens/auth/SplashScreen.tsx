@@ -7,6 +7,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { Layout } from '../../theme/theme';
 import { BrandLogo } from '../../components/brand/Logo';
 import Icon from '../../components/Icon';
 import {
@@ -14,7 +15,10 @@ import {
   COMPANY_TAGLINE,
 } from '../../constants/branding';
 
-const { width, height } = Dimensions.get('window');
+const { width: rawWidth, height } = Dimensions.get('window');
+// Clamp to the centred app column on web (same pattern as QuickActionTile) so
+// the progress bar never renders wider than `Layout.contentMaxWidth`.
+const width = Math.min(rawWidth, Layout.contentMaxWidth);
 
 /**
  * In-app splash screen shown while auth is restoring AND for a minimum of

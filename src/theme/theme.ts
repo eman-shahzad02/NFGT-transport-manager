@@ -1,6 +1,6 @@
-import { StyleSheet, Dimensions as RNDimensions } from 'react-native';
+import { StyleSheet, Dimensions as RNDimensions, Platform, useWindowDimensions } from 'react-native';
 
-const { width, height } = RNDimensions.get('window');
+const rawWindow = RNDimensions.get('window');
 
 // Color Palette - NFGT brand system derived from official logo
 // Primary: reddish-brown (clock tower) | Secondary: dark brown/grey (text/elements)
@@ -263,12 +263,41 @@ export const Shadows = {
 };
 
 // Screen Dimensions
+// On WEB `RNDimensions.get('window').width` is the full browser viewport
+// (e.g. 1512px), while `AppShell` renders the app inside a centred column
+// capped at `Layout.contentMaxWidth` (480px). Clamp so this reports the width
+// components actually lay out against. Native is untouched (phone widths are
+// always <= 480).
+const appWidth =
+  Platform.OS === 'web'
+    ? Math.min(rawWindow.width, Layout.contentMaxWidth)
+    : rawWindow.width;
+
 export const ScreenDimensions = {
-  width,
-  height,
-  isSmallDevice: width < 375,
-  isMediumDevice: width >= 375 && width < 768,
-  isLargeDevice: width >= 768,
+  width: appWidth,
+  height: rawWindow.height,
+  isSmallDevice: appWidth < 375,
+  isMediumDevice: appWidth >= 375 && appWidth < 768,
+  isLargeDevice: appWidth >= 768,
+};
+
+/**
+ * Reactive counterpart to `ScreenDimensions` for components that must respond
+ * to rotation/resize. Like `ScreenDimensions`, `width` is clamped to the
+ * centred app column on web.
+ */
+export const useAppDimensions = () => {
+  const { width, height, scale, fontScale } = useWindowDimensions();
+  const w = Platform.OS === 'web' ? Math.min(width, Layout.contentMaxWidth) : width;
+  return {
+    width: w,
+    height,
+    scale,
+    fontScale,
+    isSmallDevice: w < 375,
+    isMediumDevice: w >= 375 && w < 768,
+    isLargeDevice: w >= 768,
+  };
 };
 
 // Animation durations
