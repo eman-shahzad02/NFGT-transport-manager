@@ -47,17 +47,36 @@ const SplashScreen: React.FC = () => {
    * on web (the AppShell column is 480px wide there) so the progress bar never
    * renders wider than the column.
    *
-   * `height` is deliberately NOT used for layout - see the `topGradient` /
-   * `skyline` styles. The old code read `Dimensions.get('window').height` once
-   * at module load, so every height-derived value froze at the boot size:
-   * with a 682px window the gradient measured 150px, and after a real browser
-   * resize to 390px it was STILL 150px instead of 0.22 * 390 = 85.8px.
-   * Percentages resolve against the live column height, so they cannot go
-   * stale. Clamping `height` to `Layout.contentMaxWidth` would be wrong too -
-   * that is a *width* token, and the column is `flex: 1` so its height tracks
-   * the viewport, not the 480px width.
+   * `height` is the live window height. It MUST come from this hook rather than
+   * a module-load `Dimensions.get('window')`: the old code read that once, so
+   * every height-derived value froze at the boot size. With a 682px window the
+   * gradient measured 150px, and after a real browser resize to 390px it was
+   * STILL 150px instead of 0.22 * 390 = 85.8px.
+   *
+   * Note `width` is clamped to `Layout.contentMaxWidth` on web (the AppShell
+   * column is 480px wide there) but `height` is NOT clamped to that token - it
+   * is a *width* token, and the column is `flex: 1` so its height tracks the
+   * viewport.
    */
-  const { width } = useAppDimensions();
+  const { width, height } = useAppDimensions();
+
+  /**
+   * Vertical rhythm. Previously `container` used `justifyContent: 'center'`, so
+   * the logo block's screen position was a function of viewport height: the same
+   * content was centred in 390px on a phone and in 682px on a desktop window,
+   * and it drifted again on every resize. Anchoring to the top with a
+   * height-derived pad makes the position predictable, and the two gaps scale
+   * with the viewport so the block keeps its proportions instead of crowding on
+   * short screens or floating on tall ones.
+   *
+   * The clamps matter: without them a 1400px-tall window would push the logo
+   * past the skyline, and a 400px-tall one would crush the gaps to nothing.
+   */
+  const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
+  const contentTop = clamp(height * 0.19, 96, 220);
+  const logoGap = clamp(height * 0.07, 32, 80);
+  const companyGap = clamp(height * 0.018, 10, 24);
+
   const [fadeAnim] = useState(new Animated.Value(0));
   const [scaleAnim] = useState(new Animated.Value(0.8));
   const [loadingProgress, setLoadingProgress] = useState(0);
@@ -95,7 +114,12 @@ const SplashScreen: React.FC = () => {
   }, []);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.background, paddingTop: contentTop },
+      ]}
+    >
       {/* Soft fade at the top of the warm background (stacked bands, see
           GRADIENT_BANDS) instead of one hard-edged block */}
       <View style={styles.gradientZone} pointerEvents="none">
@@ -136,7 +160,7 @@ const SplashScreen: React.FC = () => {
       >
         {/* Large centred logo-full.png (~60% width, capped at 280px),
             lifted off the beige by a soft surface-coloured glow disc */}
-        <View style={styles.logoSection}>
+        <View style={[styles.logoSection, { marginBottom: logoGap }]}>
           <View
             pointerEvents="none"
             style={[styles.logoGlow, { backgroundColor: colors.surface }]}
@@ -145,7 +169,7 @@ const SplashScreen: React.FC = () => {
         </View>
 
         {/* Full company name - two lines, bold dark brown */}
-        <View style={styles.companySection}>
+        <View style={[styles.companySection, { marginBottom: companyGap }]}>
           {COMPANY_FULL_NAME_LINES.map((line, idx) => (
             <Text
               key={idx}
@@ -183,7 +207,10 @@ const SplashScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    // 'flex-start' + an inline `paddingTop` (height-derived, see render)
+    // anchors the content to a predictable band. It was 'center', which made
+    // the logo's screen position a function of viewport height.
+    justifyContent: 'flex-start',
     alignItems: 'center',
   },
   gradientZone: {
@@ -215,7 +242,7 @@ const styles = StyleSheet.create({
   logoSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 48,
+    // marginBottom is height-derived and supplied inline (see render)
   },
   logoGlow: {
     position: 'absolute',
@@ -226,7 +253,7 @@ const styles = StyleSheet.create({
   },
   companySection: {
     alignItems: 'center',
-    marginBottom: 12,
+    // marginBottom is height-derived and supplied inline (see render)
   },
   companyName: {
     fontSize: 17,
@@ -260,9 +287,9 @@ const styles = StyleSheet.create({
     // width is supplied inline from `useAppDimensions()` (see render)
     // 4px (was 3) so the bar has real presence at a glance.
     height: 4,
-    // Was rgba(139, 90, 43, 0.1), which composited to rgb(232.6, 219.6, 205)
-    // over the splash background - only 1.136:1 contrast, i.e. invisible.
-    backgroundColor: 'rgba(139, 90, 43, 0.28)',
+    // 0.1 -> 0.28 -> 0.4. At 0.1 the track composited to rgb(232.6, 219.6, 205)
+    // over the splash background, only 1.136:1 contrast (effectively invisible).
+    backgroundColor: 'rgba(139, 90, 43, 0.4)',
     borderRadius: 2,
     overflow: 'hidden',
   },
