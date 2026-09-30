@@ -60,6 +60,14 @@ export const COMPANY_LOGO: ImageSourcePropType = require('../../assets/branding/
 export const COMPANY_LOGO_MARK: ImageSourcePropType = require('../../assets/branding/logo-mark.png');
 
 /**
+ * Wide city-skyline silhouette (clock tower + low buildings + a truck), used as
+ * the faint watermark along the bottom of the splash screen. Transparent PNG,
+ * 1360x440 (aspect 3.091), already rendered in a very pale mauve - so it only
+ * needs a modest opacity multiplier, unlike the old hand-drawn placeholder.
+ */
+export const COMPANY_SKYLINE: ImageSourcePropType = require('../../assets/branding/splash-skyline.png');
+
+/**
  * Optional hero artwork for the Customer / Driver home banners.
  * NOTE: `assets/branding/hero-truck.jpg` is NOT present in the repository yet.
  * `HERO_ARTWORK` stays undefined until the file is added; `HeroBanner` then

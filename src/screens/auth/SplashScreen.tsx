@@ -4,21 +4,16 @@ import {
   Text,
   StyleSheet,
   Animated,
-  Dimensions,
+  Image,
 } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
-import { Layout } from '../../theme/theme';
+import { useAppDimensions } from '../../theme/theme';
 import { BrandLogo } from '../../components/brand/Logo';
-import Icon from '../../components/Icon';
 import {
   COMPANY_FULL_NAME_LINES,
+  COMPANY_SKYLINE,
   COMPANY_TAGLINE,
 } from '../../constants/branding';
-
-const { width: rawWidth, height } = Dimensions.get('window');
-// Clamp to the centred app column on web (same pattern as QuickActionTile) so
-// the progress bar never renders wider than `Layout.contentMaxWidth`.
-const width = Math.min(rawWidth, Layout.contentMaxWidth);
 
 /**
  * In-app splash screen shown while auth is restoring AND for a minimum of
@@ -28,14 +23,31 @@ const width = Math.min(rawWidth, Layout.contentMaxWidth);
  *
  * Layout (per reference design):
  *   - warm beige #F3EADF, subtle lighter gradient at top
- *   - large centred logo-full.png (~60% width, max 280px)
+ *   - large centred logo-full.png (~60% width, max 280px) on a soft glow disc
  *   - FULL company name in bold dark brown, two lines
  *   - tagline "LOGISTICS & CAR RECOVERY" in small taupe uppercase, letter-spaced
- *   - faint city/truck watermark at bottom (placeholder - asset missing)
+ *   - faint city-skyline watermark (splash-skyline.png) across the bottom
  *   - thin brown animated progress bar near the bottom
  */
 const SplashScreen: React.FC = () => {
   const { colors } = useTheme();
+  /**
+   * `useAppDimensions()` wraps `useWindowDimensions()`, so this re-reads on
+   * every resize / rotation, and it clamps `width` to `Layout.contentMaxWidth`
+   * on web (the AppShell column is 480px wide there) so the progress bar never
+   * renders wider than the column.
+   *
+   * `height` is deliberately NOT used for layout - see the `topGradient` /
+   * `skyline` styles. The old code read `Dimensions.get('window').height` once
+   * at module load, so every height-derived value froze at the boot size:
+   * with a 682px window the gradient measured 150px, and after a real browser
+   * resize to 390px it was STILL 150px instead of 0.22 * 390 = 85.8px.
+   * Percentages resolve against the live column height, so they cannot go
+   * stale. Clamping `height` to `Layout.contentMaxWidth` would be wrong too -
+   * that is a *width* token, and the column is `flex: 1` so its height tracks
+   * the viewport, not the 480px width.
+   */
+  const { width } = useAppDimensions();
   const [fadeAnim] = useState(new Animated.Value(0));
   const [scaleAnim] = useState(new Animated.Value(0.8));
   const [loadingProgress, setLoadingProgress] = useState(0);
@@ -74,23 +86,14 @@ const SplashScreen: React.FC = () => {
       {/* Subtle lighter gradient at the top of the warm background */}
       <View style={[styles.topGradient, { backgroundColor: colors.chrome }]} />
 
-      {/* Faint city + truck watermark at the bottom (placeholder - asset missing) */}
-      <View style={styles.watermark}>
-        <View style={styles.watermarkRow}>
-          {[...Array(5)].map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.watermarkBuilding,
-                { opacity: 0.05, backgroundColor: colors.primaryDark },
-              ]}
-            />
-          ))}
-          <Icon name="vehicle" size={32} color={colors.primary} style={{ opacity: 0.04, marginHorizontal: 10 }} />
-          <Icon name="vehicle" size={24} color={colors.primary} style={{ opacity: 0.03, marginHorizontal: 10 }} />
-          <Icon name="vehicle" size={28} color={colors.primary} style={{ opacity: 0.04, marginHorizontal: 10 }} />
-        </View>
-      </View>
+      {/* Faint city skyline watermark across the bottom (splash-skyline.png) */}
+      <Image
+        source={COMPANY_SKYLINE}
+        style={[styles.skyline, { opacity: 0.55 }]}
+        resizeMode="contain"
+        accessibilityRole="image"
+        accessibilityLabel=""
+      />
 
       {/* Main content */}
       <Animated.View
@@ -102,8 +105,13 @@ const SplashScreen: React.FC = () => {
           },
         ]}
       >
-        {/* Large centred logo-full.png (~60% width, capped at 280px) */}
+        {/* Large centred logo-full.png (~60% width, capped at 280px),
+            lifted off the beige by a soft surface-coloured glow disc */}
         <View style={styles.logoSection}>
+          <View
+            pointerEvents="none"
+            style={[styles.logoGlow, { backgroundColor: colors.surface }]}
+          />
           <BrandLogo size="splash" showWordmark={false} variant="full" />
         </View>
 
@@ -126,7 +134,7 @@ const SplashScreen: React.FC = () => {
 
         {/* Thin brown animated progress bar near the bottom */}
         <View style={styles.progressSection}>
-          <View style={styles.progressBar}>
+          <View style={[styles.progressBar, { width: width * 0.52 }]}>
             <Animated.View
               style={[
                 styles.progressFill,
@@ -154,29 +162,34 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: height * 0.22,
+    // Percentages (not `height * 0.22` px) so this tracks the real column height
+    // on every resize / rotation. Measured: 682px window -> 150px (22.0%),
+    // 390px window -> 85.8px (22.0%). A px value taken from the boot-time
+    // `Dimensions.get('window')` stayed frozen at 150px in both cases.
+    height: '22%',
     opacity: 0.5,
   },
-  watermark: {
+  skyline: {
     position: 'absolute',
-    bottom: height * 0.08,
     left: 0,
     right: 0,
-    alignItems: 'center',
-  },
-  watermarkRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 2,
-  },
-  watermarkBuilding: {
-    width: 6,
-    height: 14,
-    borderRadius: 1,
+    // 1360x440 artwork scaled to the full column width; 22% keeps the 3.09:1
+    // artwork uncropped and sits just above the bottom edge.
+    width: '100%',
+    height: '22%',
+    bottom: '4%',
   },
   logoSection: {
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 48,
+  },
+  logoGlow: {
+    position: 'absolute',
+    width: 250,
+    height: 250,
+    borderRadius: 125,
+    opacity: 0.6,
   },
   companySection: {
     alignItems: 'center',
@@ -207,7 +220,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   progressBar: {
-    width: width * 0.52,
+    // width is supplied inline from `useAppDimensions()` (see render)
     height: 3,
     backgroundColor: 'rgba(139, 90, 43, 0.1)',
     borderRadius: 2,
