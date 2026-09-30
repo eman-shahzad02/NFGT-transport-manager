@@ -16,6 +16,16 @@ import {
 } from '../../constants/branding';
 
 /**
+ * Approximate a top-down fade from `colors.chrome` to the splash background.
+ *
+ * `expo-linear-gradient` is NOT a dependency, so a true gradient is not
+ * available; these stacked bands approximate one. Each band is a flat fill at
+ * a decreasing alpha, giving a stepped ramp instead of the single hard-edged
+ * block the old one-band version produced.
+ */
+const GRADIENT_BANDS = [0.5, 0.34, 0.2, 0.09] as const;
+
+/**
  * In-app splash screen shown while auth is restoring AND for a minimum of
  * ~2 seconds (enforced by AppNavigator). The native splash in app.json hands
  * off to this screen seamlessly: same warm beige background, same centred
@@ -67,24 +77,43 @@ const SplashScreen: React.FC = () => {
       }),
     ]).start();
 
-    // Loading bar animates to 100% over ~2 seconds.
+    // Loading bar animates to 100% over ~1.2s.
+    //
+    // Time-based rather than "prev + 5 every 50ms": the tick counter was
+    // advancing far slower than intended (measured: only ~10% filled after
+    // 1.4s), so the bar read as permanently empty. Deriving the percentage
+    // from elapsed time makes the sweep correct whenever a tick lands.
+    const start = Date.now();
+    const DURATION_MS = 1200;
     const interval = setInterval(() => {
-      setLoadingProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          return 100;
-        }
-        return prev + 5;
-      });
-    }, 50);
+      const pct = Math.min(100, ((Date.now() - start) / DURATION_MS) * 100);
+      setLoadingProgress(pct);
+      if (pct >= 100) clearInterval(interval);
+    }, 60);
 
     return () => clearInterval(interval);
   }, []);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Subtle lighter gradient at the top of the warm background */}
-      <View style={[styles.topGradient, { backgroundColor: colors.chrome }]} />
+      {/* Soft fade at the top of the warm background (stacked bands, see
+          GRADIENT_BANDS) instead of one hard-edged block */}
+      <View style={styles.gradientZone} pointerEvents="none">
+        {GRADIENT_BANDS.map((bandOpacity, i) => (
+          <View
+            key={i}
+            style={[
+              styles.gradientBand,
+              {
+                height: `${100 / GRADIENT_BANDS.length}%`,
+                top: `${(i * 100) / GRADIENT_BANDS.length}%`,
+                backgroundColor: colors.chrome,
+                opacity: bandOpacity,
+              },
+            ]}
+          />
+        ))}
+      </View>
 
       {/* Faint city skyline watermark across the bottom (splash-skyline.png) */}
       <Image
@@ -157,17 +186,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  topGradient: {
+  gradientZone: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    // Percentages (not `height * 0.22` px) so this tracks the real column height
-    // on every resize / rotation. Measured: 682px window -> 150px (22.0%),
-    // 390px window -> 85.8px (22.0%). A px value taken from the boot-time
-    // `Dimensions.get('window')` stayed frozen at 150px in both cases.
+    // Percentages (not `height * 0.22` px) so this tracks the real column
+    // height on every resize / rotation. Measured: 682px window -> 150px
+    // (22.0%), 390px window -> 85.8px (22.0%). A px value read once from the
+    // boot-time `Dimensions.get('window')` stayed frozen at 150px in both.
     height: '22%',
-    opacity: 0.5,
+  },
+  gradientBand: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
   },
   skyline: {
     position: 'absolute',
@@ -209,10 +242,14 @@ const styles = StyleSheet.create({
   },
   progressSection: {
     position: 'absolute',
-    bottom: 80,
+    // Sits ABOVE the skyline watermark, which starts at 22% from the bottom
+    // plus its 4% offset. Measured 0px overlap / ~68px of clear space between
+    // this bar and the artwork at a 682px window.
+    bottom: '30%',
     left: 0,
     right: 0,
     alignItems: 'center',
+    zIndex: 2,
   },
   content: {
     width: '100%',
@@ -221,8 +258,11 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     // width is supplied inline from `useAppDimensions()` (see render)
-    height: 3,
-    backgroundColor: 'rgba(139, 90, 43, 0.1)',
+    // 4px (was 3) so the bar has real presence at a glance.
+    height: 4,
+    // Was rgba(139, 90, 43, 0.1), which composited to rgb(232.6, 219.6, 205)
+    // over the splash background - only 1.136:1 contrast, i.e. invisible.
+    backgroundColor: 'rgba(139, 90, 43, 0.28)',
     borderRadius: 2,
     overflow: 'hidden',
   },
