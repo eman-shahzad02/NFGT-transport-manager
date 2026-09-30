@@ -73,7 +73,28 @@ const SplashScreen: React.FC = () => {
    * past the skyline, and a 400px-tall one would crush the gaps to nothing.
    */
   const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
-  const contentTop = clamp(height * 0.19, 96, 220);
+
+  // Top-anchor fraction, linearly ramped rather than switched at a threshold.
+  //
+  // A flat 0.19 starves the bottom of the screen on short viewports: at
+  // 390x682 the content block ends at 70.9% of the height and the skyline
+  // starts at 74%, leaving a 21.1px band for a 4px bar - the measured gap was
+  // only 3.4px. Pulling the content up to 0.15 there frees 27.3px.
+  //
+  // The ramp reaches the full 0.19 by 850px, so anchoring on tall windows is
+  // unchanged (950px tall still resolves to exactly 0.19 -> 180.5px). A plain
+  // `height < 750 ? 0.15 : 0.19` would also fit, but it puts a visible jump in
+  // the layout right at 750px; interpolating keeps it continuous.
+  const TOP_FRAC_SHORT = 0.15;
+  const TOP_FRAC_TALL = 0.19;
+  const TOP_RAMP_LO = 700;
+  const TOP_RAMP_HI = 850;
+  const topFrac =
+    TOP_FRAC_SHORT +
+    (TOP_FRAC_TALL - TOP_FRAC_SHORT) *
+      clamp((height - TOP_RAMP_LO) / (TOP_RAMP_HI - TOP_RAMP_LO), 0, 1);
+
+  const contentTop = clamp(height * topFrac, 96, 220);
   const logoGap = clamp(height * 0.07, 32, 80);
   const companyGap = clamp(height * 0.018, 10, 24);
 
