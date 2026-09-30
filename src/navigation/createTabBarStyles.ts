@@ -27,7 +27,14 @@ interface TabBarInsets {
  */
 export const createTabBarStyles = (colors: TabBarColors, insets: TabBarInsets) => ({
   tabBarStyle: {
-    backgroundColor: colors.chrome ?? colors.surface,
+    // Web uses the ivory chrome token so the tab bar matches AppHeader, which
+    // already paints itself with `colors.chrome`. Native is deliberately NOT
+    // switched over: it has always used `colors.surface` (#FBF7F1) and stays
+    // byte-identical here - chrome (#FCF9F4) on native is opt-in, not silent.
+    backgroundColor:
+      Platform.OS === 'web'
+        ? colors.chrome ?? colors.surface
+        : colors.surface,
     borderTopColor: colors.border,
     borderTopWidth: 1,
     // The bar has to cover its own contents:
