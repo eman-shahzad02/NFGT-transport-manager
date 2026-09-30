@@ -184,20 +184,29 @@ const SplashScreen: React.FC = () => {
         <Text style={[styles.tagline, { color: colors.textSecondary }]}>
           {COMPANY_TAGLINE}
         </Text>
+      </Animated.View>
 
-        {/* Thin brown animated progress bar near the bottom */}
-        <View style={styles.progressSection}>
-          <View style={[styles.progressBar, { width: width * 0.52 }]}>
-            <Animated.View
-              style={[
-                styles.progressFill,
-                {
-                  width: `${loadingProgress}%`,
-                  backgroundColor: colors.primary,
-                },
-              ]}
-            />
-          </View>
+      {/* Thin brown animated progress bar.
+          Deliberately a SIBLING of the content block, not a child: as a child it
+          was positioned against the content's own height, so its distance from
+          the logo depended on how tall the content happened to be (measured
+          10.1px at 390x682 but only 12.5px at 1512x950, and it moved again on
+          every resize). Anchored to the container it is a fixed fraction of the
+          viewport instead. `fadeAnim` is kept so it still fades in with the
+          rest, but the intro `scale` is not applied - that pop belongs to the
+          logo, and scaling the bar about the container centre would throw the
+          very spacing this fixes back off. */}
+      <Animated.View style={[styles.progressSection, { opacity: fadeAnim }]}>
+        <View style={[styles.progressBar, { width: width * 0.52 }]}>
+          <Animated.View
+            style={[
+              styles.progressFill,
+              {
+                width: `${loadingProgress}%`,
+                backgroundColor: colors.primary,
+              },
+            ]}
+          />
         </View>
       </Animated.View>
     </View>
@@ -269,10 +278,23 @@ const styles = StyleSheet.create({
   },
   progressSection: {
     position: 'absolute',
-    // Sits ABOVE the skyline watermark, which starts at 22% from the bottom
-    // plus its 4% offset. Measured 0px overlap / ~68px of clear space between
-    // this bar and the artwork at a 682px window.
-    bottom: '30%',
+    // Viewport-anchored: this is a direct child of `container` (which is
+    // `flex: 1`, i.e. full column height), so this percentage is a fraction of
+    // the SCREEN, not of the content block.
+    //
+    // 28% from the bottom puts the bar's lower edge at 72% of the viewport.
+    // A 12% offset was suggested but is not usable: it lands the bar's lower
+    // edge at 88% of the viewport, well past the skyline's top edge at 74%,
+    // so the bar would sit inside the watermark.
+    //
+    // The binding constraint is the top of the band, not the bottom. The
+    // content block's height is driven by WIDTH (the logo is ~72% of the
+    // content width) while the bar is placed by HEIGHT, so on a narrow-tall
+    // phone the block reaches much further down. Measured content bottoms:
+    // 70.9% at 390x682 but only 63.6% at 1512x950. At 32% the bar sat INSIDE
+    // the content at 390x682 (overlapping the tagline by 23.8px) while sitting
+    // 37.9px clear at 1512x950. 28% clears both.
+    bottom: '28%',
     left: 0,
     right: 0,
     alignItems: 'center',
