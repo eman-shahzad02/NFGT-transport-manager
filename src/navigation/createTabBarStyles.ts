@@ -30,7 +30,16 @@ export const createTabBarStyles = (colors: TabBarColors, insets: TabBarInsets) =
     backgroundColor: colors.chrome ?? colors.surface,
     borderTopColor: colors.border,
     borderTopWidth: 1,
-    height: 62 + insets.bottom,
+    // The bar has to cover its own contents:
+    //   1px border + 6 padTop + (5 tab-pad + 28 icon slot + ~14.7px label line)
+    //   + 8 padBottom  =  ~67.7px
+    // On native the `+ insets.bottom` term (24-34px) covers that slack. On web
+    // `useSafeAreaInsets().bottom` is 0 (no home indicator), so the 62px base
+    // alone was ~5px short — and because the icon is `flex-shrink: 0` while the
+    // label is the only shrinkable child, the label silently absorbed the
+    // deficit and rendered inside a 9px box with `overflow: hidden`, slicing
+    // ~6px off every label. 68 gives the content box the slack it needs.
+    height: (Platform.OS === 'web' ? 68 : 62) + insets.bottom,
     // Keep a floor so labels never touch the screen edge on devices
     // without a gesture bar (mirrors the previous per-navigator logic).
     paddingBottom: Math.max(insets.bottom, 8),

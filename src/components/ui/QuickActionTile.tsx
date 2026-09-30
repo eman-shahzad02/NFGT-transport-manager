@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Dimensions,
   DimensionValue,
+  Platform,
   StyleProp,
   StyleSheet,
   Text,
@@ -75,7 +76,13 @@ export const QuickActionGrid: React.FC<{
 }> = ({ actions, columns = 3, gap = 12, style }) => {
   // Match the centred web column so tiles never overflow it.
   const columnWidth = Math.min(Dimensions.get('window').width, Layout.contentMaxWidth);
-  const available = columnWidth - Layout.screenPadding * 2;
+  // On web `AppShell` draws 1px side borders on the centred column, so its
+  // inner grid is 2px narrower than `contentMaxWidth`. Without this allowance
+  // 3 columns land on a 0.33px overflow and the row wraps to 2. Native phones
+  // have no such borders, so their maths is unchanged.
+  const borderAllowance = Platform.OS === 'web' ? 2 : 0;
+  const available =
+    columnWidth - borderAllowance - Layout.screenPadding * 2;
   const tileWidth = Math.floor((available - gap * (columns - 1)) / columns);
 
   return (

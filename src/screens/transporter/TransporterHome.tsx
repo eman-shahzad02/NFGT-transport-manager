@@ -5,6 +5,8 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Dimensions,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { CompositeScreenProps } from '@react-navigation/native';
@@ -48,6 +50,7 @@ import { timeAgo } from '../../components/ui/ActivityFeed';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { effectiveWorkflowStatus } from '../../services/driverService';
 import { formatMoney } from '../driver/driverWidgets';
+import { Layout } from '../../theme/theme';
 import Logo from '../../components/brand/Logo';
 import { SCREEN_WIDTH } from './transporterWidgets';
 
@@ -1153,9 +1156,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   quickItem: {
-    width: '24%',
+    // Fixed width so all tiles stay identical and a partial last row stays
+    // left-aligned. The previous `width: '24%' + flexGrow: 1` relied on
+    // flex-grow to inflate each tile from its 24% base up to fill a 3-wide row,
+    // which also let a lone trailing tile expand to the full grid width.
+    // Clamped to the centred web column like every other grid; the 2px
+    // allowance covers AppShell's 1px side borders on web only, so native
+    // phones keep their exact previous widths.
+    width: Math.floor(
+      (Math.min(Dimensions.get('window').width, Layout.contentMaxWidth) -
+        (Platform.OS === 'web' ? 2 : 0) -
+        Layout.screenPadding * 2 -
+        8 * 2) /
+        3
+    ),
     minWidth: 76,
-    flexGrow: 1,
     borderRadius: 13,
     borderWidth: 1,
     paddingVertical: 12,

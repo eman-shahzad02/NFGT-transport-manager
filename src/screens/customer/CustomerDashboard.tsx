@@ -36,8 +36,9 @@ import LoadingState from '../../components/ui/LoadingState';
 import {
   CustomerScreenHeader,
   SectionHeader,
-  QuickAction,
 } from './customerWidgets';
+import { QuickActionGrid } from '../../components/ui/QuickActionTile';
+import type { QuickAction } from '../../components/ui/QuickActionTile';
 import {
   bidsForCustomerLoads,
   buildRecentActivity,
@@ -199,6 +200,58 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
       )
     : 0;
 
+  /**
+   * Fixed 3-column grid via the shared `QuickActionGrid` (identical tile
+   * widths, left-aligned last row). The previous local grid used `flex: 1` on
+   * each tile, and because `flex: 1` implies `flexBasis: 0` the `flexWrap`
+   * never fired — all 7 tiles collapsed onto one row at ~41px wide, wrapping
+   * labels to ~2 characters per line ("Cr / e..").
+   */
+  const quickActions: QuickAction[] = [
+    {
+      key: 'create',
+      icon: 'add',
+      label: 'Create Load',
+      onPress: () => navigation.navigate('CustomerCreateLoad'),
+    },
+    {
+      key: 'loads',
+      icon: 'loads',
+      label: 'My Loads',
+      onPress: () => navigation.navigate('CustomerLoads'),
+    },
+    {
+      key: 'orders',
+      icon: 'orders',
+      label: 'My Orders',
+      onPress: () => navigation.navigate('CustomerOrders'),
+    },
+    {
+      key: 'track',
+      icon: 'map',
+      label: 'Track Shipment',
+      onPress: () => navigation.navigate('CustomerTracking'),
+    },
+    {
+      key: 'recovery',
+      icon: 'tow-truck',
+      label: 'Car Recovery',
+      onPress: () => navigation.navigate('CustomerRecoveryRequest'),
+    },
+    {
+      key: 'equipment',
+      icon: 'crane',
+      label: 'Equipment Rental',
+      onPress: () => navigation.navigate('CustomerEquipmentCatalog'),
+    },
+    {
+      key: 'rfq',
+      icon: 'quotation',
+      label: 'Request a Quote',
+      onPress: () => navigation.navigate('CustomerRFQRequest'),
+    },
+  ];
+
   return (
     <View style={[styles.flex, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <CustomerScreenHeader
@@ -217,42 +270,8 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {/* Quick actions */}
-        <View style={styles.quickGrid}>
-          <QuickAction
-            iconName="add"
-            label="Create Load"
-            onPress={() => navigation.navigate('CustomerCreateLoad')}
-          />
-          <QuickAction
-            iconName="loads"
-            label="My Loads"
-            onPress={() => navigation.navigate('CustomerLoads')}
-          />
-          <QuickAction
-            iconName="orders"
-            label="My Orders"
-            onPress={() => navigation.navigate('CustomerOrders')}
-          />
-          <QuickAction
-            iconName="map"
-            label="Track Shipment"
-            onPress={() => navigation.navigate('CustomerTracking')}
-          />
-          <QuickAction
-            iconName="tow-truck"
-            label="Car Recovery"
-            onPress={() => navigation.navigate('CustomerRecoveryRequest')}
-          />
-          <QuickAction
-            iconName="crane"
-            label="Equipment Rental"
-            onPress={() => navigation.navigate('CustomerEquipmentCatalog')}
-          />
-          <QuickAction
-            iconName="quotation"
-            label="Request a Quote"
-            onPress={() => navigation.navigate('CustomerRFQRequest')}
-          />
+        <View style={styles.quickSection}>
+          <QuickActionGrid actions={quickActions} columns={3} />
         </View>
 
         {/* Overview stats */}
@@ -464,12 +483,8 @@ const styles = StyleSheet.create({
   scroll: {
     paddingBottom: 32,
   },
-  quickGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  quickSection: {
     marginTop: 20,
-    paddingHorizontal: 16,
-    gap: 12,
   },
   statRow: {
     flexDirection: 'row',

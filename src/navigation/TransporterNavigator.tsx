@@ -65,6 +65,7 @@ const TransporterTabs: React.FC<TabsProps> = ({ type }) => {
           accent: colors.accent,
           background: colors.background,
           surface: colors.surface,
+          chrome: colors.chrome,
           border: colors.border,
           text: colors.text,
           textSecondary: colors.textSecondary,

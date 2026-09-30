@@ -156,46 +156,6 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
 };
 
 /* ------------------------------------------------------------------ */
-/* Quick action tile                                                   */
-/* ------------------------------------------------------------------ */
-
-interface QuickActionProps {
-  iconName: IconName;
-  label: string;
-  onPress: () => void;
-}
-
-export const QuickAction: React.FC<QuickActionProps> = ({
-  iconName,
-  label,
-  onPress,
-}) => {
-  const { colors } = useTheme();
-  return (
-    <TouchableOpacity
-      style={[
-        styles.quickAction,
-        { backgroundColor: colors.surface, borderColor: colors.border },
-      ]}
-      onPress={onPress}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-    >
-      <View style={[styles.quickActionIcon, { backgroundColor: `${colors.accent}1A` }]}>
-        <Icon name={iconName} size={22} color={colors.accent} />
-      </View>
-      <Text
-        style={[styles.quickActionLabel, { color: colors.text }]}
-        numberOfLines={2}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
-  );
-};
-
-/* ------------------------------------------------------------------ */
 /* Route line (origin -> destination)                                  */
 /* ------------------------------------------------------------------ */
 
@@ -589,29 +549,6 @@ const styles = StyleSheet.create({
   sectionAction: {
     fontSize: 14,
     fontWeight: '600',
-  },
-  quickAction: {
-    flex: 1,
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingVertical: 16,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-    marginHorizontal: 6,
-    minHeight: 100,
-  },
-  quickActionIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
-  },
-  quickActionLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-    textAlign: 'center',
   },
   routeLine: {
     marginVertical: 12,
