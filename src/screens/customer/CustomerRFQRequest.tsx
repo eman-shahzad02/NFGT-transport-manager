@@ -26,6 +26,7 @@ import ChipGroup from '../../components/ui/ChipGroup';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import SecondaryButton from '../../components/ui/SecondaryButton';
 import Icon from '../../components/Icon';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type Props = NativeStackScreenProps<CustomerStackParamList, 'CustomerRFQRequest'>;
 
@@ -37,6 +38,10 @@ const serviceOptions = Object.entries(QUOTATION_SERVICE_LABELS).map(([value, lab
 const CustomerRFQRequest: React.FC<Props> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('CustomerTabs', { screen: 'CustomerHome' })
+  );
+
   const [serviceType, setServiceType] = useState<QuotationServiceType>('project_logistics');
   const [scopeDescription, setScopeDescription] = useState('');
   const [siteLocation, setSiteLocation] = useState('');
@@ -97,7 +102,8 @@ const CustomerRFQRequest: React.FC<Props> = ({ navigation }) => {
         subtitle="Project logistics, lifting and relocation"
         icon="quotation"
         showBackButton
-        onBackPress={() => navigation.goBack()}
+        isModal
+        onBackPress={goBack}
         safeAreaTop={false}
       />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

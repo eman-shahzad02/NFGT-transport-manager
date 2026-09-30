@@ -13,11 +13,11 @@ import { formatCurrency } from '../../utils/currency';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import StatusBadge from '../../components/ui/StatusBadge';
 import PrimaryButton from '../../components/ui/PrimaryButton';
-import SecondaryButton from '../../components/ui/SecondaryButton';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingState from '../../components/ui/LoadingState';
 import Icon from '../../components/Icon';
 import { DriverScreenHeader, InfoRow } from './driverWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type Props = NativeStackScreenProps<DriverStackParamList, 'DriverEquipmentJobs'>;
 
@@ -33,6 +33,9 @@ const DriverEquipmentJobs: React.FC<Props> = ({ navigation }) => {
   const [rentals, setRentals] = useState<EquipmentRental[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('DriverTabs', { screen: 'DriverHome' })
+  );
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -79,7 +82,7 @@ const DriverEquipmentJobs: React.FC<Props> = ({ navigation }) => {
 
   return (
     <ScreenContainer scrollable={false}>
-      <DriverScreenHeader title="Equipment Jobs" subtitle="Equipment you operate" rightAction={<SecondaryButton title="Back" onPress={() => navigation.goBack()} variant="ghost" size="small" />} />
+      <DriverScreenHeader title="Equipment Jobs" subtitle="Equipment you operate" showBackButton onBackPress={goBack} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {rentals.length === 0 ? (
           <EmptyState icon="crane" title="No equipment assignments" message="Equipment rentals assigned to you as operator will appear here." />

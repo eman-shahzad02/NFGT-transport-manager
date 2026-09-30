@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -23,12 +24,16 @@ import {
   normalizeDocType,
   resolveDocumentType,
 } from '../../services/documentService';
+import { DriverStackParamList } from '../../types/navigation';
 import { DriverDocument } from '../../types/data';
 import Icon from '../../components/Icon';
 import LoadingState from '../../components/ui/LoadingState';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import EmptyState from '../../components/ui/EmptyState';
 import { DriverScreenHeader } from './driverWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
+
+type Props = NativeStackScreenProps<DriverStackParamList, 'DriverDocuments'>;
 
 const DOC_TYPE_ICONS: Record<string, 'driver' | 'vehicle' | 'profile' | 'check-circle'> = {
   'Driving License': 'driver',
@@ -42,7 +47,7 @@ const DOC_TYPE_ICONS: Record<string, 'driver' | 'vehicle' | 'profile' | 'check-c
  * Images are picked via expo-image-picker; a local uri reference plus metadata
  * is persisted in AsyncStorage through the shared repository.
  */
-const DriverDocuments: React.FC = () => {
+const DriverDocuments: React.FC<Props> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const [loading, setLoading] = useState(true);
@@ -51,6 +56,9 @@ const DriverDocuments: React.FC = () => {
   const [notice, setNotice] = useState('');
   const [viewerDoc, setViewerDoc] = useState<DriverDocument | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DriverDocument | null>(null);
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('DriverTabs', { screen: 'DriverHome' })
+  );
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -134,6 +142,8 @@ const DriverDocuments: React.FC = () => {
       <DriverScreenHeader
         title="My Documents"
         subtitle="License, papers & ID"
+        showBackButton
+        onBackPress={goBack}
       />
 
       {notice !== '' && (

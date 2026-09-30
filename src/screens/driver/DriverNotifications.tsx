@@ -14,6 +14,7 @@ import Icon from '../../components/Icon';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import { DriverScreenHeader } from './driverWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type Props = CompositeScreenProps<
   NativeStackScreenProps<DriverStackParamList, 'DriverNotifications'>,
@@ -42,6 +43,9 @@ const DriverNotifications: React.FC<Props> = ({ navigation }) => {
   const { colors } = useTheme();
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<Notification[]>([]);
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('DriverTabs', { screen: 'DriverHome' })
+  );
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -148,6 +152,8 @@ const DriverNotifications: React.FC<Props> = ({ navigation }) => {
       <DriverScreenHeader
         title="Notifications"
         subtitle={loading ? undefined : `${unread} unread`}
+        showBackButton
+        onBackPress={goBack}
         rightAction={
           unread > 0 ? (
             <TouchableOpacity

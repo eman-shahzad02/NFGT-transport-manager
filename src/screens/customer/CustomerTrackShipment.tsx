@@ -17,6 +17,7 @@ import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { RouteLine, InfoRow } from './customerWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 import {
   effectiveWorkflowStatus,
   findTripForOrder,
@@ -33,6 +34,9 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('CustomerTabs', { screen: 'CustomerHome' })
+  );
   const [loading, setLoading] = useState(true);
   const [order, setOrder] = useState<Order | null>(null);
   const [trip, setTrip] = useState<Trip | null>(null);
@@ -92,7 +96,13 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
     <View style={[styles.flex, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity
+          onPress={goBack}
+          style={styles.backButton}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
           <Icon name="back" size={24} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerTitles}>
@@ -252,6 +262,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   centerWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },

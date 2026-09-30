@@ -15,7 +15,9 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { CustomerStackParamList } from '../../types/navigation';
 import FormInput from '../../components/forms/FormInput';
 import PrimaryButton from '../../components/ui/PrimaryButton';
+import Icon from '../../components/Icon';
 import { ChipSelect } from './customerWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 import { dataRepository } from '../../services/dataRepository';
 
 type CreateLoadProps = NativeStackScreenProps<
@@ -103,6 +105,9 @@ const CustomerCreateLoad: React.FC<CreateLoadProps> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('CustomerTabs', { screen: 'CustomerHome' })
+  );
   const [form, setForm] = useState<FormState>(INITIAL);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -211,8 +216,14 @@ const CustomerCreateLoad: React.FC<CreateLoadProps> = ({ navigation }) => {
       <View style={[styles.flex, { backgroundColor: colors.background, paddingTop: insets.top }]}>
         {/* Header */}
         <View style={[styles.formHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={[styles.backText, { color: colors.text }]}>‹ Close</Text>
+          <TouchableOpacity
+            onPress={goBack}
+            style={styles.backButton}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+          >
+            <Icon name="close" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text style={[styles.formTitle, { color: colors.text }]}>New Load Request</Text>
           <View style={{ width: 48 }} />
@@ -313,9 +324,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderBottomWidth: 1,
   },
-  backText: {
-    fontSize: 18,
-    fontWeight: '700',
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   formTitle: {
     fontSize: 18,

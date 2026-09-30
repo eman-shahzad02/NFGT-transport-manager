@@ -26,6 +26,11 @@ interface CustomerScreenHeaderProps {
   notificationCount?: number;
   showProfile?: boolean;
   onProfilePress?: () => void;
+  /** Leading back / close control for pushed (non-tab-root) screens. */
+  showBackButton?: boolean;
+  onBackPress?: () => void;
+  /** Modal presentations render a close (X) icon instead of the chevron. */
+  isModal?: boolean;
 }
 
 export const CustomerScreenHeader: React.FC<CustomerScreenHeaderProps> = ({
@@ -36,6 +41,9 @@ export const CustomerScreenHeader: React.FC<CustomerScreenHeaderProps> = ({
   notificationCount = 0,
   showProfile = false,
   onProfilePress,
+  showBackButton = false,
+  onBackPress,
+  isModal = false,
 }) => {
   const { colors } = useTheme();
 
@@ -47,7 +55,20 @@ export const CustomerScreenHeader: React.FC<CustomerScreenHeaderProps> = ({
       ]}
     >
       <View style={styles.headerTopRow}>
-        <Logo size="sm" style={styles.headerLogo} />
+        <View style={styles.headerLeft}>
+          {showBackButton && (
+            <TouchableOpacity
+              onPress={onBackPress}
+              style={styles.backButton}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={isModal ? 'Close' : 'Back'}
+            >
+              <Icon name={isModal ? 'close' : 'back'} size={24} color={colors.text} />
+            </TouchableOpacity>
+          )}
+          <Logo size="sm" style={styles.headerLogo} />
+        </View>
         <View style={styles.headerRight}>
           {showNotification && (
             <TouchableOpacity
@@ -500,6 +521,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerLogo: {},
   headerRight: {

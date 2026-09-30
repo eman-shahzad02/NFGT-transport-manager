@@ -12,6 +12,7 @@ import { timeAgo } from '../../components/ui/ActivityFeed';
 import Icon from '../../components/Icon';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type Props = NativeStackScreenProps<CustomerStackParamList, 'CustomerNotifications'>;
 
@@ -36,6 +37,9 @@ const CustomerNotifications: React.FC<Props> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('CustomerTabs', { screen: 'CustomerHome' })
+  );
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<Notification[]>([]);
 
@@ -153,12 +157,13 @@ const CustomerNotifications: React.FC<Props> = ({ navigation }) => {
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <View style={styles.headerTopRow}>
           <TouchableOpacity
+            style={styles.backButton}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
             accessibilityRole="button"
             accessibilityLabel="Back"
           >
-            <Icon name="back" size={22} color={colors.text} />
+            <Icon name="back" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: colors.text }]}>Notifications</Text>
           {unread > 0 ? (
@@ -171,7 +176,7 @@ const CustomerNotifications: React.FC<Props> = ({ navigation }) => {
               <Text style={[styles.markAll, { color: colors.primary }]}>Mark all read</Text>
             </TouchableOpacity>
           ) : (
-            <View style={{ width: 24 }} />
+            <View style={{ width: 44 }} />
           )}
         </View>
         {!loading && (
@@ -204,6 +209,13 @@ const CustomerNotifications: React.FC<Props> = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   header: {
     paddingHorizontal: 16,
     paddingTop: 12,

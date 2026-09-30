@@ -15,12 +15,20 @@ interface DriverScreenHeaderProps {
   subtitle?: string;
   /** Optional trailing action (e.g. an add button). */
   rightAction?: React.ReactNode;
+  /** Leading back / close control for pushed (non-tab-root) screens. */
+  showBackButton?: boolean;
+  onBackPress?: () => void;
+  /** Modal presentations render a close (X) icon instead of the chevron. */
+  isModal?: boolean;
 }
 
 export const DriverScreenHeader: React.FC<DriverScreenHeaderProps> = ({
   title,
   subtitle,
   rightAction,
+  showBackButton = false,
+  onBackPress,
+  isModal = false,
 }) => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -34,7 +42,20 @@ export const DriverScreenHeader: React.FC<DriverScreenHeaderProps> = ({
       ]}
     >
       <View style={styles.headerTopRow}>
-        <Logo size="sm" style={styles.headerLogo} />
+        <View style={styles.headerLeft}>
+          {showBackButton && (
+            <TouchableOpacity
+              onPress={onBackPress}
+              style={styles.backButton}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={isModal ? 'Close' : 'Back'}
+            >
+              <Icon name={isModal ? 'close' : 'back'} size={24} color={colors.text} />
+            </TouchableOpacity>
+          )}
+          <Logo size="sm" style={styles.headerLogo} />
+        </View>
         <View style={styles.headerRight}>{rightAction}</View>
       </View>
       {!!(title || subtitle) && (
@@ -239,6 +260,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerLogo: {},
   headerRight: {

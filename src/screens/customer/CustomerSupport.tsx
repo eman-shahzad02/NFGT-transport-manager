@@ -25,6 +25,7 @@ import PrimaryButton from '../../components/ui/PrimaryButton';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Icon from '../../components/Icon';
 import { CustomerScreenHeader, SectionHeader } from './customerWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type Props = NativeStackScreenProps<CustomerStackParamList, 'CustomerSupport'>;
 
@@ -55,6 +56,9 @@ const CustomerSupport: React.FC<Props> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('CustomerTabs', { screen: 'CustomerHome' })
+  );
   const [loading, setLoading] = useState(true);
   const [tickets, setTickets] = useState<Complaint[]>([]);
   const [formVisible, setFormVisible] = useState(false);
@@ -126,6 +130,8 @@ const CustomerSupport: React.FC<Props> = ({ navigation }) => {
         title="Support"
         subtitle="Help centre & tickets"
         showNotification={false}
+        showBackButton
+        onBackPress={goBack}
       />
 
       {loading ? (

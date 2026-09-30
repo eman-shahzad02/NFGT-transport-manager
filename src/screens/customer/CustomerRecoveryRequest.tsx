@@ -25,6 +25,7 @@ import ChipGroup from '../../components/ui/ChipGroup';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import SecondaryButton from '../../components/ui/SecondaryButton';
 import Icon from '../../components/Icon';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type Props = NativeStackScreenProps<CustomerStackParamList, 'CustomerRecoveryRequest'>;
 
@@ -34,6 +35,9 @@ const towOptions = Object.entries(RECOVERY_TOW_LABELS).map(([value, label]) => (
 const CustomerRecoveryRequest: React.FC<Props> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('CustomerTabs', { screen: 'CustomerHome' })
+  );
   const [issueType, setIssueType] = useState<RecoveryRequest['issueType']>('breakdown');
   const [towType, setTowType] = useState<RecoveryRequest['towType']>('flatbed');
   const [vehicleMake, setVehicleMake] = useState('');
@@ -94,7 +98,8 @@ const CustomerRecoveryRequest: React.FC<Props> = ({ navigation }) => {
         subtitle="Request roadside assistance"
         icon="tow-truck"
         showBackButton
-        onBackPress={() => navigation.goBack()}
+        isModal
+        onBackPress={goBack}
         safeAreaTop={false}
       />
       <View style={styles.content}>

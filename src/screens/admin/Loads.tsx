@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Alert } from 'react-native';
-import { useRoute, RouteProp } from '@react-navigation/native';
+import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../contexts/ThemeContext';
 import { dataRepository } from '../../services/dataRepository';
 import { Load, Bid } from '../../types/data';
@@ -20,6 +21,7 @@ import Fab from '../../components/ui/Fab';
 import BottomSheet from '../../components/ui/BottomSheet';
 import ChipGroup from '../../components/ui/ChipGroup';
 import SecondaryButton from '../../components/ui/SecondaryButton';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 const LOADS_CATEGORY_FILTERS = [
   { label: 'All', value: 'All' },
@@ -43,6 +45,8 @@ const priceAmount = (price?: string | null): number | null => {
 const Loads: React.FC = () => {
   const { colors } = useTheme();
   const route = useRoute<RouteProp<AdminOperationsParamList, 'Loads'>>();
+  const navigation = useNavigation<NativeStackNavigationProp<AdminOperationsParamList>>();
+  const goBack = useBackNavigation(() => navigation.navigate('Operations'));
   const [loads, setLoads] = useState<Load[]>([]);
   const [bids, setBids] = useState<Bid[]>([]);
   const [filteredLoads, setFilteredLoads] = useState<Load[]>([]);
@@ -347,6 +351,8 @@ const Loads: React.FC = () => {
           title="Load Board"
           subtitle={`${loads.length} load${loads.length === 1 ? '' : 's'} posted`}
           icon="loads"
+          showBackButton
+          onBackPress={goBack}
         />
         <SearchBar
           value={search}

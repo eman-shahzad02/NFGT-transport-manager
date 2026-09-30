@@ -20,6 +20,7 @@ import LoadingState from '../../components/ui/LoadingState';
 import FormInput from '../../components/forms/FormInput';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import { Avatar, DriverScreenHeader } from './driverWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type EditProfileProps = NativeStackScreenProps<
   DriverStackParamList,
@@ -39,6 +40,9 @@ const DriverEditProfile: React.FC<EditProfileProps> = ({ navigation }) => {
   const [photoChanged, setPhotoChanged] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
   const [saving, setSaving] = useState(false);
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('DriverTabs', { screen: 'DriverHome' })
+  );
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -128,7 +132,7 @@ const DriverEditProfile: React.FC<EditProfileProps> = ({ navigation }) => {
   if (loading) {
     return (
       <View style={[styles.flex, { backgroundColor: colors.background }]}>
-        <DriverScreenHeader title="Edit Profile" />
+        <DriverScreenHeader title="Edit Profile" showBackButton onBackPress={goBack} />
         <LoadingState message="Loading profile…" />
       </View>
     );
@@ -136,7 +140,7 @@ const DriverEditProfile: React.FC<EditProfileProps> = ({ navigation }) => {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <DriverScreenHeader title="Edit Profile" subtitle="Shown across the platform" />
+      <DriverScreenHeader title="Edit Profile" subtitle="Shown across the platform" showBackButton onBackPress={goBack} />
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {/* Photo */}

@@ -26,6 +26,7 @@ import ConfirmModal from '../../components/ui/ConfirmModal';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import { RouteLine } from './customerWidgets';
 import { formatMoney } from '../driver/driverWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type DetailsProps = NativeStackScreenProps<
   CustomerStackParamList,
@@ -41,6 +42,9 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const { loadId } = route.params;
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('CustomerTabs', { screen: 'CustomerHome' })
+  );
   const [loading, setLoading] = useState(true);
   const [load, setLoad] = useState<Load | null>(null);
   const [bids, setBids] = useState<Bid[]>([]);
@@ -117,10 +121,13 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
       <View style={[styles.flex, { backgroundColor: colors.background }]}>
         <View style={styles.headerBar}>
           <TouchableOpacity
-            hitSlop={{ top: 8, bottom: 8, right: 8 }}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
+            style={styles.backButton}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
           >
-            <Icon name="back" size={24} color={colors.text} />
+            <Icon name="close" size={24} color={colors.text} />
           </TouchableOpacity>
         </View>
         <LoadingState message="Loading load details…" />
@@ -133,10 +140,13 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
       <View style={[styles.flex, { backgroundColor: colors.background }]}>
         <View style={styles.headerBar}>
           <TouchableOpacity
-            hitSlop={{ top: 8, bottom: 8, right: 8 }}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
+            style={styles.backButton}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
           >
-            <Icon name="back" size={24} color={colors.text} />
+            <Icon name="close" size={24} color={colors.text} />
           </TouchableOpacity>
         </View>
         <EmptyState
@@ -160,10 +170,13 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
         ]}
       >
         <TouchableOpacity
-          hitSlop={{ top: 8, bottom: 8, right: 8 }}
-          onPress={() => navigation.goBack()}
+          onPress={goBack}
+          style={styles.backButton}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
         >
-          <Icon name="back" size={24} color={colors.text} />
+          <Icon name="close" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>Load Details</Text>
       </View>
@@ -357,6 +370,13 @@ export default CustomerLoadDetails;
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   flex1: { flex: 1 },
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headerBar: {
     flexDirection: 'row',
     alignItems: 'center',

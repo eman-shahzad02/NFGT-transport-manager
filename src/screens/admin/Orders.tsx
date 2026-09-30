@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { dataRepository } from '../../services/dataRepository';
 import { Order } from '../../types/data';
 import { AdminOperationsParamList } from '../../types/navigation';
@@ -16,6 +17,7 @@ import Fab from '../../components/ui/Fab';
 import BottomSheet from '../../components/ui/BottomSheet';
 import ChipGroup from '../../components/ui/ChipGroup';
 import SecondaryButton from '../../components/ui/SecondaryButton';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 const ORDERS_STATUS_FILTERS = [
   { label: 'All', value: 'All' },
@@ -29,7 +31,8 @@ const ORDERS_STATUS_FILTERS = [
 const Orders: React.FC = () => {
   const { colors } = useTheme();
   const route = useRoute<RouteProp<AdminOperationsParamList, 'Orders'>>();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<AdminOperationsParamList>>();
+  const goBack = useBackNavigation(() => navigation.navigate('Operations'));
   const [orders, setOrders] = useState<Order[]>([]);
   const [filteredOrders, setFilteredOrders] = useState<Order[]>([]);
   const [search, setSearch] = useState('');
@@ -158,6 +161,8 @@ const Orders: React.FC = () => {
           title="Orders"
           subtitle={`${orders.length} total order${orders.length === 1 ? '' : 's'}`}
           icon="orders"
+          showBackButton
+          onBackPress={goBack}
         />
         <SearchBar
           value={search}

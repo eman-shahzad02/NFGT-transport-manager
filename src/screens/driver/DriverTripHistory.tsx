@@ -23,6 +23,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import SearchBar from '../../components/ui/SearchBar';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import { DriverScreenHeader } from './driverWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type HistoryProps = NativeStackScreenProps<DriverStackParamList, 'DriverTripHistory'>;
 
@@ -32,12 +33,15 @@ const FILTERS = [
   { key: 'pending', label: 'Payment Pending' },
 ] as const;
 
-const DriverTripHistory: React.FC<HistoryProps> = () => {
+const DriverTripHistory: React.FC<HistoryProps> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'paid' | 'pending'>('all');
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('DriverTabs', { screen: 'DriverHome' })
+  );
   const [ledger, setLedger] = useState<ReturnType<typeof buildEarningsLedger>>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [detailEntry, setDetailEntry] = useState<
@@ -92,7 +96,7 @@ const DriverTripHistory: React.FC<HistoryProps> = () => {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <DriverScreenHeader title="Trip History" subtitle="Completed deliveries" />
+      <DriverScreenHeader title="Trip History" subtitle="Completed deliveries" showBackButton onBackPress={goBack} />
       <SearchBar
         value={query}
         onChangeText={setQuery}

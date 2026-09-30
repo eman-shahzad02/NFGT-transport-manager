@@ -24,6 +24,7 @@ import PrimaryButton from '../../components/ui/PrimaryButton';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Icon from '../../components/Icon';
 import { DriverScreenHeader } from './driverWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type Props = NativeStackScreenProps<DriverStackParamList, 'DriverSupport'>;
 
@@ -54,6 +55,9 @@ const DriverSupport: React.FC<Props> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const [loading, setLoading] = useState(true);
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('DriverTabs', { screen: 'DriverHome' })
+  );
   const [tickets, setTickets] = useState<Complaint[]>([]);
   const [formVisible, setFormVisible] = useState(false);
   const [subject, setSubject] = useState('');
@@ -121,16 +125,8 @@ const DriverSupport: React.FC<Props> = ({ navigation }) => {
       <DriverScreenHeader
         title="Support"
         subtitle="Help centre & tickets"
-        rightAction={
-          <TouchableOpacity
-            hitSlop={{ top: 8, bottom: 8 }}
-            onPress={() => navigation.goBack()}
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-          >
-            <Text style={[styles.doneText, { color: colors.primary }]}>Done</Text>
-          </TouchableOpacity>
-        }
+        showBackButton
+        onBackPress={goBack}
       />
 
       {loading ? (

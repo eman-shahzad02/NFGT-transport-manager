@@ -36,6 +36,7 @@ import {
   DriverScreenHeader,
   formatMoney,
 } from './driverWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type JobsProps = NativeStackScreenProps<DriverStackParamList, 'DriverJobs'>;
 
@@ -44,7 +45,7 @@ const VIEW_OPTIONS = [
   { key: 'open', label: 'Open Board' },
 ] as const;
 
-const DriverJobs: React.FC<JobsProps> = () => {
+const DriverJobs: React.FC<JobsProps> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const [loading, setLoading] = useState(true);
@@ -57,6 +58,9 @@ const DriverJobs: React.FC<JobsProps> = () => {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('DriverTabs', { screen: 'DriverHome' })
+  );
 
   useEffect(() => {
     const unsubscribe = networkService.subscribe(setOffline);
@@ -231,6 +235,8 @@ const DriverJobs: React.FC<JobsProps> = () => {
       <DriverScreenHeader
         title="Jobs"
         subtitle="Assignments & open board"
+        showBackButton
+        onBackPress={goBack}
       />
       <ChipGroup
         options={VIEW_OPTIONS}

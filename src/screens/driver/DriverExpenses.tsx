@@ -32,6 +32,7 @@ import {
   DriverScreenHeader,
   SectionHeader,
 } from './driverWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type ExpensesProps = NativeStackScreenProps<DriverStackParamList, 'DriverExpenses'>;
 
@@ -48,7 +49,7 @@ const FILTERS = [
   ...EXPENSE_CATEGORIES.map(c => ({ key: c, label: c })),
 ];
 
-const DriverExpenses: React.FC<ExpensesProps> = () => {
+const DriverExpenses: React.FC<ExpensesProps> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
   const [loading, setLoading] = useState(true);
@@ -58,6 +59,9 @@ const DriverExpenses: React.FC<ExpensesProps> = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('DriverTabs', { screen: 'DriverHome' })
+  );
   const [category, setCategory] = useState<string>('Fuel');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
@@ -145,6 +149,8 @@ const DriverExpenses: React.FC<ExpensesProps> = () => {
       <DriverScreenHeader
         title="Expenses"
         subtitle="Fuel, tolls & trip costs"
+        showBackButton
+        onBackPress={goBack}
         rightAction={
           <TouchableOpacity
             style={[styles.addBtn, { backgroundColor: colors.accent }]}

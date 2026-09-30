@@ -13,6 +13,8 @@ interface ScreenHeaderProps {
   rightAction?: React.ReactNode;
   showBackButton?: boolean;
   onBackPress?: () => void;
+  /** Modal presentations render a close (X) icon instead of the chevron. */
+  isModal?: boolean;
   /** When true, adds top safe-area padding. Set to false if parent already provides it. */
   safeAreaTop?: boolean;
 }
@@ -26,6 +28,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   rightAction,
   showBackButton = false,
   onBackPress,
+  isModal = false,
   safeAreaTop = true,
 }) => {
   const { colors } = useTheme();
@@ -49,10 +52,10 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
               onPress={onBackPress}
               style={styles.iconButton}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityLabel="Back"
+              accessibilityLabel={isModal ? 'Close' : 'Back'}
               accessibilityRole="button"
             >
-              <Icon name="back" size={24} color={colors.text} />
+              <Icon name={isModal ? 'close' : 'back'} size={24} color={colors.text} />
             </TouchableOpacity>
           )}
           {leftIcon && !showBackButton && (

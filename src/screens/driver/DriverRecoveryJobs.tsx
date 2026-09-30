@@ -14,11 +14,11 @@ import { formatCurrency } from '../../utils/currency';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import StatusBadge from '../../components/ui/StatusBadge';
 import PrimaryButton from '../../components/ui/PrimaryButton';
-import SecondaryButton from '../../components/ui/SecondaryButton';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingState from '../../components/ui/LoadingState';
 import Icon from '../../components/Icon';
 import { DriverScreenHeader, InfoRow } from './driverWidgets';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 
 type Props = NativeStackScreenProps<DriverStackParamList, 'DriverRecoveryJobs'>;
 
@@ -35,6 +35,9 @@ const DriverRecoveryJobs: React.FC<Props> = ({ navigation }) => {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const goBack = useBackNavigation(() =>
+    navigation.navigate('DriverTabs', { screen: 'DriverHome' })
+  );
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -72,7 +75,7 @@ const DriverRecoveryJobs: React.FC<Props> = ({ navigation }) => {
 
   return (
     <ScreenContainer scrollable={false}>
-      <DriverScreenHeader title="Recovery Jobs" subtitle="Assigned roadside assistance" rightAction={<SecondaryButton title="Back" onPress={() => navigation.goBack()} variant="ghost" size="small" />} />
+      <DriverScreenHeader title="Recovery Jobs" subtitle="Assigned roadside assistance" showBackButton onBackPress={goBack} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {requests.length === 0 ? <EmptyState icon="tow-truck" title="No recovery assignments" message="Operations-assigned recovery jobs will appear here." /> : requests.map(request => {
           const next = nextRecoveryStatus(request.status);
