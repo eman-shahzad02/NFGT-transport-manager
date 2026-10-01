@@ -9,6 +9,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { aiSuggestionService } from '../../services/aiSuggestions';
 import { dataRepository } from '../../services/dataRepository';
+import { StarRating } from '../../components/ui/StarRating';
 import {
   DriverStackParamList,
   DriverTabParamList,
@@ -60,6 +61,8 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
   const [logoutVisible, setLogoutVisible] = useState(false);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [unreadNotifs, setUnreadNotifs] = useState(0);
+  // Computed from the ratings store, not the legacy static `driver.rating`.
+  const [rating, setRating] = useState<{ average: number; count: number }>({ average: 0, count: 0 });
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -79,6 +82,13 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
           n => !n.isRead && (n.userRole === 'driver' || n.userId === user.id)
         ).length
       );
+
+      // Delivery ratings for this driver, computed from the ratings store.
+      const driverId = snap.driver?.id ?? user.driverId;
+      if (driverId) {
+        const { average, count } = await dataRepository.getAverageRating(driverId, 'driver');
+        setRating({ average, count });
+      }
     } catch (error) {
       console.error('Error loading driver dashboard:', error);
     } finally {
@@ -251,12 +261,30 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
             color={colors.secondary}
           />
           <StatCard
-            iconName={stats.rating !== null ? 'star' : 'driver'}
+            iconName={rating.count > 0 ? 'star' : 'driver'}
             label="Rating"
-            value={stats.rating !== null ? stats.rating.toFixed(1) : 'New'}
+            value={rating.count > 0 ? rating.average.toFixed(1) : 'New'}
             color={colors.accent}
           />
         </View>
+        {/* Star breakdown of the driver's own average (read-only). */}
+        {rating.count > 0 && (
+          <View
+            style={[
+              styles.ratingCard,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Icon name="star" size={18} color={colors.accent} />
+            <View style={styles.flex1}>
+              <Text style={[styles.ratingLabel, { color: colors.text }]}>Your customer rating</Text>
+              <Text style={[styles.ratingMeta, { color: colors.textSecondary }]}>
+                Average of {rating.count} completed deliver{rating.count === 1 ? 'y' : 'ies'}
+              </Text>
+            </View>
+            <StarRating stars={rating.average} size={14} />
+          </View>
+        )}
         <View style={styles.statsRow}>
           <StatCard
             iconName="earnings"
@@ -574,6 +602,18 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingHorizontal: 12,
   },
+  ratingCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginHorizontal: 16,
+    marginTop: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 14,
+  },
+  ratingLabel: { fontSize: 14.5, fontWeight: '700' },
+  ratingMeta: { fontSize: 11.5, marginTop: 2 },
   earnCard: {
     flexDirection: 'row',
     alignItems: 'center',

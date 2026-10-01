@@ -34,6 +34,7 @@ import TransporterMyTruck from '../screens/transporter/TransporterMyTruck';
 import TransporterPayments from '../screens/transporter/TransporterPayments';
 import TransporterSupport from '../screens/transporter/TransporterSupport';
 import TransporterProfile from '../screens/transporter/TransporterProfile';
+import TransporterRatings from '../screens/transporter/TransporterRatings';
 import TransporterSettings from '../screens/transporter/TransporterSettings';
 
 const Tab = createBottomTabNavigator<TransporterTabParamList>();
@@ -133,6 +134,7 @@ const TransporterNavigator: React.FC = () => {
       <Stack.Screen name="TransporterPayments" component={TransporterPayments} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterSupport" component={TransporterSupport} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterProfile" component={TransporterProfile} options={stackScreenOptions(colors)} />
+      <Stack.Screen name="TransporterRatings" component={TransporterRatings} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterSettings" component={TransporterSettings} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterTrips" component={TransporterTrips} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterLoadDetails" component={TransporterLoadDetails} options={stackScreenOptions(colors)} />

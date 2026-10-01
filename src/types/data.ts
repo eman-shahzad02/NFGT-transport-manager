@@ -41,7 +41,13 @@ export interface Driver {
   photoUri?: string;
   /** Home base / address. */
   address?: string;
-  /** Average customer rating (1-5). */
+  /**
+   * Legacy static average customer rating (1-5).
+   *
+   * Kept for backwards compatibility only: screens now read the computed
+   * average from the ratings store via `dataRepository.getAverageRating()`
+   * (see services/ratingService.ts). Nothing should write this field anymore.
+   */
   rating?: number;
   /** --- optional transporter-panel extensions (backwards-compatible) --- */
   transporterId?: string;
@@ -102,6 +108,38 @@ export interface Transporter {
   address?: string;
   /** UAE Tax Registration Number for B2B buyers (printed on tax invoices). */
   trn?: string;
+  /**
+   * Legacy static average customer rating (1-5).
+   *
+   * Kept for backwards compatibility only: screens now read the computed
+   * average from the ratings store via `dataRepository.getAverageRating()`
+   * (see services/ratingService.ts). Nothing should write this field anymore.
+   */
+  rating?: number;
+}
+
+/**
+ * One star rating left on a COMPLETED order, for the driver and/or the
+ * transporter that fulfilled it.
+ *
+ * Stored like every other entity in the shared AsyncStorage repository
+ * (`ratings` key). This is Order-based delivery feedback only — the Car
+ * Recovery, Equipment Rental and Quotation modules keep their own flows.
+ */
+export interface Rating {
+  id: string; // RT-###
+  /** The completed Order this rating is for. */
+  orderId: string;
+  raterRole: 'customer' | 'transporter' | 'admin';
+  raterId?: string;
+  raterName: string;
+  ratedEntityType: 'driver' | 'transporter';
+  ratedEntityId: string;
+  ratedEntityName: string;
+  /** 1-5 stars. */
+  stars: number;
+  comment?: string;
+  createdAt: string;
 }
 
 /**

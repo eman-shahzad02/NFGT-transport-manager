@@ -215,6 +215,20 @@ const Operations: React.FC = () => {
           <Icon name="chevron-right" size={20} color={colors.textMuted} />
         </TouchableOpacity>
 
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Ratings</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('AdminRatings')} style={[styles.countPill, { backgroundColor: colors.primary }]}>
+            <Icon name="star" size={16} color={colors.surfaceLight} />
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity onPress={() => navigation.navigate('AdminRatings')} style={[styles.assignmentCard, { backgroundColor: colors.surface, borderColor: colors.border }]} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open delivery ratings">
+          <View style={styles.assignmentLeft}>
+            <Text style={[styles.assignmentTitle, { color: colors.text }]}>Monitor customer ratings</Text>
+            <Text style={[styles.assignmentSub, { color: colors.textSecondary }]}>Spot consistently low-rated drivers and transporters across completed orders.</Text>
+          </View>
+          <Icon name="chevron-right" size={20} color={colors.textMuted} />
+        </TouchableOpacity>
+
         {/* Pending assignments */}
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Pending Assignments</Text>

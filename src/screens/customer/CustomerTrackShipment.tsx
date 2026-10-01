@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
+  TextInput,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -11,11 +12,13 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { CustomerStackParamList } from '../../types/navigation';
-import { Order, Trip } from '../../types/data';
+import { Order, Rating, Trip } from '../../types/data';
 import Icon from '../../components/Icon';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import StatusBadge from '../../components/ui/StatusBadge';
+import PrimaryButton from '../../components/ui/PrimaryButton';
+import { StarRow, StarSelector } from '../../components/ui/StarRating';
 import { RouteLine, InfoRow } from './customerWidgets';
 import { useBackNavigation } from '../../hooks/useBackNavigation';
 import {
@@ -23,12 +26,139 @@ import {
   findTripForOrder,
   loadCustomerSnapshot,
 } from '../../services/customerService';
+import {
+  canRate,
+  getRaterRatingsForOrder,
+  ratedEntityLabel,
+  RatedEntityType,
+  resolveOrderRatedEntities,
+  submitRating,
+} from '../../services/ratingService';
 import { ORDER_STATUS_FLOW } from '../../constants/orderStatus';
 
 type TrackProps = NativeStackScreenProps<
   CustomerStackParamList,
   'CustomerTrackShipment'
 >;
+
+/** One party (driver or transporter) that can be rated on this order. */
+interface RateableParty {
+  type: RatedEntityType;
+  id: string;
+  name: string;
+}
+
+interface RatePartyProps {
+  party: RateableParty;
+  /** Rating already submitted by this customer, if any (read-only view). */
+  submitted: Rating | null;
+  order: Order;
+  onSubmitted: () => void;
+}
+
+/**
+ * "Rate this delivery" widget for one party.
+ *
+ * Renders the 5-star selector + optional comment while the customer has not
+ * rated this party yet, and swaps to a read-only summary once they have —
+ * so a completed order always shows exactly one of the two states.
+ */
+const RatePartyCard: React.FC<RatePartyProps> = ({
+  party,
+  submitted,
+  order,
+  onSubmitted,
+}) => {
+  const { user } = useAuth();
+  const { colors } = useTheme();
+  const [stars, setStars] = useState(0);
+  const [comment, setComment] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async () => {
+    if (!user || stars === 0) return;
+    setSaving(true);
+    setError('');
+    try {
+      await submitRating(user, order, {
+        stars,
+        comment: comment.trim() ? comment : undefined,
+        ratedEntityType: party.type,
+      });
+      setComment('');
+      onSubmitted();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not submit your rating.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <View style={[styles.partyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={styles.partyHeader}>
+        <View style={[styles.partyIcon, { backgroundColor: `${colors.accent}1A` }]}>
+          <Icon
+            name={party.type === 'driver' ? 'driver-outline' : 'transporter'}
+            size={18}
+            color={colors.accent}
+          />
+        </View>
+        <View style={styles.flex1}>
+          <Text style={[styles.partyTitle, { color: colors.text }]}>{party.name}</Text>
+          <Text style={[styles.partySub, { color: colors.textSecondary }]}>
+            {ratedEntityLabel(party.type)}
+          </Text>
+        </View>
+        {submitted ? (
+          <View style={[styles.submittedChip, { backgroundColor: `${colors.success}1A` }]}>
+            <Text style={[styles.submittedChipText, { color: colors.success }]}>Rated</Text>
+          </View>
+        ) : null}
+      </View>
+
+      {submitted ? (
+        <View style={styles.submittedBlock}>
+          <StarRow stars={submitted.stars} size={18} />
+          <Text style={[styles.submittedComment, { color: colors.textSecondary }]}>
+            {submitted.comment?.trim()
+              ? submitted.comment
+              : 'No comment left with this rating.'}
+          </Text>
+          <Text style={[styles.submittedAt, { color: colors.textMuted }]}>
+            {submitted.raterName} · {submitted.orderId}
+          </Text>
+        </View>
+      ) : (
+        <>
+          <StarSelector value={stars} onChange={setStars} disabled={saving} />
+          <TextInput
+            style={[
+              styles.commentInput,
+              { color: colors.text, borderColor: colors.border, backgroundColor: colors.surfaceLight },
+            ]}
+            value={comment}
+            onChangeText={setComment}
+            placeholder="Add a comment (optional)"
+            placeholderTextColor={colors.textMuted}
+            multiline
+            numberOfLines={3}
+            editable={!saving}
+          />
+          {!!error && <Text style={[styles.rateError, { color: colors.error }]}>{error}</Text>}
+          <PrimaryButton
+            title={saving ? 'Submitting…' : `Rate this ${ratedEntityLabel(party.type).toLowerCase()}`}
+            onPress={handleSubmit}
+            loading={saving}
+            disabled={saving || stars === 0}
+            icon="star"
+          />
+        </>
+      )}
+    </View>
+  );
+};
 
 const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
   const { user } = useAuth();
@@ -40,6 +170,9 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
   const [loading, setLoading] = useState(true);
   const [order, setOrder] = useState<Order | null>(null);
   const [trip, setTrip] = useState<Trip | null>(null);
+  const [rateable, setRateable] = useState(false);
+  const [parties, setParties] = useState<RateableParty[]>([]);
+  const [myRatings, setMyRatings] = useState<Rating[]>([]);
 
   const fetchData = useCallback(async () => {
     if (!user) return;
@@ -49,11 +182,44 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
     setTrip(found ? (findTripForOrder(snap.trips, found) ?? null) : null);
   }, [user, route.params.orderId]);
 
+  /**
+   * Ratings live in their own store, so they load separately from the order
+   * snapshot. Re-read after a submission: the rated party then renders its
+   * read-only summary instead of the star form.
+   */
+  const loadRatings = useCallback(
+    async (current: Order | null) => {
+      if (!user || user.role !== 'customer' || !current) return;
+      const { driver, transporter } = await resolveOrderRatedEntities(current);
+      setParties([
+        ...(driver ? [{ type: 'driver' as const, id: driver.id, name: driver.name }] : []),
+        ...(transporter
+          ? [{ type: 'transporter' as const, id: transporter.id, name: transporter.name }]
+          : []),
+      ]);
+      setRateable(await canRate(current.id, 'customer'));
+      setMyRatings(await getRaterRatingsForOrder(current.id, 'customer'));
+    },
+    [user]
+  );
+
+  useEffect(() => {
+    loadRatings(order).catch(console.error);
+  }, [order, loadRatings]);
+
   useEffect(() => {
     fetchData()
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [fetchData]);
+
+  const completed = order?.status === 'completed';
+  const ratingFor = (type: RatedEntityType): Rating | null =>
+    myRatings.find(rating => rating.ratedEntityType === type) ?? null;
+  // Shown for a completed order that still has a party the customer has not
+  // rated, or one they already rated (then it is the read-only recap).
+  const anyOpen = parties.some(party => !ratingFor(party.type));
+  const showRatingCard = completed && parties.length > 0 && (rateable || anyOpen);
 
   if (loading) {
     return (
@@ -189,6 +355,35 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
           <InfoRow iconName="package" label="Cargo" value={`${order.cargo}${order.quantity ? ` · ${order.quantity}` : ''}`} />
         </View>
 
+        {/* Rate this delivery - completed orders only */}
+        {showRatingCard && (
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>Rate this delivery</Text>
+            <Text style={[styles.ratingHint, { color: colors.textSecondary }]}>
+              {rateable
+                ? 'Tell us how this delivery went. Rate the driver and the transporter separately.'
+                : 'Thanks — here is what you rated for this delivery.'}
+            </Text>
+            {parties.length === 0 ? (
+              <Text style={[styles.ratingHint, { color: colors.textMuted }]}>
+                No driver or transporter is linked to this order yet.
+              </Text>
+            ) : (
+              parties.map(party => (
+                <RatePartyCard
+                  key={`${party.type}-${party.id}`}
+                  party={party}
+                  submitted={ratingFor(party.type)}
+                  order={order}
+                  onSubmitted={() => {
+                    loadRatings(order).catch(console.error);
+                  }}
+                />
+              ))
+            )}
+          </View>
+        )}
+
         {/* Workflow timeline */}
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.cardTitle, { color: colors.text }]}>Shipment Timeline</Text>
@@ -261,6 +456,9 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
+  flex1: {
+    flex: 1,
+  },
   centerWrap: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -305,6 +503,68 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     marginBottom: 10,
+  },
+  ratingHint: {
+    fontSize: 13,
+    marginBottom: 12,
+  },
+  partyCard: {
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 13,
+    marginTop: 10,
+    gap: 10,
+  },
+  partyHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  partyIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  partyTitle: {
+    fontSize: 14.5,
+    fontWeight: '800',
+  },
+  partySub: {
+    fontSize: 12,
+    marginTop: 1,
+  },
+  submittedChip: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  submittedChipText: {
+    fontSize: 10.5,
+    fontWeight: '800',
+  },
+  submittedBlock: {
+    gap: 6,
+  },
+  submittedComment: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  submittedAt: {
+    fontSize: 11,
+  },
+  commentInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    fontSize: 13.5,
+    minHeight: 64,
+    textAlignVertical: 'top',
+  },
+  rateError: {
+    fontSize: 12.5,
   },
   routeMeta: {
     fontSize: 13,

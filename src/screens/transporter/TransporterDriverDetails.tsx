@@ -8,6 +8,8 @@ import { TransporterStackParamList } from '../../types/navigation';
 import { Driver, DriverDocument } from '../../types/data';
 import { dataRepository } from '../../services/dataRepository';
 import { driverOperationalStatus, loadTransporterSnapshot, onTripDriverNames, TransporterSnapshot } from '../../services/transporterService';
+import { getEntityRatingSummary } from '../../services/ratingService';
+import { StarRating } from '../../components/ui/StarRating';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import Icon from '../../components/Icon';
@@ -29,6 +31,8 @@ const TransporterDriverDetails: React.FC<Props> = ({ route, navigation }) => {
   const [snapshot, setSnapshot] = useState<TransporterSnapshot | null>(null);
   const [driver, setDriver] = useState<Driver | null>(null);
   const [docs, setDocs] = useState<DriverDocument[]>([]);
+  // Computed from the ratings store, not the legacy static `driver.rating`.
+  const [rating, setRating] = useState<{ average: number; count: number }>({ average: 0, count: 0 });
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -38,6 +42,8 @@ const TransporterDriverDetails: React.FC<Props> = ({ route, navigation }) => {
       const d = snap.drivers.find(dr => dr.id === driverId) ?? null;
       setDriver(d);
       setDocs(snap.driverDocs.filter(doc => doc.driverId === driverId));
+      const summary = await getEntityRatingSummary(driverId, 'driver');
+      setRating({ average: summary.average, count: summary.count });
     } catch (error) { console.error('Error loading driver details:', error); }
     finally { setLoading(false); }
   }, [user, driverId]);
@@ -79,8 +85,15 @@ const TransporterDriverDetails: React.FC<Props> = ({ route, navigation }) => {
           <Text style={[s.cardTitle, { color: colors.text }]}>Contact</Text>
           <InfoRow label="Phone" value={driver.phone} />
           {driver.address ? <InfoRow label="Address" value={driver.address} /> : null}
-          {driver.rating != null ? <InfoRow label="Rating" value={`${driver.rating.toFixed(1)} / 5`} /> : null}
+          {rating.count > 0 ? <InfoRow label="Rating" value={`${rating.average.toFixed(1)} / 5 (${rating.count})`} /> : null}
         </View>
+
+        {rating.count > 0 && (
+          <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[s.cardTitle, { color: colors.text }]}>Customer Feedback</Text>
+            <StarRating stars={rating.average} count={rating.count} size={16} />
+          </View>
+        )}
 
         <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[s.cardTitle, { color: colors.text }]}>Assignment</Text>

@@ -19,6 +19,7 @@ import AdminEquipment from '../screens/admin/AdminEquipment';
 import AdminEquipmentRentals from '../screens/admin/AdminEquipmentRentals';
 import AdminRFQ from '../screens/admin/AdminRFQ';
 import AdminRFQDetails from '../screens/admin/AdminRFQDetails';
+import AdminRatings from '../screens/admin/AdminRatings';
 import Operations from '../screens/admin/Operations';
 import OrderDetails from '../screens/admin/OrderDetails';
 import Fleet from '../screens/admin/Fleet';
@@ -115,6 +116,7 @@ const OperationsStack: React.FC = () => {
       <OperationsStackNav.Screen name="AdminEquipmentRentals" component={AdminEquipmentRentals} />
       <OperationsStackNav.Screen name="AdminRFQ" component={AdminRFQ} />
       <OperationsStackNav.Screen name="AdminRFQDetails" component={AdminRFQDetails} />
+      <OperationsStackNav.Screen name="AdminRatings" component={AdminRatings} />
       <OperationsStackNav.Screen name="Fleet" component={FleetStack} />
     </OperationsStackNav.Navigator>
   );

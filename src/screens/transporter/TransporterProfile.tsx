@@ -7,9 +7,11 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { TransporterStackParamList } from '../../types/navigation';
 import { loadTransporterSnapshot, saveTransporterProfile, TransporterSnapshot } from '../../services/transporterService';
+import { getEntityRatingSummary } from '../../services/ratingService';
 import LoadingState from '../../components/ui/LoadingState';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import Icon from '../../components/Icon';
+import { StarRating } from '../../components/ui/StarRating';
 import { Avatar } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
@@ -29,6 +31,8 @@ const TransporterProfile: React.FC<Props> = ({ navigation }) => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  // Computed from the ratings store (not the legacy static `profile.rating`).
+  const [rating, setRating] = useState<{ average: number; count: number }>({ average: 0, count: 0 });
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -41,6 +45,11 @@ const TransporterProfile: React.FC<Props> = ({ navigation }) => {
       setEmail(p?.email ?? user.email);
       setCity(p?.city ?? '');
       setAddress(p?.address ?? '');
+      const entityId = p?.id ?? user.transporterId;
+      if (entityId) {
+        const summary = await getEntityRatingSummary(entityId, 'transporter');
+        setRating({ average: summary.average, count: summary.count });
+      }
     } catch (error) { console.error('Error loading profile:', error); }
     finally { setLoading(false); }
   }, [user]);
@@ -72,7 +81,13 @@ const TransporterProfile: React.FC<Props> = ({ navigation }) => {
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={[s.profileCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Avatar name={name} size={56} />
-          <View style={s.profileMain}><Text style={[s.profileName, { color: colors.text }]}>{name}</Text><Text style={[s.profileMeta, { color: colors.textSecondary }]}>{profile?.id ?? user?.transporterId}</Text></View>
+          <View style={s.profileMain}><Text style={[s.profileName, { color: colors.text }]}>{name}</Text><Text style={[s.profileMeta, { color: colors.textSecondary }]}>{profile?.id ?? user?.transporterId}</Text>
+            {rating.count > 0 ? (
+              <View style={s.ratingRow}>
+                <StarRating stars={rating.average} count={rating.count} size={13} />
+              </View>
+            ) : null}
+          </View>
         </View>
 
         <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -113,6 +128,7 @@ const s = StyleSheet.create({
   flex: { flex: 1 }, scroll: { paddingBottom: 24, ...SCREEN_WIDTH }, doneText: { fontSize: 14, fontWeight: '700' },
   profileCard: { flexDirection: 'row', alignItems: 'center', gap: 13, borderRadius: 16, borderWidth: 1, padding: 15, marginHorizontal: 16, marginTop: 12 },
   profileMain: { flex: 1 }, profileName: { fontSize: 17, fontWeight: '800' }, profileMeta: { fontSize: 12.5, marginTop: 2 },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
   card: { borderRadius: 14, borderWidth: 1, marginHorizontal: 16, marginTop: 12, paddingHorizontal: 14, paddingVertical: 10 },
   cardTitle: { fontSize: 13.5, fontWeight: '800', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
   inputLabel: { fontSize: 12, fontWeight: '700', marginTop: 8, marginBottom: 4 },

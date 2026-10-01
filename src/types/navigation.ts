@@ -81,6 +81,8 @@ export type AdminOperationsParamList = {
   AdminRFQ: undefined;
   /** Full RFQ record: scope, line-item builder, quote / revise / convert. */
   AdminRFQDetails: { quotationId: string };
+  /** Read-only delivery ratings across every driver and transporter. */
+  AdminRatings: undefined;
 };
 
 export type AdminStackParamList = {
@@ -199,6 +201,8 @@ export type TransporterStackParamList = {
   TransporterSupport: { ticketId?: string } | undefined;
   /** Owner / business profile with editing. */
   TransporterProfile: undefined;
+  /** Read-only customer ratings: average, breakdown and every comment. */
+  TransporterRatings: undefined;
   /** App settings: notifications, appearance, owner type, logout. */
   TransporterSettings: undefined;
 };

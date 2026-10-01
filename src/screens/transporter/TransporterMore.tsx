@@ -47,6 +47,7 @@ type MoreStackRoute = Extract<
   | 'TransporterPayments'
   | 'TransporterTrips'
   | 'TransporterProfile'
+  | 'TransporterRatings'
   | 'TransporterSettings'
   | 'TransporterSupport'
 >;
@@ -157,6 +158,13 @@ const buildSections = (type: TransporterType | null): { title: string; links: Mo
         sub: 'Bid results, orders, payments, expiry notices',
         icon: 'notifications',
         route: 'TransporterNotifications',
+      },
+      {
+        key: 'ratings',
+        label: 'Ratings',
+        sub: 'Customer scores, breakdown and comments',
+        icon: 'star',
+        route: 'TransporterRatings',
       },
       {
         key: 'profile',

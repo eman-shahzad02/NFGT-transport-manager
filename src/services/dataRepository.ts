@@ -25,6 +25,7 @@ import {
   Equipment,
   EquipmentRental,
   Quotation,
+  Rating,
 } from '../types/data';
 
 // Storage keys matching the web application
@@ -52,6 +53,7 @@ const STORAGE_KEYS = {
   equipment: 'equipment',
   equipmentRentals: 'equipmentRentals',
   quotations: 'quotations',
+  ratings: 'ratings',
 };
 
 class DataRepository {
@@ -418,6 +420,52 @@ class DataRepository {
   async deleteQuotation(id: string): Promise<void> {
     const quotations = await this.getQuotations();
     await this.saveQuotations(quotations.filter(item => item.id !== id));
+  }
+
+  // Rating operations (order-based delivery feedback)
+  async getRatings(): Promise<Rating[]> {
+    return this.getData<Rating>(STORAGE_KEYS.ratings);
+  }
+
+  async saveRatings(ratings: Rating[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.ratings, ratings);
+  }
+
+  async addRating(rating: Omit<Rating, 'id'>): Promise<Rating> {
+    const ratings = await this.getRatings();
+    const newId = `RT-${String(ratings.length + 1).padStart(3, '0')}`;
+    const newRating = { ...rating, id: newId };
+    await this.saveRatings([...ratings, newRating]);
+    return newRating;
+  }
+
+  async updateRating(id: string, updates: Partial<Rating>): Promise<void> {
+    const ratings = await this.getRatings();
+    const updated = ratings.map(item => (item.id === id ? { ...item, ...updates } : item));
+    await this.saveRatings(updated);
+  }
+
+  async deleteRating(id: string): Promise<void> {
+    const ratings = await this.getRatings();
+    await this.saveRatings(ratings.filter(item => item.id !== id));
+  }
+
+  /**
+   * Average stars + count for one driver or transporter, computed from the
+   * stored ratings. Returns 0 / 0 when the entity has never been rated so
+   * callers can render "No ratings yet" without a null check.
+   */
+  async getAverageRating(
+    entityId: string,
+    entityType: Rating['ratedEntityType']
+  ): Promise<{ average: number; count: number }> {
+    const ratings = await this.getRatings();
+    const mine = ratings.filter(
+      rating => rating.ratedEntityId === entityId && rating.ratedEntityType === entityType
+    );
+    if (mine.length === 0) return { average: 0, count: 0 };
+    const total = mine.reduce((sum, rating) => sum + rating.stars, 0);
+    return { average: total / mine.length, count: mine.length };
   }
 
   // Trip operations
@@ -1913,6 +1961,107 @@ class DataRepository {
             { status: 'Delivered', at: '2026-08-19 11:45' },
             { status: 'Completed', at: '2026-08-19 13:00' },
           ],
+        },
+      ]);
+    }
+
+    // Order-based delivery ratings for the two COMPLETED seed orders
+    // (ORD-001 / ORD-004). ORD-002 and ORD-003 are still in transit, so they
+    // deliberately carry no rating yet - the customer screen only offers the
+    // form once an order reaches 'completed'.
+    const ratings = await this.getRatings();
+    if (ratings.length === 0) {
+      await this.saveRatings([
+        {
+          id: 'RT-001',
+          orderId: 'ORD-001',
+          raterRole: 'customer',
+          raterId: 'CU-001',
+          raterName: 'ABC Logistics',
+          ratedEntityType: 'driver',
+          ratedEntityId: 'DR-001',
+          ratedEntityName: 'Ali Raza',
+          stars: 5,
+          comment:
+            'Arrived ahead of schedule and called the site contact before reversing in. Very smooth handover.',
+          createdAt: '2026-09-12T12:10:00.000Z',
+        },
+        {
+          id: 'RT-002',
+          orderId: 'ORD-001',
+          raterRole: 'customer',
+          raterId: 'CU-001',
+          raterName: 'ABC Logistics',
+          ratedEntityType: 'transporter',
+          ratedEntityId: 'TP-001',
+          ratedEntityName: 'Mussafah Transport LLC',
+          stars: 4,
+          createdAt: '2026-09-12T12:12:00.000Z',
+        },
+        {
+          id: 'RT-003',
+          orderId: 'ORD-004',
+          raterRole: 'customer',
+          raterId: 'CU-002',
+          raterName: 'XYZ Traders',
+          ratedEntityType: 'driver',
+          ratedEntityId: 'DR-002',
+          ratedEntityName: 'Usman Khan',
+          stars: 4,
+          comment: 'Careful driver, cargo arrived without any damage.',
+          createdAt: '2026-08-19T14:00:00.000Z',
+        },
+        {
+          id: 'RT-004',
+          orderId: 'ORD-004',
+          raterRole: 'customer',
+          raterId: 'CU-002',
+          raterName: 'XYZ Traders',
+          ratedEntityType: 'transporter',
+          ratedEntityId: 'TP-001',
+          ratedEntityName: 'Mussafah Transport LLC',
+          stars: 5,
+          comment:
+            'Best transporter we have worked with on the Mussafah run. Dispatch answered every call.',
+          createdAt: '2026-08-19T14:02:00.000Z',
+        },
+        {
+          id: 'RT-005',
+          orderId: 'ORD-004',
+          raterRole: 'admin',
+          raterId: 'AU-002',
+          raterName: 'Ops Manager',
+          ratedEntityType: 'driver',
+          ratedEntityId: 'DR-002',
+          ratedEntityName: 'Usman Khan',
+          stars: 3,
+          comment: 'POD was signed 40 minutes after the agreed slot - keep an eye on timing.',
+          createdAt: '2026-08-20T09:00:00.000Z',
+        },
+        {
+          id: 'RT-006',
+          orderId: 'ORD-001',
+          raterRole: 'admin',
+          raterId: 'AU-002',
+          raterName: 'Ops Manager',
+          ratedEntityType: 'driver',
+          ratedEntityId: 'DR-001',
+          ratedEntityName: 'Ali Raza',
+          stars: 5,
+          createdAt: '2026-09-13T08:30:00.000Z',
+        },
+        {
+          id: 'RT-007',
+          orderId: 'ORD-004',
+          raterRole: 'transporter',
+          raterId: 'TP-001',
+          raterName: 'Mussafah Transport LLC',
+          ratedEntityType: 'driver',
+          ratedEntityId: 'DR-002',
+          ratedEntityName: 'Usman Khan',
+          stars: 4,
+          comment: 'Reliable on the long haul and keeps the truck properly maintained.',
+          createdAt: '2026-08-20T10:15:00.000Z',
         },
       ]);
     }
