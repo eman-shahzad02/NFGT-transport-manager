@@ -27,7 +27,6 @@ import {
   loadCustomerSnapshot,
 } from '../../services/customerService';
 import {
-  canRate,
   getRaterRatingsForOrder,
   ratedEntityLabel,
   RatedEntityType,
@@ -170,7 +169,6 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
   const [loading, setLoading] = useState(true);
   const [order, setOrder] = useState<Order | null>(null);
   const [trip, setTrip] = useState<Trip | null>(null);
-  const [rateable, setRateable] = useState(false);
   const [parties, setParties] = useState<RateableParty[]>([]);
   const [myRatings, setMyRatings] = useState<Rating[]>([]);
 
@@ -197,7 +195,6 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
           ? [{ type: 'transporter' as const, id: transporter.id, name: transporter.name }]
           : []),
       ]);
-      setRateable(await canRate(current.id, 'customer'));
       setMyRatings(await getRaterRatingsForOrder(current.id, 'customer'));
     },
     [user]
@@ -216,10 +213,19 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
   const completed = order?.status === 'completed';
   const ratingFor = (type: RatedEntityType): Rating | null =>
     myRatings.find(rating => rating.ratedEntityType === type) ?? null;
-  // Shown for a completed order that still has a party the customer has not
-  // rated, or one they already rated (then it is the read-only recap).
+  /** True while at least one linked party is still waiting for a rating. */
   const anyOpen = parties.some(party => !ratingFor(party.type));
-  const showRatingCard = completed && parties.length > 0 && (rateable || anyOpen);
+  /**
+   * The card is shown for ANY completed order that has at least one linked
+   * party. Each `RatePartyCard` then picks its own state from `submitted`:
+   * the star form while unrated, the read-only recap once rated.
+   *
+   * The visibility gate must NOT depend on `rateable` / `anyOpen`. `canRate()`
+   * is order-level, so it goes false as soon as the customer rates the FIRST
+   * party; when every linked party is already rated both flags are false and
+   * the whole card — read-only recap included — used to disappear.
+   */
+  const showRatingCard = completed && parties.length > 0;
 
   if (loading) {
     return (
@@ -360,27 +366,21 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.cardTitle, { color: colors.text }]}>Rate this delivery</Text>
             <Text style={[styles.ratingHint, { color: colors.textSecondary }]}>
-              {rateable
+              {anyOpen
                 ? 'Tell us how this delivery went. Rate the driver and the transporter separately.'
                 : 'Thanks — here is what you rated for this delivery.'}
             </Text>
-            {parties.length === 0 ? (
-              <Text style={[styles.ratingHint, { color: colors.textMuted }]}>
-                No driver or transporter is linked to this order yet.
-              </Text>
-            ) : (
-              parties.map(party => (
-                <RatePartyCard
-                  key={`${party.type}-${party.id}`}
-                  party={party}
-                  submitted={ratingFor(party.type)}
-                  order={order}
-                  onSubmitted={() => {
-                    loadRatings(order).catch(console.error);
-                  }}
-                />
-              ))
-            )}
+            {parties.map(party => (
+              <RatePartyCard
+                key={`${party.type}-${party.id}`}
+                party={party}
+                submitted={ratingFor(party.type)}
+                order={order}
+                onSubmitted={() => {
+                  loadRatings(order).catch(console.error);
+                }}
+              />
+            ))}
           </View>
         )}
 
