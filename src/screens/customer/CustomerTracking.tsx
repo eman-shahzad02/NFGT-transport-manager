@@ -119,6 +119,11 @@ const CustomerTracking: React.FC<TrackingScreenProps> = ({ navigation }) => {
         renderItem={({ item }) => (
           <OrderCard
             order={item}
+            // Tapping anywhere on the card (except the inner Track button)
+            // opens the tracking details for this order.
+            onPress={() =>
+              navigation.navigate('CustomerTrackShipment', { orderId: item.id })
+            }
             onTrack={() =>
               navigation.navigate('CustomerTrackShipment', { orderId: item.id })
             }

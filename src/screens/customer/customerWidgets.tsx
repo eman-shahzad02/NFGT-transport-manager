@@ -197,16 +197,20 @@ interface LoadCardProps {
 
 export const LoadCard: React.FC<LoadCardProps> = ({ load, onPress }) => {
   const { colors } = useTheme();
+  // Same guard as OrderCard / DataCard: never render a `disabled`
+  // TouchableOpacity, which would swallow taps on the whole card.
+  const CardWrapper = onPress ? TouchableOpacity : View;
 
   return (
-    <TouchableOpacity
+    <CardWrapper
       style={[
         styles.card,
         { backgroundColor: colors.surface, borderColor: colors.border },
       ]}
       onPress={onPress}
-      disabled={!onPress}
       activeOpacity={onPress ? 0.8 : 1}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={onPress ? `Open load ${load.id} details` : undefined}
     >
       <View style={styles.cardTopRow}>
         <Text style={[styles.cardId, { color: colors.textMuted }]}>{load.id}</Text>
@@ -231,7 +235,7 @@ export const LoadCard: React.FC<LoadCardProps> = ({ load, onPress }) => {
           {load.price || 'Pending Quote'}
         </Text>
       </View>
-    </TouchableOpacity>
+    </CardWrapper>
   );
 };
 
@@ -251,16 +255,23 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onTrack, onPress })
   const trackable =
     !!onTrack &&
     !['Order Created', 'Completed', 'Cancelled', 'Delivered'].includes(workflow);
+  // Same guard the shared DataCard uses: a card with no handler renders as a
+  // plain View instead of a permanently `disabled` TouchableOpacity. Without
+  // this the whole card silently swallows taps (onPress === undefined).
+  const CardWrapper = onPress ? TouchableOpacity : View;
 
   return (
-    <TouchableOpacity
+    <CardWrapper
       style={[
         styles.card,
         { backgroundColor: colors.surface, borderColor: colors.border },
       ]}
       onPress={onPress}
-      disabled={!onPress}
       activeOpacity={onPress ? 0.8 : 1}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={
+        onPress ? `Open shipment ${order.id} tracking details` : undefined
+      }
     >
       <View style={styles.cardTopRow}>
         <Text style={[styles.cardId, { color: colors.textMuted }]}>
@@ -306,7 +317,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onTrack, onPress })
           )}
         </View>
       </View>
-    </TouchableOpacity>
+    </CardWrapper>
   );
 };
 
