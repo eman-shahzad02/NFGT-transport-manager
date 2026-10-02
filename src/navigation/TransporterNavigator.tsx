@@ -18,6 +18,7 @@ import TransporterFleet from '../screens/transporter/TransporterFleet';
 import TransporterMore from '../screens/transporter/TransporterMore';
 import TransporterMyBids from '../screens/transporter/TransporterMyBids';
 import TransporterBookmarks from '../screens/transporter/TransporterBookmarks';
+import TransporterReverseLoads from '../screens/transporter/TransporterReverseLoads';
 import TransporterDrivers from '../screens/transporter/TransporterDrivers';
 import TransporterTracking from '../screens/transporter/TransporterTracking';
 import TransporterEarnings from '../screens/transporter/TransporterEarnings';
@@ -128,6 +129,7 @@ const TransporterNavigator: React.FC = () => {
 
       <Stack.Screen name="TransporterMyBids" component={TransporterMyBids} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterBookmarks" component={TransporterBookmarks} options={stackScreenOptions(colors)} />
+      <Stack.Screen name="TransporterReverseLoads" component={TransporterReverseLoads} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterEarnings" component={TransporterEarnings} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterNotifications" component={TransporterNotifications} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterCompliance" component={TransporterCompliance} options={stackScreenOptions(colors)} />

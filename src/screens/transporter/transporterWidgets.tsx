@@ -7,7 +7,7 @@ import Logo from '../../components/brand/Logo';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { Load, Order, Trip } from '../../types/data';
 import { effectiveWorkflowStatus } from '../../services/driverService';
-import { tripMargin } from '../../services/transporterService';
+import { tripMargin, ReverseLoadMatch } from '../../services/transporterService';
 import { formatMoney } from '../driver/driverWidgets';
 import { LOCALE } from '../../constants/locale';
 
@@ -307,6 +307,116 @@ export const RouteLoadCard: React.FC<{
 };
 
 /* ------------------------------------------------------------------ */
+/* Reverse-load (return leg) card                                      */
+/* ------------------------------------------------------------------ */
+
+export const ReverseLoadCard: React.FC<{
+  match: ReverseLoadMatch;
+  onPress: () => void;
+}> = ({ match, onPress }) => {
+  const { colors } = useTheme();
+  const { load } = match;
+
+  return (
+    <TouchableOpacity
+      style={[
+        styles.loadCard,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+      ]}
+      onPress={onPress}
+      activeOpacity={0.85}
+      accessibilityRole="button"
+      accessibilityLabel={`Open return load ${load.id} from ${load.from} to ${load.to}`}
+    >
+      {/* Why it is a reverse load — the matched return leg. */}
+      <View
+        style={[styles.reverseBadge, { backgroundColor: `${colors.accent}1A` }]}
+      >
+        <Icon name="route" size={12} color={colors.accent} />
+        <Text
+          style={[styles.reverseBadgeText, { color: colors.accent }]}
+          numberOfLines={1}
+        >
+          Matches your delivery to{' '}
+          {match.matchedCity.split(',')[0]} · {match.matchedOrderId}
+        </Text>
+      </View>
+
+      <View style={styles.loadTopRow}>
+        <View style={styles.routeBlock}>
+          <View style={styles.routePinCol}>
+            <View style={[styles.routeDot, { backgroundColor: colors.success }]} />
+            <View style={[styles.routeLine, { backgroundColor: colors.border }]} />
+            <View style={[styles.routeDot, { backgroundColor: colors.error }]} />
+          </View>
+          <View style={styles.flex1}>
+            <Text style={[styles.routeCity, { color: colors.text }]} numberOfLines={1}>
+              {load.from}
+            </Text>
+            <Text
+              style={[styles.routeCity, { color: colors.text, marginTop: 14 }]}
+              numberOfLines={1}
+            >
+              {load.to}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.loadMetaRow}>
+        <StatusBadge status={load.status} />
+        <View style={[styles.catChip, { backgroundColor: `${colors.info}1A` }]}>
+          <Text style={[styles.catChipText, { color: colors.info }]}>
+            {load.category}
+          </Text>
+        </View>
+        <View style={[styles.catChip, { backgroundColor: `${colors.accent}14` }]}>
+          <Icon name="calendar" size={11} color={colors.accent} />
+          <Text style={[styles.catChipText, { color: colors.accent }]}>
+            {load.date}
+          </Text>
+        </View>
+      </View>
+
+      <Text style={[styles.loadPrice, { color: colors.primary }]}>{load.price}</Text>
+
+      <View style={styles.chipRow}>
+        <View style={[styles.metaChip, { backgroundColor: colors.background }]}>
+          <Icon name="vehicle-outline" size={13} color={colors.textSecondary} />
+          <Text style={[styles.metaChipText, { color: colors.textSecondary }]}>
+            {load.truckType} × {load.trucks}
+          </Text>
+        </View>
+        <View style={[styles.metaChip, { backgroundColor: colors.background }]}>
+          <Icon name="package" size={13} color={colors.textSecondary} />
+          <Text
+            style={[styles.metaChipText, { color: colors.textSecondary }]}
+            numberOfLines={1}
+          >
+            {load.cargo}
+          </Text>
+        </View>
+      </View>
+
+      <View style={[styles.loadFooter, { borderTopColor: colors.border }]}>
+        <Text style={[styles.bidNote, { color: colors.textSecondary }]} numberOfLines={1}>
+          Keep the return leg earning
+        </Text>
+        <TouchableOpacity
+          style={[styles.bidBtn, { backgroundColor: colors.accent }]}
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={`View and bid on return load ${load.id}`}
+        >
+          <Icon name="note" size={14} color="#FFFFFF" />
+          <Text style={styles.bidBtnText}>View &amp; Bid</Text>
+        </TouchableOpacity>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+/* ------------------------------------------------------------------ */
 /* Transporter order card (with inline workflow banners as children)   */
 /* ------------------------------------------------------------------ */
 
@@ -492,6 +602,21 @@ const styles = StyleSheet.create({
     padding: 14,
     marginHorizontal: 16,
     marginBottom: 12,
+  },
+  reverseBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginBottom: 10,
+  },
+  reverseBadgeText: {
+    fontSize: 10.5,
+    fontWeight: '800',
+    flexShrink: 1,
   },
   loadTopRow: {
     flexDirection: 'row',

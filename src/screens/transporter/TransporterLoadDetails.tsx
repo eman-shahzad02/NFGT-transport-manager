@@ -18,6 +18,7 @@ import { dataRepository } from '../../services/dataRepository';
 import {
   bidForLoad,
   deriveBidStatus,
+  findReverseLoads,
   isBookmarked,
   loadTransporterSnapshot,
   placeBid,
@@ -132,8 +133,8 @@ const TransporterLoadDetails: React.FC<LoadDetailsProps> = ({ route, navigation 
     [customers, loadRecord]
   );
 
-  /** Reverse opportunities: loads originating where this load delivers. */
-  const reverseLoads = useMemo(() => {
+  /** Return Load Suggestions: loads originating where THIS load delivers. */
+  const returnSuggestions = useMemo(() => {
     if (!snapshot || !loadRecord) return [];
     const dest = loadRecord.to.split(',')[0].trim().toLowerCase();
     return snapshot.loads.filter(
@@ -141,6 +142,20 @@ const TransporterLoadDetails: React.FC<LoadDetailsProps> = ({ route, navigation 
         l.status === 'Available' &&
         l.id !== loadRecord.id &&
         l.from.split(',')[0].trim().toLowerCase() === dest
+    );
+  }, [snapshot, loadRecord]);
+
+  /**
+   * Reverse Load: THIS load originates where one of MY orders delivered, so it
+   * is a return leg for me specifically. Distinct from `returnSuggestions`,
+   * which matches against this load's destination instead.
+   */
+  const reverseMatch = useMemo(() => {
+    if (!snapshot || !loadRecord) return null;
+    return (
+      findReverseLoads(snapshot.loads, snapshot.orders).find(
+        m => m.load.id === loadRecord.id
+      ) ?? null
     );
   }, [snapshot, loadRecord]);
 
@@ -375,17 +390,41 @@ const TransporterLoadDetails: React.FC<LoadDetailsProps> = ({ route, navigation 
           <PrimaryButton title="Revise Bid" onPress={openBidForm} style={styles.cta} />
         )}
 
-        {/* Reverse loads */}
-        {reverseLoads.length > 0 && (
+        {/* Reverse Load — why THIS load is a return leg for me. */}
+        {reverseMatch && (
+          <View
+            style={[
+              styles.reverseBadgeCard,
+              { backgroundColor: `${colors.accent}14`, borderColor: colors.accent },
+            ]}
+          >
+            <View style={[styles.reverseBadgeIcon, { backgroundColor: `${colors.accent}1A` }]}>
+              <Icon name="route" size={16} color={colors.accent} />
+            </View>
+            <View style={styles.flex1}>
+              <Text style={[styles.reverseBadgeTitle, { color: colors.accent }]}>
+                Reverse Load
+              </Text>
+              <Text style={[styles.reverseBadgeBody, { color: colors.textSecondary }]}>
+                Matches your delivery to{' '}
+                {reverseMatch.matchedCity.split(',')[0]} ({reverseMatch.matchedOrderId}) —
+                pick it up on the way back instead of running empty.
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* Return Load Suggestions */}
+        {returnSuggestions.length > 0 && (
           <View style={styles.reverseWrap}>
             <Text style={[styles.sectionTitleOut, { color: colors.text }]}>
-              Reverse Opportunities
+              Return Load Suggestions
             </Text>
             <Text style={[styles.reverseHint, { color: colors.textSecondary }]}>
               Available loads originating in {loadRecord.to.split(',')[0]} — keep your truck
               earning on the way back.
             </Text>
-            {reverseLoads.slice(0, 3).map(l => (
+            {returnSuggestions.slice(0, 3).map(l => (
               <TouchableOpacity
                 key={l.id}
                 style={[styles.reverseCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
@@ -652,6 +691,25 @@ const styles = StyleSheet.create({
   bidStatusMeta: { fontSize: 11.5, marginTop: 4 },
   cta: { marginHorizontal: 16, marginTop: 12 },
   reverseWrap: { marginTop: 20 },
+  reverseBadgeCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginHorizontal: 16,
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 13,
+    borderWidth: 1,
+  },
+  reverseBadgeIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reverseBadgeTitle: { fontSize: 13.5, fontWeight: '800' },
+  reverseBadgeBody: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   sectionTitleOut: {
     fontSize: 15,
     fontWeight: '800',

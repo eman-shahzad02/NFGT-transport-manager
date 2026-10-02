@@ -28,6 +28,7 @@ import {
   complianceSummary,
   computeStats,
   filterByRange,
+  findReverseLoads,
   loadTransporterNotifications,
   loadTransporterSnapshot,
   nextStepFor,
@@ -52,7 +53,7 @@ import { effectiveWorkflowStatus } from '../../services/driverService';
 import { formatMoney } from '../driver/driverWidgets';
 import { Layout } from '../../theme/theme';
 import Logo from '../../components/brand/Logo';
-import { SCREEN_WIDTH } from './transporterWidgets';
+import { SCREEN_WIDTH, ReverseLoadCard } from './transporterWidgets';
 
 type HomeProps = CompositeScreenProps<
   BottomTabScreenProps<TransporterTabParamList, 'THome'>,
@@ -74,6 +75,7 @@ type QuickActionStackRoute = Extract<
   | 'TransporterEarnings'
   | 'TransporterNotifications'
   | 'TransporterCompliance'
+  | 'TransporterReverseLoads'
 >;
 
 /** Quick actions rendered 4-per-row, wrapping responsively on any width. */
@@ -197,6 +199,17 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
         }),
     [snapshot]
   );
+
+  /**
+   * Return-leg opportunities: `Available` marketplace loads whose origin matches
+   * a city one of MY orders delivered into, so a truck can take freight back
+   * instead of running empty. Matching rules live in `findReverseLoads` and are
+   * intentionally unchanged — this only surfaces the result.
+   */
+  const reverseLoads = useMemo(() => {
+    if (!snapshot) return [];
+    return findReverseLoads(snapshot.loads, snapshot.orders);
+  }, [snapshot]);
 
   const tripFor = useCallback(
     (o: Order) => snapshot?.trips.find(t => t.orderId === o.id) ?? null,
@@ -568,6 +581,51 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
               </TouchableOpacity>
             ))}
           </View>
+
+          {/* Reverse loads — return-leg opportunities (findReverseLoads). */}
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Reverse Loads
+            </Text>
+            {reverseLoads.length > 0 && (
+              <TouchableOpacity
+                hitSlop={{ top: 8, bottom: 8 }}
+                onPress={() => navigation.navigate('TransporterReverseLoads')}
+                accessibilityRole="button"
+                accessibilityLabel="View all reverse loads"
+              >
+                <Text style={[styles.sectionAction, { color: colors.accent }]}>
+                  View all
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+          {reverseLoads.length === 0 ? (
+            <View
+              style={[
+                styles.miniEmpty,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+            >
+              <Icon name="route" size={20} color={colors.textMuted} />
+              <Text style={[styles.miniEmptyText, { color: colors.textSecondary }]}>
+                No return-leg loads right now. We'll surface one when a load is posted
+                from a city you just delivered into.
+              </Text>
+            </View>
+          ) : (
+            reverseLoads.slice(0, 2).map(match => (
+              <ReverseLoadCard
+                key={match.load.id}
+                match={match}
+                onPress={() =>
+                  navigation.navigate('TransporterLoadDetails', {
+                    loadId: match.load.id,
+                  })
+                }
+              />
+            ))
+          )}
 
           {/* Compliance / trade license card (real data) */}
           <View style={styles.sectionHeader}>

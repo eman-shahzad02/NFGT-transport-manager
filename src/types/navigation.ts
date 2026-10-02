@@ -193,6 +193,11 @@ export type TransporterStackParamList = {
   TransporterMyBids: undefined;
   /** Bookmarked loads shortlist. */
   TransporterBookmarks: undefined;
+  /**
+   * Return-leg opportunities: `Available` loads whose origin matches a city
+   * this transporter has just delivered into (see `findReverseLoads`).
+   */
+  TransporterReverseLoads: undefined;
   /** Alert centre: platform notifications for this transporter. */
   TransporterNotifications: undefined;
   /** Documents / compliance centre (trade license, fleet papers). */

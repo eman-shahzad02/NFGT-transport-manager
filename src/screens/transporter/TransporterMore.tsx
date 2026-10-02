@@ -48,6 +48,7 @@ type MoreStackRoute = Extract<
   | 'TransporterTrips'
   | 'TransporterProfile'
   | 'TransporterRatings'
+  | 'TransporterReverseLoads'
   | 'TransporterSettings'
   | 'TransporterSupport'
 >;
@@ -88,6 +89,13 @@ const buildSections = (type: TransporterType | null): { title: string; links: Mo
   {
     title: 'Operations',
     links: [
+      {
+        key: 'reverse',
+        label: 'Reverse Loads',
+        sub: 'Return-leg freight from cities you delivered into',
+        icon: 'route',
+        route: 'TransporterReverseLoads',
+      },
       {
         key: 'track',
         label: 'Truck Tracking',
