@@ -54,6 +54,8 @@ import { formatMoney } from '../driver/driverWidgets';
 import { Layout } from '../../theme/theme';
 import Logo from '../../components/brand/Logo';
 import { SCREEN_WIDTH, ReverseLoadCard } from './transporterWidgets';
+import { EDDBadge } from '../../components/ui/EddBadge';
+import { calculateEDD, formatVariance } from '../../utils/eta';
 
 type HomeProps = CompositeScreenProps<
   BottomTabScreenProps<TransporterTabParamList, 'THome'>,
@@ -897,6 +899,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
             activeOrders.slice(0, 4).map(o => {
               const step = nextStepFor(o);
               const hasVehicle = !!o.vehicleNumber;
+              const edd = calculateEDD(o);
               return (
                 <View
                   key={o.id}
@@ -951,12 +954,20 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
                         ? `${o.vehicleNumber}${o.driverName ? ` · ${o.driverName}` : ''}`
                         : 'Truck not assigned yet'}
                     </Text>
-                    {!!o.eta && (
+                    {!!edd.target && (
                       <Text style={[styles.orderMeta, { color: colors.textSecondary }]}>
-                        ETA {o.eta}
+                        EDD {edd.display}
                       </Text>
                     )}
                   </View>
+                  {!!edd.target && edd.status !== 'Scheduled' && (
+                    <View style={styles.eddBadgeRow}>
+                      <EDDBadge
+                        status={edd.status}
+                        detail={formatVariance(edd.varianceMinutes)}
+                      />
+                    </View>
+                  )}
 
                   <View style={[styles.orderActions, { borderTopColor: colors.border }]}>
                     {hasVehicle && step ? (
@@ -1207,6 +1218,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 16, fontWeight: '700' },
   sectionAction: { fontSize: 13, fontWeight: '700' },
+  eddBadgeRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
   quickGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',

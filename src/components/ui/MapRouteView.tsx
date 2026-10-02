@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import Icon from '../Icon';
+import { EDDStatus } from '../../utils/eta';
 
 interface MapRouteViewProps {
   fromCity: string;
@@ -11,6 +12,8 @@ interface MapRouteViewProps {
   distanceKm?: number | null;
   startedAtIso?: string | null;
   etaText?: string | null;
+  /** On Time / Delayed / Early / Scheduled pill beside the EDD (optional). */
+  eddStatus?: EDDStatus | null;
   /** Latest GPS fix captured by driver-panel check-ins, when available. */
   lastCoords?: { lat: number; lng: number } | null;
 }
@@ -41,6 +44,8 @@ const MapRouteView: React.FC<MapRouteViewProps> = ({
   distanceKm,
   startedAtIso,
   etaText,
+  /** On Time / Delayed / Early / Scheduled pill beside the EDD (optional). */
+  eddStatus,
   lastCoords,
 }) => {
   const { colors } = useTheme();
@@ -66,7 +71,12 @@ const MapRouteView: React.FC<MapRouteViewProps> = ({
         {!!etaText && (
           <View style={styles.etaChip}>
             <Icon name="time" size={12} color="#FFFFFF" />
-            <Text style={styles.etaText}>ETA {etaText}</Text>
+            <Text style={styles.etaText}>{etaText}</Text>
+          </View>
+        )}
+        {!!eddStatus && eddStatus !== 'Scheduled' && (
+          <View style={styles.etaChip}>
+            <Text style={styles.etaText}>{eddStatus}</Text>
           </View>
         )}
       </View>

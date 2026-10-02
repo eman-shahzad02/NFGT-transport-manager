@@ -26,6 +26,8 @@ import OfflineBanner from '../../components/ui/OfflineBanner';
 import Icon from '../../components/Icon';
 import DataCard from '../../components/ui/DataCard';
 import StatusBadge from '../../components/ui/StatusBadge';
+import { EDDBadge } from '../../components/ui/EddBadge';
+import { calculateEDD, formatVariance } from '../../utils/eta';
 import SearchBar from '../../components/ui/SearchBar';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
@@ -146,6 +148,7 @@ const DriverJobs: React.FC<JobsProps> = ({ navigation }) => {
 
   const renderJobCard = (order: Order, mode: 'pending' | 'active' | 'open') => {
     const busy = busyId === order.id;
+    const edd = calculateEDD(order);
     return (
       <DataCard
         key={order.id}
@@ -165,10 +168,13 @@ const DriverJobs: React.FC<JobsProps> = ({ navigation }) => {
             {formatMoney(order.amount)}
           </Text>
         </View>
-        {!!order.eta && (
+        {edd.target && (
           <View style={styles.detailRow}>
-            <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>ETA:</Text>
-            <Text style={[styles.detailValue, { color: colors.text }]}>{order.eta}</Text>
+            <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>EDD:</Text>
+            <Text style={[styles.detailValue, { color: colors.text }]}>{edd.display}</Text>
+            {edd.status !== 'Scheduled' && (
+              <EDDBadge status={edd.status} detail={formatVariance(edd.varianceMinutes)} />
+            )}
           </View>
         )}
         {!!order.vehicleNumber && (

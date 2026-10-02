@@ -22,6 +22,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import AlertBanner from '../../components/ui/AlertBanner';
 import OfflineBanner from '../../components/ui/OfflineBanner';
 import MapRouteView from '../../components/ui/MapRouteView';
+import { calculateEDD } from '../../utils/eta';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { DriverScreenHeader } from './driverWidgets';
@@ -81,6 +82,7 @@ const DriverTracking: React.FC<TrackingProps> = ({ navigation }) => {
   const checkIns = trip?.checkIns ?? [];
   const lastCoords =
     [...checkIns].reverse().find(c => c.coords)?.coords ?? null;
+  const edd = useMemo(() => (order ? calculateEDD(order, trip) : null), [order, trip]);
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
@@ -111,7 +113,8 @@ const DriverTracking: React.FC<TrackingProps> = ({ navigation }) => {
               order.statusHistory?.find(e => e.status === 'In Transit')?.at ??
               null
             }
-            etaText={order.eta ?? null}
+            etaText={edd.target ? `EDD ${edd.display}` : null}
+            eddStatus={edd.status}
             lastCoords={lastCoords}
           />
 

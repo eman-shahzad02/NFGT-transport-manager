@@ -20,6 +20,8 @@ import PrimaryButton from '../../components/ui/PrimaryButton';
 import FormInput from '../../components/forms/FormInput';
 import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
+import { EDDBadge } from '../../components/ui/EddBadge';
+import { calculateEDD, formatVariance } from '../../utils/eta';
 import { formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
@@ -50,6 +52,10 @@ const TransporterOrderDetails: React.FC<Props> = ({ route, navigation }) => {
   const [assignDriverName, setAssignDriverName] = useState('');
   const [assignError, setAssignError] = useState('');
   const [podNotice, setPodNotice] = useState('');
+  const edd = useMemo(
+    () => (order ? calculateEDD(order, trip) : null),
+    [order, trip]
+  );
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -195,7 +201,10 @@ const TransporterOrderDetails: React.FC<Props> = ({ route, navigation }) => {
             </View>
           </View>
           <Text style={[s.amount, { color: colors.secondary }]}>{formatMoney(order.amount)}</Text>
-          {order.eta ? <Text style={[s.eta, { color: colors.textSecondary }]}>ETA: {order.eta}</Text> : null}
+          {edd.target ? <Text style={[s.eta, { color: colors.textSecondary }]}>EDD: {edd.display}</Text> : null}
+            {edd.target && edd.status !== 'Scheduled' && (
+              <EDDBadge status={edd.status} detail={formatVariance(edd.varianceMinutes)} />
+            )}
         </View>
 
         <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>

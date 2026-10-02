@@ -34,6 +34,8 @@ import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import PrimaryButton from '../../components/ui/PrimaryButton';
+import { EDDBadge } from '../../components/ui/EddBadge';
+import { calculateEDD, formatVariance } from '../../utils/eta';
 import {
   DriverScreenHeader,
   InfoRow,
@@ -126,6 +128,10 @@ const DriverActiveTrip: React.FC<{
   const stepIdx = order ? currentStepIndex(order) : -1;
   const finished =
     !!order && effectiveWorkflowStatus(order) === 'Completed';
+  const edd = useMemo(
+    () => (order ? calculateEDD(order, trip) : null),
+    [order, trip]
+  );
   const nextStep: DriverStepDef | null =
     order && !finished && stepIdx < DRIVER_STEPS.length - 1
       ? DRIVER_STEPS[stepIdx + 1]
@@ -255,10 +261,13 @@ const DriverActiveTrip: React.FC<{
                 {trip.distanceKm} km
               </Text>
             )}
-            {!!order.eta && !finished && (
+            {edd?.target && !finished && (
               <Text style={[styles.progressMeta, { color: colors.textSecondary }]}>
-                ETA {order.eta}
+                EDD {edd.display}
               </Text>
+            )}
+            {edd?.target && !finished && edd.status !== 'Scheduled' && (
+              <EDDBadge status={edd.status} detail={formatVariance(edd.varianceMinutes)} />
             )}
           </View>
 

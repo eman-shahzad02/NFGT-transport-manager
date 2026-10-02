@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,6 +13,7 @@ import {
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import MapRouteView from '../../components/ui/MapRouteView';
+import { calculateEDD } from '../../utils/eta';
 import { ChipGroup } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
@@ -69,6 +70,7 @@ const TransporterTracking: React.FC<TransporterTrackingProps> = ({ navigation })
   const checkIns = trip?.checkIns ?? [];
   const lastCoords =
     [...checkIns].reverse().find(c => c.coords)?.coords ?? null;
+  const edd = useMemo(() => (order ? calculateEDD(order, trip) : null), [order, trip]);
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
@@ -113,7 +115,8 @@ const TransporterTracking: React.FC<TransporterTrackingProps> = ({ navigation })
                   order.statusHistory?.find(e => e.status === 'In Transit')?.at ??
                   null
                 }
-                etaText={order.eta ?? null}
+                etaText={edd.target ? `EDD ${edd.display}` : null}
+                eddStatus={edd.status}
                 lastCoords={lastCoords}
               />
               <View

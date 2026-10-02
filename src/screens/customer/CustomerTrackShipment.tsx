@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -19,6 +19,8 @@ import EmptyState from '../../components/ui/EmptyState';
 import StatusBadge from '../../components/ui/StatusBadge';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import { StarRow, StarSelector } from '../../components/ui/StarRating';
+import { EDDBadge } from '../../components/ui/EddBadge';
+import { calculateEDD, formatVariance } from '../../utils/eta';
 import { RouteLine, InfoRow } from './customerWidgets';
 import { useBackNavigation } from '../../hooks/useBackNavigation';
 import {
@@ -261,7 +263,9 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
     100,
     Math.max(0, order.progressPct ?? trip?.progressPct ?? (currentIdx >= 0 ? Math.round(((currentIdx + 1) / ORDER_STATUS_FLOW.length) * 100) : 0))
   );
-  const eta = order.eta ?? trip?.eta;
+  // Calculated EDD replaces the seeded free-text `Order.eta` / `Trip.eta`
+  // strings. The legacy fields are kept in the store untouched.
+  const edd = useMemo(() => calculateEDD(order, trip), [order, trip]);
   const distanceKm = order.distanceKm ?? trip?.distanceKm;
 
   return (
@@ -339,7 +343,7 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
               <View style={styles.etaRow}>
                 <Icon name="time" size={15} color={colors.textSecondary} />
                 <Text style={[styles.etaText, { color: colors.textSecondary }]}>
-                  {eta ? `ETA · ${eta}` : 'ETA will be confirmed by operations'}
+                  {edd.target ? `EDD · ${edd.display}` : 'EDD will be confirmed by operations'}
                 </Text>
                 {distanceKm != null && (
                   <Text style={[styles.distanceText, { color: colors.primary }]}>
@@ -347,6 +351,14 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
                   </Text>
                 )}
               </View>
+              {edd.status !== 'Scheduled' && edd.target && (
+                <View style={styles.eddBadgeRow}>
+                  <EDDBadge
+                    status={edd.status}
+                    detail={formatVariance(edd.varianceMinutes)}
+                  />
+                </View>
+              )}
             </>
           )}
         </View>
@@ -655,6 +667,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     marginTop: 12,
+  },
+  eddBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
   },
   etaText: {
     fontSize: 13,

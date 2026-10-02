@@ -24,6 +24,8 @@ import {
   SectionHeader,
 } from './customerWidgets';
 import { isOngoingOrder, loadCustomerSnapshot } from '../../services/customerService';
+import { calculateEDD } from '../../utils/eta';
+import { EDDBadge } from '../../components/ui/EddBadge';
 
 type TrackingScreenProps = CompositeScreenProps<
   BottomTabScreenProps<CustomerTabParamList, 'CustomerTracking'>,
@@ -112,6 +114,25 @@ const CustomerTracking: React.FC<TrackingScreenProps> = ({ navigation }) => {
         )}
       </View>
       <SectionHeader title={`Active shipments (${orders.length})`} />
+      {/* Calculated EDD for the soonest active shipment. This screen had no
+          ETA line of its own, so this is new UI rather than a swap. */}
+      {orders[0] && (() => {
+        const edd = calculateEDD(orders[0]);
+        return edd.target ? (
+          <View
+            style={[
+              styles.eddRow,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Icon name="calendar" size={16} color={colors.accent} />
+            <Text style={[styles.eddText, { color: colors.textSecondary }]} numberOfLines={1}>
+              {orders[0].id} · EDD {edd.display}
+            </Text>
+            {edd.status !== 'Scheduled' && <EDDBadge status={edd.status} />}
+          </View>
+        ) : null;
+      })()}
       <FlatList
         data={orders}
         keyExtractor={item => item.id}
@@ -157,6 +178,22 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingBottom: 24,
+  },
+  eddRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginHorizontal: 16,
+    marginBottom: 10,
+  },
+  eddText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    flexShrink: 1,
   },
   recoverySection: {
     paddingHorizontal: 16,

@@ -23,6 +23,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { aiSuggestionService } from '../../services/aiSuggestions';
+import { calculateEDD } from '../../utils/eta';
 import {
   CustomerStackParamList,
   CustomerTabParamList,
@@ -153,6 +154,10 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
 
   const stats = computeCustomerStats(snapshot);
   const activeShipment = pickActiveShipment(snapshot.orders);
+  const activeShipmentEdd = useMemo(
+    () => (activeShipment ? calculateEDD(activeShipment) : null),
+    [activeShipment]
+  );
   const activity = buildRecentActivity(snapshot, 5);
 
   const firstName = (user?.name ?? '').split(' ')[0];
@@ -334,7 +339,9 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
             </View>
             <View style={styles.shipmentBottomRow}>
               <Text style={styles.shipmentEta}>
-                {activeShipment.eta ? `ETA ${activeShipment.eta}` : 'ETA to be confirmed'}
+                {activeShipmentEdd.target
+                  ? `EDD ${activeShipmentEdd.display}`
+                  : 'EDD to be confirmed'}
               </Text>
               <View style={[styles.trackInline, { backgroundColor: colors.accent }]}>
                 <Icon name="map" size={14} color="#FFFFFF" />

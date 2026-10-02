@@ -54,6 +54,8 @@ import StatusBadge from '../../components/ui/StatusBadge';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import Icon from '../../components/Icon';
 import FormInput from '../../components/forms/FormInput';
+import { EDDBadge } from '../../components/ui/EddBadge';
+import { calculateEDD } from '../../utils/eta';
 
 /** Append a status-history entry to an order and apply a patch. */
 const pushHistory = async (
@@ -251,6 +253,11 @@ const OrderDetails: React.FC = () => {
   }
 
   // ---- handlers ----------------------------------------------------------
+
+  const edd = useMemo(
+    () => (order ? calculateEDD(order, trip) : null),
+    [order, trip]
+  );
 
   const advanceStatus = async () => {
     const workflow = effectiveWorkflowStatus(order);
@@ -676,6 +683,14 @@ const OrderDetails: React.FC = () => {
 
           {/* Workflow progress */}
           <Text style={[styles.workflowLabel, { color: colors.textMuted }]}>Workflow: {workflow}</Text>
+          {edd.target && (
+            <View style={styles.eddRow}>
+              <Text style={[styles.workflowLabel, { color: colors.textMuted }]}>
+                EDD {edd.display}
+              </Text>
+              {edd.status !== 'Scheduled' && <EDDBadge status={edd.status} />}
+            </View>
+          )}
           <View style={[styles.progressTrack, { backgroundColor: colors.border }]}>
             <View style={[styles.progressFill, { backgroundColor: colors.primary, width: widthPercent(workflow) }]} />
           </View>
@@ -994,6 +1009,7 @@ const styles = StyleSheet.create({
   metaValue: { fontSize: 14, fontWeight: '600', flex: 1, textAlign: 'right', marginLeft: 12 },
   metaAmount: { fontSize: 16, fontWeight: '800' },
   workflowLabel: { fontSize: 12, marginTop: 10, marginBottom: 6 },
+  eddRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   progressTrack: { height: 8, borderRadius: 4, overflow: 'hidden' },
   progressFill: { height: 8, borderRadius: 4 },
   actionButton: { marginBottom: 10 },
