@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { formatCurrency } from '../../utils/currency';
 import {
   View,
@@ -683,7 +683,7 @@ const OrderDetails: React.FC = () => {
 
           {/* Workflow progress */}
           <Text style={[styles.workflowLabel, { color: colors.textMuted }]}>Workflow: {workflow}</Text>
-          {edd.target && (
+          {edd?.target && (
             <View style={styles.eddRow}>
               <Text style={[styles.workflowLabel, { color: colors.textMuted }]}>
                 EDD {edd.display}

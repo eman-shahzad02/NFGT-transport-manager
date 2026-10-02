@@ -96,11 +96,13 @@ export function hasRolled(order: Order, trip?: Trip | null): boolean {
 
 /** When the goods actually arrived, from whichever record recorded it. */
 export function deliveredAt(order: Order, trip?: Trip | null): Date | null {
+  // Each source must go through `parseTimestamp` — `StatusEvent.at` is a raw
+  // string, so reading `.at` directly would return `string` and break the
+  // `Date` contract of this function.
   return (
     parseTimestamp(trip?.completedAt) ??
-    latestEventFor(DELIVERED_STATUSES, order.statusHistory)?.at ??
-    parseTimestamp(order.podAt) ??
-    null
+    parseTimestamp(latestEventFor(DELIVERED_STATUSES, order.statusHistory)?.at) ??
+    parseTimestamp(order.podAt)
   );
 }
 

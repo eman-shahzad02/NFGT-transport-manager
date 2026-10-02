@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -113,8 +113,8 @@ const DriverTracking: React.FC<TrackingProps> = ({ navigation }) => {
               order.statusHistory?.find(e => e.status === 'In Transit')?.at ??
               null
             }
-            etaText={edd.target ? `EDD ${edd.display}` : null}
-            eddStatus={edd.status}
+            etaText={edd?.target ? `EDD ${edd.display}` : null}
+            eddStatus={edd?.status ?? null}
             lastCoords={lastCoords}
           />
 

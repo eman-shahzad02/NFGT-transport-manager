@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -339,7 +339,7 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
             </View>
             <View style={styles.shipmentBottomRow}>
               <Text style={styles.shipmentEta}>
-                {activeShipmentEdd.target
+                {activeShipmentEdd?.target
                   ? `EDD ${activeShipmentEdd.display}`
                   : 'EDD to be confirmed'}
               </Text>

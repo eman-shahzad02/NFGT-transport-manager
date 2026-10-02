@@ -241,7 +241,7 @@ export async function submitRating(
   const raterId = raterEntityId(user);
 
   const created: Rating[] = [];
-  for (const target of selected) {
+  for (const target of targets) {
     const rating = await dataRepository.addRating({
       orderId: order.id,
       raterRole,

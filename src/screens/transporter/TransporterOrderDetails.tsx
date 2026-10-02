@@ -201,10 +201,12 @@ const TransporterOrderDetails: React.FC<Props> = ({ route, navigation }) => {
             </View>
           </View>
           <Text style={[s.amount, { color: colors.secondary }]}>{formatMoney(order.amount)}</Text>
-          {edd.target ? <Text style={[s.eta, { color: colors.textSecondary }]}>EDD: {edd.display}</Text> : null}
-            {edd.target && edd.status !== 'Scheduled' && (
-              <EDDBadge status={edd.status} detail={formatVariance(edd.varianceMinutes)} />
-            )}
+          {edd?.target ? (
+            <Text style={[s.eta, { color: colors.textSecondary }]}>EDD: {edd.display}</Text>
+          ) : null}
+          {edd?.target && edd.status !== 'Scheduled' && (
+            <EDDBadge status={edd.status} detail={formatVariance(edd.varianceMinutes)} />
+          )}
         </View>
 
         <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>

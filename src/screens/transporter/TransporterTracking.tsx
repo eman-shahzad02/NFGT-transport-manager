@@ -115,8 +115,8 @@ const TransporterTracking: React.FC<TransporterTrackingProps> = ({ navigation })
                   order.statusHistory?.find(e => e.status === 'In Transit')?.at ??
                   null
                 }
-                etaText={edd.target ? `EDD ${edd.display}` : null}
-                eddStatus={edd.status}
+                etaText={edd?.target ? `EDD ${edd.display}` : null}
+                eddStatus={edd?.status ?? null}
                 lastCoords={lastCoords}
               />
               <View
