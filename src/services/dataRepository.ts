@@ -309,6 +309,63 @@ class DataRepository {
     return migrated;
   }
 
+  /**
+   * Read-only integrity audit for the ratings store.
+   *
+   * A `Rating` with `ratedEntityType: 'transporter'` is only reachable in the
+   * UI when its order actually links a transporter (`transporterId` or
+   * `transporterName`) — see `ratingService.resolveOrderRatedEntities`. A
+   * rating that breaks that rule still counts towards the transporter's
+   * average on TransporterRatings, so it is reported rather than shown.
+   *
+   * DELIBERATELY NON-DESTRUCTIVE / NON-REPAIRING. The seed shipped one such
+   * record (RT-002 pointed at ORD-001, which has no transporter), and it is
+   * fixed at the seed now — but on a real device a stored rating can be
+   * legitimately orphaned (transporter detached from the order after the fact,
+   * or a server record the order no longer mirrors). Guessing which is true
+   * would risk destroying or silently mis-filing real customer feedback, so
+   * this only logs and lets a human decide.
+   *
+   * Idempotent and side-effect free: it never writes to the store.
+   * Returns the ids it flagged so callers can surface them if they want to.
+   */
+  async auditRatingOrderLinks(): Promise<string[]> {
+    const [ratings, orders] = await Promise.all([
+      this.getRatings(),
+      this.getData<Record<string, unknown>>(STORAGE_KEYS.orders),
+    ]);
+    if (ratings.length === 0 || orders.length === 0) return [];
+
+    const orderById = new Map(orders.map(order => [String(order.id), order]));
+    const flagged: string[] = [];
+
+    ratings.forEach(rating => {
+      if (rating.ratedEntityType !== 'transporter') return;
+      const order = orderById.get(rating.orderId);
+      if (!order) {
+        flagged.push(rating.id);
+        console.warn(
+          `[auditRatingOrderLinks] ${rating.id}: transporter rating points at unknown ` +
+            `order ${rating.orderId} — not shown in the UI, still counted in ${rating.ratedEntityId}'s average`
+        );
+        return;
+      }
+      if (order.transporterId || order.transporterName) return;
+      flagged.push(rating.id);
+      console.warn(
+        `[auditRatingOrderLinks] ${rating.id}: transporter rating for ` +
+          `${rating.ratedEntityId} points at order ${rating.orderId}, which links no ` +
+          `transporter — not shown in the UI, still counted in ${rating.ratedEntityId}'s average`
+      );
+    });
+
+    if (flagged.length === 0) {
+      console.log('[auditRatingOrderLinks] every transporter rating matches its order — OK');
+    }
+
+    return flagged;
+  }
+
   // Recovery request operations
   async getRecoveryRequests(): Promise<RecoveryRequest[]> {
     return this.getData<RecoveryRequest>(STORAGE_KEYS.recoveryRequests);
@@ -876,6 +933,9 @@ class DataRepository {
     // Imported lazily to keep this repository free of a service-level cycle.
     const { repairOrderConsistency } = await import('./orderTransition');
     await repairOrderConsistency();
+    // Then flag (never repair) transporter ratings whose order links no
+    // transporter — invisible in the UI but still counted in an average.
+    await this.auditRatingOrderLinks();
 
     const recoveryRequests = await this.getRecoveryRequests();
     if (recoveryRequests.length === 0) {
@@ -1988,7 +2048,11 @@ class DataRepository {
         },
         {
           id: 'RT-002',
-          orderId: 'ORD-001',
+          // ORD-004 — NOT ORD-001. RT-002 rates a TRANSPORTER, and ORD-001 has
+          // no transporterId / transporterName, so the rating could never be
+          // reached in the UI while still counting towards TP-001's average.
+          // ORD-004 is the completed order that actually links TP-001.
+          orderId: 'ORD-004',
           raterRole: 'customer',
           raterId: 'CU-001',
           raterName: 'ABC Logistics',
