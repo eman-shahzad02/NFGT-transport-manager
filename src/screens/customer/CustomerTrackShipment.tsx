@@ -233,7 +233,8 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
   // plain state, so this is safe to evaluate while the order is still null —
   // the null case is handled INSIDE the callback, never by skipping the hook.
   // (Putting this after `if (loading)` / `if (!order)` threw
-  // "Rendered more hooks than during the previous render".)
+  // "Rendered more hooks than during the previous render", and is now
+  // enforced by `react-hooks/rules-of-hooks` via `npm run lint`.)
   const edd = useMemo(
     () => (order ? calculateEDD(order, trip) : null),
     [order, trip]
@@ -274,7 +275,8 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
     Math.max(0, order.progressPct ?? trip?.progressPct ?? (currentIdx >= 0 ? Math.round(((currentIdx + 1) / ORDER_STATUS_FLOW.length) * 100) : 0))
   );
   // Calculated EDD replaces the seeded free-text `Order.eta` / `Trip.eta`
-  // strings. The legacy fields are kept in the store untouched.
+  // strings. The legacy fields are kept in the store untouched. The `edd`
+  // useMemo itself lives ABOVE the early returns (see the HOOK ORDER comment).
   const distanceKm = order.distanceKm ?? trip?.distanceKm;
 
   return (

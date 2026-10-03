@@ -211,7 +211,10 @@ const AdminQuickActionModal: React.FC<AdminQuickActionModalProps> = ({
       setError('');
       setSaving(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // NOTE: the old `// eslint-disable-next-line react-hooks/exhaustive-deps`
+    // here was dead (that rule is not enabled) and tripped
+    // `eslint --max-warnings 0`. Removed. Re-add the directive alongside the
+    // rule if exhaustive-deps is ever switched on.
   }, [visible, entity]);
 
   if (!config) return null;
