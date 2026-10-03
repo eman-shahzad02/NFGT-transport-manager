@@ -325,7 +325,20 @@ export const ReverseLoadCard: React.FC<{
       ]}
       onPress={onPress}
       activeOpacity={0.85}
-      accessibilityRole="button"
+      /*
+       * NO `accessibilityRole="button"` on this outer wrapper.
+       *
+       * On web, react-native-web maps `accessibilityRole="button"` to a real
+       * `<button>` element (`propsToAccessibilityComponent` ->
+       * `roleComponents.button = 'button'`). The "View & Bid" control below
+       * IS a button role, so a button role here would produce invalid HTML
+       * (`<button>` inside `<button>`) and a React hydration warning:
+       * "In HTML, <button> cannot be a descendant of <button>".
+       *
+       * Without the role the outer wrapper renders a plain <div>, which nests
+       * a <button> legally. This is the same approach `RouteLoadCard` above
+       * already uses, and both remain independently pressable.
+       */
       accessibilityLabel={`Open return load ${load.id} from ${load.from} to ${load.to}`}
     >
       {/* Why it is a reverse load — the matched return leg. */}
