@@ -1,24 +1,108 @@
 /**
  * Nested-interactive-element audit.
  *
- * React Native Web renders `TouchableOpacity` / `Pressable` as a real
- * `<button>`, so nesting one inside another produces invalid HTML and a
- * hydration warning. This walks the JSX of the files named on the command line
- * and reports every pressable that sits inside another pressable.
+ * WHAT IT CHECKS
+ * React Native Web renders a pressable as a real `<button>` element ONLY when
+ * its accessibility role resolves to "button":
  *
- * Plain Node (no dependencies):  node scripts/checkNestedButtons.mjs <file...>
+ *   View -> createElement -> AccessibilityUtil.propsToAccessibilityComponent
+ *       var roleProp = props.role || props.accessibilityRole;
+ *       ... return roleComponents[role];      // roleComponents.button = 'button'
+ *
+ * If no role is set it returns undefined and the element falls back to a plain
+ * `<div>` (node_modules/react-native-web/dist/exports/createElement/index.js,
+ * line 22: `var Component = accessibilityComponent || component;`).
+ *
+ * So a `TouchableOpacity` WITHOUT `accessibilityRole="button"` is a `<div>` and
+ * legally contains buttons. Counting every pressable as a button produces false
+ * positives -- including on code that was deliberately written this way (see
+ * the ReverseLoadCard comment in src/screens/transporter/transporterWidgets.tsx).
+ *
+ * This therefore flags only: a button-role element inside another button-role
+ * element, which is invalid HTML and produces a React hydration warning.
+ *
+ * Plain Node, no dependencies:
+ *   node Scripts/checkNestedButtons.mjs <file-or-dir...>
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** Pressable primitives, used to decide what to descend into for reporting. */
 const PRESSABLE = new Set([
   'TouchableOpacity',
   'TouchableHighlight',
   'TouchableWithoutFeedback',
   'TouchableNativeFeedback',
   'Pressable',
-  'ShareButton',
 ]);
+
+/**
+ * Components that render a button role *internally*, so a call site gives no
+ * hint that they are buttons. MAINTENANCE: when you add a shared component
+ * that hardcodes accessibilityRole="button", add its name here.
+ */
+const INTERNAL_BUTTON = new Set([
+  // src/components/ui/*
+  'ActivityRow', 'AppDrawer', 'AppHeader', 'BottomSheet', 'ChipGroup', 'Fab',
+  'GridMenuTile', 'InputField', 'KpiStrip', 'LoadBoardCard', 'OutlineButton',
+  'PrimaryButton', 'QuickActionTile', 'RoleCard', 'ScreenHeader', 'SearchBar',
+  'SecondaryButton', 'SectionTitle', 'ShareButton', 'StarRating',
+  // shared screen widgets that set the role internally
+  'CustomerScreenHeader', 'LoadCard', 'OrderCard', 'ChipSelect',
+  'DriverScreenHeader', 'TransporterScreenHeader', 'QuickActionButton',
+  'RouteLoadCard', 'ReverseLoadCard', 'TransporterOrderCard',
+]);
+
+/**
+ * Components that render through a React portal (RNW `Modal` calls
+ * `createPortal` into a detached div appended to document.body), so their
+ * children are NOT DOM descendants of anything wrapping them. Buttons inside
+ * them are therefore legal regardless of what surrounds the component.
+ * MAINTENANCE: add any component that renders a <Modal> internally.
+ */
+const PORTAL_BOUNDARY = new Set(['Modal', 'BottomSheet', 'ConfirmModal']);
+
+/**
+ * Does this opening tag set a button role?
+ * Covers `="button"`, `='button'` and dynamic `{onPress ? 'button' : undefined}`.
+ */
+function hasButtonRole(tag) {
+  return (
+    /accessibilityRole\s*=\s*"button"/.test(tag) ||
+    /accessibilityRole\s*=\s*'button'/.test(tag) ||
+    /accessibilityRole\s*=\s*\{[^}]*'button'/.test(tag) ||
+    /\brole\s*=\s*"button"/.test(tag) ||
+    /\brole\s*=\s*'button'/.test(tag)
+  );
+}
+
+/**
+ * Blank out comments only, preserving string literals (so role attributes stay
+ * readable) and preserving length/newlines so offsets still line up.
+ */
+function stripComments(src) {
+  let out = '';
+  let i = 0;
+  while (i < src.length) {
+    if (src[i] === '/' && src[i + 1] === '/') {
+      while (i < src.length && src[i] !== '\n') {
+        out += ' ';
+        i++;
+      }
+    } else if (src[i] === '/' && src[i + 1] === '*') {
+      while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) {
+        out += src[i] === '\n' ? '\n' : ' ';
+        i++;
+      }
+      out += '  ';
+      i += 2;
+    } else {
+      out += src[i];
+      i++;
+    }
+  }
+  return out;
+}
 
 /** Blank out string/comment bodies so bracket + tag scanning can't trip on text. */
 function stripStringsAndComments(src) {
@@ -63,7 +147,15 @@ function stripStringsAndComments(src) {
 }
 
 function check(file) {
-  const src = stripStringsAndComments(fs.readFileSync(file, 'utf8'));
+  const raw = fs.readFileSync(file, 'utf8');
+  // stripStringsAndComments preserves length and newlines, so any offset into
+  // `src` is the same offset into `raw` -- we scan with `src` (so text and
+  // comments can't confuse tag detection) but read attributes from `noComments`
+  // (comments still blanked, because a comment inside an opening tag may MENTION
+  // accessibilityRole="button" without setting it; string literals preserved
+  // because string-stripping would erase the role value itself).
+  const noComments = stripComments(raw);
+  const src = stripStringsAndComments(raw);
 
   const stack = [];
   const nested = [];
@@ -129,19 +221,35 @@ function check(file) {
     const selfClosing = tag.endsWith('/>');
     const line = src.slice(0, i).split('\n').length;
 
-    // Nearest enclosing *interactive* ancestor (fragments/`View`s are skipped).
-    const pressableAncestor = [...stack].reverse().find((e) => PRESSABLE.has(e.name));
+    // Renders a real <button> on web if it declares the role itself (this is
+    // true for ANY element, including a <View>), or if it is a known
+    // button-rendering component that hardcodes the role internally.
+    const rawTag = noComments.slice(i, j + 1);
+    const isPortal = PORTAL_BOUNDARY.has(name);
+    const isButton =
+      !isPortal && (INTERNAL_BUTTON.has(name) || hasButtonRole(rawTag));
 
-    if (PRESSABLE.has(name)) {
+    // Nearest enclosing <button> ancestor. Walking up the stack, a portal
+    // boundary terminates the DOM subtree, so nothing above it counts.
+    let ancestor = null;
+    for (let k = stack.length - 1; k >= 0; k--) {
+      if (stack[k].isPortal) break;
+      if (stack[k].isButton) {
+        ancestor = stack[k];
+        break;
+      }
+    }
+
+    if (isButton) {
       pressables++;
-      if (pressableAncestor) {
+      if (ancestor) {
         nested.push(
-          `${path.basename(file)}:${line} <${name}> nested inside <${pressableAncestor.name}> (line ${pressableAncestor.line})`
+          `${path.relative(process.cwd(), file)}:${line} <${name}> (button role) nested inside <${ancestor.name}> (line ${ancestor.line})`
         );
       }
-      if (!selfClosing) stack.push({ name, line });
+      if (!selfClosing) stack.push({ name, line, isButton: true, isPortal });
     } else if (!selfClosing && !name.includes('.')) {
-      stack.push({ name, line });
+      stack.push({ name, line, isButton: false, isPortal });
     }
 
     i = j + 1;
@@ -149,19 +257,44 @@ function check(file) {
   return { nested, pressables };
 }
 
-const files = process.argv.slice(2);
+/** Recursively collect JSX source files under a path (file or directory). */
+function collect(target) {
+  const stat = fs.statSync(target);
+  if (stat.isFile()) return [target];
+  const out = [];
+  for (const entry of fs.readdirSync(target, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+    const full = path.join(target, entry.name);
+    if (entry.isDirectory()) out.push(...collect(full));
+    else if (/\.(tsx|jsx)$/.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+const targets = process.argv.slice(2);
+if (targets.length === 0) {
+  console.error('Usage: node Scripts/checkNestedButtons.mjs <file-or-dir...>');
+  process.exit(2);
+}
+
+const files = targets.flatMap(collect).sort();
 let totalPressables = 0;
+let totalFiles = 0;
 const allNested = [];
 
 for (const file of files) {
   const { nested, pressables } = check(file);
   totalPressables += pressables;
+  totalFiles++;
   allNested.push(...nested);
-  console.log(`${path.basename(file)}: ${pressables} pressable(s), ${nested.length} nested`);
+  // Only report per-file when something is wrong, or for a small file list.
+  if (nested.length > 0 || files.length <= 20) {
+    console.log(`${path.relative(process.cwd(), file)}: ${pressables} pressable(s), ${nested.length} nested`);
+  }
 }
 
 console.log('');
-console.log(`Total pressables checked: ${totalPressables}`);
+console.log(`Scanned ${totalFiles} file(s); ${totalPressables} pressable(s) checked.`);
 if (allNested.length > 0) {
   console.log(`FAIL - ${allNested.length} nested pressable(s):`);
   allNested.forEach((n) => console.log('  ' + n));

@@ -42,7 +42,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src --max-warnings 0"
+    "check:nested": "node Scripts/checkNestedButtons.mjs src",
+    "lint": "eslint src --max-warnings 0 && npm run check:nested"
   },
   "private": true
 }
