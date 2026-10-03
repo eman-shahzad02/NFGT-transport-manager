@@ -35,6 +35,8 @@ import EmptyState from '../../components/ui/EmptyState';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import { EDDBadge } from '../../components/ui/EddBadge';
+import ShareButton from '../../components/ui/ShareButton';
+import { buildDriverTripShareText } from '../../utils/whatsappShare';
 import { calculateEDD, formatVariance } from '../../utils/eta';
 import {
   DriverScreenHeader,
@@ -288,6 +290,16 @@ const DriverActiveTrip: React.FC<{
               </Text>
             </View>
           ) : null}
+
+        <ShareButton
+          text={buildDriverTripShareText(
+            order,
+            edd,
+            customer?.name,
+            customer?.phone
+          )}
+          label={`Share delivery ${order.id} on WhatsApp`}
+        />
           <Text style={[styles.workflowNote, { color: colors.textMuted }]}>
             Status syncs to the customer's tracking screen instantly.
           </Text>

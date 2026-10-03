@@ -34,6 +34,8 @@ import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
+import ShareButton from '../../components/ui/ShareButton';
+import { buildLoadShareText } from '../../utils/whatsappShare';
 
 type LoadDetailsProps = NativeStackScreenProps<
   TransporterStackParamList,
@@ -262,20 +264,27 @@ const TransporterLoadDetails: React.FC<LoadDetailsProps> = ({ route, navigation 
         title="Load Details"
         subtitle={`${loadRecord.id} · posted ${postedAt}`}
         rightAction={
-          <TouchableOpacity
-            hitSlop={{ top: 8, bottom: 8 }}
-            onPress={handleToggleBookmark}
-            style={[
-              styles.bookmarkBtn,
-              { borderColor: colors.border, backgroundColor: colors.surfaceLight },
-            ]}
-          >
-            <Icon
-              name={bookmarked ? 'bookmark' : 'bookmark-outline'}
-              size={18}
-              color={bookmarked ? colors.accent : colors.text}
+          <View style={styles.headerActions}>
+            <ShareButton
+              compact
+              label={`Share load ${loadRecord.id} on WhatsApp`}
+              text={buildLoadShareText(loadRecord, customer?.name ?? loadRecord.customerName)}
             />
-          </TouchableOpacity>
+            <TouchableOpacity
+              hitSlop={{ top: 8, bottom: 8 }}
+              onPress={handleToggleBookmark}
+              style={[
+                styles.bookmarkBtn,
+                { borderColor: colors.border, backgroundColor: colors.surfaceLight },
+              ]}
+            >
+              <Icon
+                name={bookmarked ? 'bookmark' : 'bookmark-outline'}
+                size={18}
+                color={bookmarked ? colors.accent : colors.text}
+              />
+            </TouchableOpacity>
+          </View>
         }
       />
 
@@ -592,6 +601,7 @@ const styles = StyleSheet.create({
   flex1: { flex: 1 },
   scroll: { paddingBottom: 24, ...SCREEN_WIDTH },
   doneText: { fontSize: 14, fontWeight: '700' },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   bookmarkBtn: {
     width: 36,
     height: 36,

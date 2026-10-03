@@ -22,6 +22,8 @@ import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { EDDBadge } from '../../components/ui/EddBadge';
 import { calculateEDD, formatVariance } from '../../utils/eta';
+import ShareButton from '../../components/ui/ShareButton';
+import { buildOrderShareText } from '../../utils/whatsappShare';
 import { formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
@@ -208,6 +210,11 @@ const TransporterOrderDetails: React.FC<Props> = ({ route, navigation }) => {
             <EDDBadge status={edd.status} detail={formatVariance(edd.varianceMinutes)} />
           )}
         </View>
+
+        <ShareButton
+          text={buildOrderShareText(order, edd, trip)}
+          label={`Share order ${order.id} on WhatsApp`}
+        />
 
         <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[s.cardTitle, { color: colors.text }]}>Trip Lifecycle</Text>

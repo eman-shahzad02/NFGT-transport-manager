@@ -15,6 +15,8 @@ import {
 } from '../../services/recoveryService';
 import { LOCALE } from '../../constants/locale';
 import { formatCurrency } from '../../utils/currency';
+import ShareButton from '../../components/ui/ShareButton';
+import { buildRecoveryShareText } from '../../utils/whatsappShare';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import ScreenHeader from '../../components/ui/ScreenHeader';
 import EmptyState from '../../components/ui/EmptyState';
@@ -64,6 +66,12 @@ const CustomerRecoveryTracking: React.FC<Props> = ({ navigation, route }) => {
           <View style={styles.rowBetween}><View style={styles.flex}><Text style={[styles.requestId, { color: colors.textMuted }]}>{request.id}</Text><Text style={[styles.statusTitle, { color: colors.text }]}>{recoveryStatusLabel(request.status)}</Text></View><StatusBadge status={recoveryStatusLabel(request.status)} /></View>
           {request.eta && <Text style={[styles.eta, { color: colors.primary }]}>ETA · {request.eta}</Text>}
         </View>
+
+        <ShareButton
+          text={buildRecoveryShareText(request)}
+          label={`Share recovery ${request.id} on WhatsApp`}
+        />
+
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.cardTitle, { color: colors.text }]}>Recovery details</Text>
           <InfoRow icon="location" label="Pickup" value={request.location.address ?? 'UAE location'} />

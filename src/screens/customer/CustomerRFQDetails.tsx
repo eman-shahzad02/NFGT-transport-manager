@@ -14,6 +14,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { CustomerStackParamList } from '../../types/navigation';
 import { Quotation, RFQLineItem } from '../../types/data';
+import ShareButton from '../../components/ui/ShareButton';
+import { buildQuotationShareText } from '../../utils/whatsappShare';
 import {
   QUOTATION_STATUS_FLOW,
   deriveExpiredStatus,
@@ -195,6 +197,11 @@ const CustomerRFQDetails: React.FC<Props> = ({ navigation, route }) => {
             </Text>
           ) : null}
         </View>
+
+        <ShareButton
+          text={buildQuotationShareText(quotation, quotationServiceLabel(quotation.serviceType))}
+          label={`Share quotation ${quotation.id} on WhatsApp`}
+        />
 
         {/* Scope */}
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>

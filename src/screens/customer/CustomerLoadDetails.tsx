@@ -22,6 +22,8 @@ import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
+import ShareButton from '../../components/ui/ShareButton';
+import { buildLoadShareText } from '../../utils/whatsappShare';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import { RouteLine } from './customerWidgets';
@@ -222,6 +224,11 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
             </Text>
           )}
         </View>
+
+        <ShareButton
+          text={buildLoadShareText(load, load.customerName)}
+          label={`Share load ${load.id} on WhatsApp`}
+        />
 
         {/* Awarded transporter banner */}
         {assignedBid && (

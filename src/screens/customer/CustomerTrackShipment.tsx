@@ -21,6 +21,8 @@ import PrimaryButton from '../../components/ui/PrimaryButton';
 import { StarRow, StarSelector } from '../../components/ui/StarRating';
 import { EDDBadge } from '../../components/ui/EddBadge';
 import { calculateEDD, formatVariance } from '../../utils/eta';
+import ShareButton from '../../components/ui/ShareButton';
+import { buildOrderShareText } from '../../utils/whatsappShare';
 import { RouteLine, InfoRow } from './customerWidgets';
 import { useBackNavigation } from '../../hooks/useBackNavigation';
 import {
@@ -299,6 +301,11 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
           </Text>
         </View>
         <StatusBadge status={workflow} />
+        <ShareButton
+          compact
+          label={`Share shipment ${order.id} on WhatsApp`}
+          text={buildOrderShareText(order, edd, trip)}
+        />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>

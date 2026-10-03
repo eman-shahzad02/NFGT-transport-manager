@@ -16,6 +16,8 @@ import LoadingState from '../../components/ui/LoadingState';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Icon from '../../components/Icon';
+import ShareButton from '../../components/ui/ShareButton';
+import { buildRentalShareText } from '../../utils/whatsappShare';
 
 type Props = NativeStackScreenProps<CustomerStackParamList, 'CustomerRentalTracking'>;
 
@@ -98,6 +100,11 @@ const CustomerRentalTracking: React.FC<Props> = ({ navigation, route }) => {
           </Text>
           <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>Total rental amount</Text>
         </View>
+
+        <ShareButton
+          text={buildRentalShareText(rental)}
+          label={`Share rental ${rental.id} on WhatsApp`}
+        />
 
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.cardTitle, { color: colors.text }]}>Equipment</Text>
