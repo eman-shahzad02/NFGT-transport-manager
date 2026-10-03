@@ -229,6 +229,16 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
    */
   const showRatingCard = completed && parties.length > 0;
 
+  // HOOK ORDER: must sit above every early return below. `order`/`trip` are
+  // plain state, so this is safe to evaluate while the order is still null —
+  // the null case is handled INSIDE the callback, never by skipping the hook.
+  // (Putting this after `if (loading)` / `if (!order)` threw
+  // "Rendered more hooks than during the previous render".)
+  const edd = useMemo(
+    () => (order ? calculateEDD(order, trip) : null),
+    [order, trip]
+  );
+
   if (loading) {
     return (
       <View style={[styles.flex, styles.centerWrap, { backgroundColor: colors.background, paddingTop: insets.top }]}>
@@ -265,7 +275,6 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
   );
   // Calculated EDD replaces the seeded free-text `Order.eta` / `Trip.eta`
   // strings. The legacy fields are kept in the store untouched.
-  const edd = useMemo(() => calculateEDD(order, trip), [order, trip]);
   const distanceKm = order.distanceKm ?? trip?.distanceKm;
 
   return (
@@ -343,7 +352,7 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
               <View style={styles.etaRow}>
                 <Icon name="time" size={15} color={colors.textSecondary} />
                 <Text style={[styles.etaText, { color: colors.textSecondary }]}>
-                  {edd.target ? `EDD · ${edd.display}` : 'EDD will be confirmed by operations'}
+                  {edd?.target ? `EDD · ${edd.display}` : 'EDD will be confirmed by operations'}
                 </Text>
                 {distanceKm != null && (
                   <Text style={[styles.distanceText, { color: colors.primary }]}>
@@ -351,7 +360,7 @@ const CustomerTrackShipment: React.FC<TrackProps> = ({ navigation, route }) => {
                   </Text>
                 )}
               </View>
-              {edd.status !== 'Scheduled' && edd.target && (
+              {edd?.status !== 'Scheduled' && edd?.target && (
                 <View style={styles.eddBadgeRow}>
                   <EDDBadge
                     status={edd.status}

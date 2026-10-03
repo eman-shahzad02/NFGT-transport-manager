@@ -52,6 +52,20 @@ const TransporterTracking: React.FC<TransporterTrackingProps> = ({ navigation })
     }, [load])
   );
 
+  // HOOK ORDER: every hook above every early return below. `running`/`order`/
+  // `trip` are derived here (NOT after the guard) because the hook needs them,
+  // and they stay null-safe while `snapshot` is still null on the first render.
+  const running = (snapshot?.orders ?? []).filter(o => o.status === 'in-transit');
+  const order: Order | null =
+    running.find(o => o.id === selectedId) ?? running[0] ?? null;
+  const trip: Trip | null = order
+    ? snapshot?.trips.find(t => t.orderId === order.id) ?? null
+    : null;
+  const checkIns = trip?.checkIns ?? [];
+  const lastCoords =
+    [...checkIns].reverse().find(c => c.coords)?.coords ?? null;
+  const edd = useMemo(() => (order ? calculateEDD(order, trip) : null), [order, trip]);
+
   if (loading || !snapshot) {
     return (
       <View style={[styles.flex, { backgroundColor: colors.background }]}>
@@ -60,17 +74,6 @@ const TransporterTracking: React.FC<TransporterTrackingProps> = ({ navigation })
       </View>
     );
   }
-
-  const running = snapshot.orders.filter(o => o.status === 'in-transit');
-  const order: Order | null =
-    running.find(o => o.id === selectedId) ?? running[0] ?? null;
-  const trip: Trip | null = order
-    ? snapshot.trips.find(t => t.orderId === order.id) ?? null
-    : null;
-  const checkIns = trip?.checkIns ?? [];
-  const lastCoords =
-    [...checkIns].reverse().find(c => c.coords)?.coords ?? null;
-  const edd = useMemo(() => (order ? calculateEDD(order, trip) : null), [order, trip]);
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>

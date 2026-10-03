@@ -66,6 +66,18 @@ const DriverTracking: React.FC<TrackingProps> = ({ navigation }) => {
     }, [load])
   );
 
+  // HOOK ORDER: every hook above every early return below. `order`/`trip` are
+  // derived here (NOT after the guard) because the hook needs them, and they
+  // are null-safe against `snapshot` still being null on the first render.
+  const order: Order | null = pickActiveAssignment(snapshot?.orders ?? []);
+  const trip: Trip | null = order
+    ? snapshot?.trips.find(t => t.orderId === order.id) ?? null
+    : null;
+  const checkIns = trip?.checkIns ?? [];
+  const lastCoords =
+    [...checkIns].reverse().find(c => c.coords)?.coords ?? null;
+  const edd = useMemo(() => (order ? calculateEDD(order, trip) : null), [order, trip]);
+
   if (loading || !snapshot) {
     return (
       <View style={[styles.flex, { backgroundColor: colors.background }]}>
@@ -74,15 +86,6 @@ const DriverTracking: React.FC<TrackingProps> = ({ navigation }) => {
       </View>
     );
   }
-
-  const order: Order | null = pickActiveAssignment(snapshot.orders);
-  const trip: Trip | null = order
-    ? snapshot.trips.find(t => t.orderId === order.id) ?? null
-    : null;
-  const checkIns = trip?.checkIns ?? [];
-  const lastCoords =
-    [...checkIns].reverse().find(c => c.coords)?.coords ?? null;
-  const edd = useMemo(() => (order ? calculateEDD(order, trip) : null), [order, trip]);
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>

@@ -236,6 +236,14 @@ const OrderDetails: React.FC = () => {
     loadData();
   }, [loadData]);
 
+  // HOOK ORDER: must sit above the `if (loading)` / `if (!order)` early
+  // returns below. The null case is handled inside the callback so the hook
+  // itself always runs (avoids "Rendered more hooks than the previous render").
+  const edd = useMemo(
+    () => (order ? calculateEDD(order, trip) : null),
+    [order, trip]
+  );
+
   if (loading) {
     return (
       <ScreenContainer scrollable={false}>
@@ -253,11 +261,6 @@ const OrderDetails: React.FC = () => {
   }
 
   // ---- handlers ----------------------------------------------------------
-
-  const edd = useMemo(
-    () => (order ? calculateEDD(order, trip) : null),
-    [order, trip]
-  );
 
   const advanceStatus = async () => {
     const workflow = effectiveWorkflowStatus(order);
