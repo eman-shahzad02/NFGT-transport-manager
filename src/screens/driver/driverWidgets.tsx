@@ -100,9 +100,16 @@ export const SectionHeader: React.FC<{
   );
 };
 
-/** Single-select chip group used for filters (day/week/month, categories…). */
+/**
+ * Single-select chip group used for filters (day/week/month, categories…).
+ *
+ * `disabled` is OPTIONAL and defaults to `undefined`, so every existing caller
+ * behaves exactly as before. It exists so a chip can be made visibly
+ * unavailable — e.g. "Nearest first" once location permission is denied —
+ * without removing it from the row (which would shift the other chips).
+ */
 export const ChipGroup: React.FC<{
-  options: readonly { key: string; label: string }[];
+  options: readonly { key: string; label: string; disabled?: boolean }[];
   value: string;
   onChange: (key: string) => void;
 }> = ({ options, value, onChange }) => {
@@ -111,20 +118,27 @@ export const ChipGroup: React.FC<{
     <View style={styles.chipWrap}>
       {options.map(o => {
         const active = o.key === value;
+        const disabled = o.disabled === true;
         return (
           <TouchableOpacity
             key={o.key}
-            onPress={() => onChange(o.key)}
+            onPress={() => {
+              if (!disabled) onChange(o.key);
+            }}
+            disabled={disabled}
             style={[
               styles.chip,
               {
                 backgroundColor: active ? colors.primary : colors.surface,
                 borderColor: active ? colors.primary : colors.border,
+                // Muted, still legible — a disabled control should read as
+                // "present but unavailable", not "hidden".
+                opacity: disabled ? 0.45 : 1,
               },
             ]}
             accessibilityRole="button"
             accessibilityLabel={o.label}
-            accessibilityState={{ selected: active }}
+            accessibilityState={{ selected: active, disabled }}
           >
             <Text
               style={[

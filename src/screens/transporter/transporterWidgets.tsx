@@ -182,10 +182,24 @@ export const RouteLoadCard: React.FC<{
   load: Load;
   bookmarked: boolean;
   bidStatus?: 'pending' | 'accepted' | 'rejected' | null;
+  /**
+   * Approximate straight-line distance chip, e.g. '~18 km' or
+   * 'Distance unknown'. Only passed while "Nearest first" sorting is active;
+   * `null`/omitted renders the card exactly as before.
+   */
+  distanceLabel?: string | null;
   onToggleBookmark: () => void;
   onBid: () => void;
   onPress?: () => void;
-}> = ({ load, bookmarked, bidStatus = null, onToggleBookmark, onBid, onPress }) => {
+}> = ({
+  load,
+  bookmarked,
+  bidStatus = null,
+  distanceLabel = null,
+  onToggleBookmark,
+  onBid,
+  onPress,
+}) => {
   const { colors } = useTheme();
   const bidActive = !!bidStatus;
   const CardWrapper = onPress ? TouchableOpacity : View;
@@ -258,6 +272,14 @@ export const RouteLoadCard: React.FC<{
       </Text>
 
       <View style={styles.chipRow}>
+        {!!distanceLabel && (
+          <View style={[styles.metaChip, { backgroundColor: colors.background }]}>
+            <Icon name="location" size={13} color={colors.textSecondary} />
+            <Text style={[styles.metaChipText, { color: colors.textSecondary }]}>
+              {distanceLabel}
+            </Text>
+          </View>
+        )}
         <View style={[styles.metaChip, { backgroundColor: colors.background }]}>
           <Icon name="vehicle-outline" size={13} color={colors.textSecondary} />
           <Text style={[styles.metaChipText, { color: colors.textSecondary }]}>

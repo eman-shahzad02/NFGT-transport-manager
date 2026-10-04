@@ -26,6 +26,18 @@ import {
   toggleBookmark,
   TransporterSnapshot,
 } from '../../services/transporterService';
+// Single existing expo-location entry point in the app — reused so the
+// transporter's permission flow is byte-for-byte the driver's, rather than a
+// second, subtly different one. Never throws: resolves null when permission is
+// denied or GPS is unavailable (and on web, when navigator.permissions is
+// missing it throws internally and is caught there).
+import { captureGpsPosition } from '../../services/driverService';
+import {
+  approxDistanceKm,
+  CityPoint,
+  DISTANCE_UNKNOWN_LABEL,
+  formatApproxDistanceKm,
+} from '../../services/geoService';
 import SearchBar from '../../components/ui/SearchBar';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
@@ -58,10 +70,19 @@ const CITY_FILTERS = [
   { key: 'Al Ain', label: 'Al Ain' },
 ];
 
+/**
+ * Sort chips. `nearest` is appended inline at render time because its disabled
+ * state depends on a live permission result that only exists after the user
+ * actually taps it.
+ */
 const SORT_OPTIONS = [
   { key: 'date', label: 'Sort: Newest' },
   { key: 'trucks', label: 'Sort: Truck Count' },
 ];
+
+/** One-line explanation shown under the chips when the tap did not yield a fix. */
+const LOCATION_DENIED_MESSAGE =
+  'Location permission is off, so “Nearest first” is unavailable. Enable location for NFGT in your device settings to sort loads by distance.';
 
 const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
   const { user } = useAuth();
@@ -72,6 +93,11 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
   const [category, setCategory] = useState('all');
   const [city, setCity] = useState('all');
   const [sort, setSort] = useState<string>('date');
+  /** Device fix, captured only once the user taps "Nearest first". */
+  const [deviceLocation, setDeviceLocation] = useState<CityPoint | null>(null);
+  /** Set when that tap returned no fix — drives the disabled chip + explanation. */
+  const [locationDenied, setLocationDenied] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [fromCity, setFromCity] = useState('');
   const [toCity, setToCity] = useState('');
   const [showFilters, setShowFilters] = useState(false);
@@ -101,6 +127,64 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
     }, [load])
   );
 
+  /**
+   * Request the device fix for "Nearest first".
+   *
+   * Deliberately triggered ONLY by an explicit tap on the chip — never on
+   * screen load or focus — so opening the board does not prompt for location.
+   *
+   * `captureGpsPosition()` returns null when permission is denied, GPS is
+   * unavailable, or the platform API is missing. In every one of those cases we
+   * set `locationDenied` and leave `sort` untouched: we do NOT silently fall
+   * back to another sort, we surface the reason and keep the chip disabled.
+   */
+  const handleNearestSort = useCallback(async () => {
+    setLocating(true);
+    try {
+      const coords = await captureGpsPosition();
+      if (!coords) {
+        setLocationDenied(true);
+        return;
+      }
+      setDeviceLocation({ lat: coords.lat, lng: coords.lng });
+      setLocationDenied(false);
+      setSort('nearest');
+    } catch (error) {
+      // captureGpsPosition already swallows its own errors; this is belt-and-braces
+      // so an unexpected throw can never take the screen down.
+      console.error('Could not resolve device location:', error);
+      setLocationDenied(true);
+    } finally {
+      setLocating(false);
+    }
+  }, []);
+
+  const handleSortChange = useCallback(
+    (key: string) => {
+      if (key === 'nearest') {
+        // Already have a fix (or one is in flight) — no second permission prompt.
+        if (deviceLocation) {
+          setSort('nearest');
+          return;
+        }
+        void handleNearestSort();
+        return;
+      }
+      setSort(key);
+    },
+    [deviceLocation, handleNearestSort]
+  );
+
+  /** Distance per load id, only while "Nearest first" is the active sort. */
+  const distancesById = useMemo(() => {
+    const map = new Map<string, number | null>();
+    if (sort !== 'nearest' || !deviceLocation) return map;
+    for (const l of snapshot?.loads ?? []) {
+      map.set(l.id, approxDistanceKm(l.from, l.state, deviceLocation));
+    }
+    return map;
+  }, [snapshot, sort, deviceLocation]);
+
   const visibleLoads = useMemo(() => {
     const q = query.trim().toLowerCase();
     let list = snapshot?.loads.filter(l => {
@@ -119,11 +203,22 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
         l.cargo.toLowerCase().includes(q)
       );
     });
+    if (sort === 'nearest') {
+      // Ascending straight-line distance. Loads whose origin has no mapped
+      // coordinate keep their place in the list but sink to the bottom
+      // (Infinity) rather than being hidden — they are still bidable.
+      const d = (l: Load) => distancesById.get(l.id) ?? Infinity;
+      return [...(list ?? [])].sort((a, b) => {
+        const delta = d(a) - d(b);
+        // Stable, deterministic tiebreak for equal/unknown distances.
+        return delta !== 0 ? delta : b.id.localeCompare(a.id);
+      });
+    }
     list = [...(list ?? [])].sort((a, b) =>
       sort === 'trucks' ? b.trucks - a.trucks : b.id.localeCompare(a.id)
     );
     return list;
-  }, [snapshot, query, category, city, fromCity, toCity, sort]);
+  }, [snapshot, query, category, city, fromCity, toCity, sort, distancesById]);
 
   const handleToggleBookmark = async (loadId: string) => {
     if (!user || !snapshot) return;
@@ -223,7 +318,29 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
         value={city}
         onChange={setCity}
       />
-      <ChipGroup options={SORT_OPTIONS} value={sort} onChange={setSort} />
+      <ChipGroup
+        options={[
+          ...SORT_OPTIONS,
+          {
+            key: 'nearest',
+            label: locating ? 'Locating…' : 'Nearest first',
+            disabled: locationDenied,
+          },
+        ]}
+        value={sort}
+        onChange={handleSortChange}
+      />
+      {locationDenied && (
+        <Text style={[styles.locationNote, { color: colors.textSecondary }]}>
+          {LOCATION_DENIED_MESSAGE}
+        </Text>
+      )}
+      {sort === 'nearest' && (
+        <Text style={[styles.locationNote, { color: colors.textSecondary }]}>
+          Straight-line distances to pickup areas from your current position —
+          approximate, not road distances.
+        </Text>
+      )}
       {showFilters && (
         <View style={styles.filtersRow}>
           <View style={styles.flex1}>
@@ -260,12 +377,21 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
         >
           {visibleLoads.map(load => {
             const bid = bidForLoad(snapshot?.bids ?? [], load.id);
+            const km =
+              sort === 'nearest' ? distancesById.get(load.id) : undefined;
+            const distanceLabel =
+              sort !== 'nearest'
+                ? null
+                : km === null || km === undefined
+                  ? DISTANCE_UNKNOWN_LABEL
+                  : formatApproxDistanceKm(km);
             return (
               <RouteLoadCard
                 key={load.id}
                 load={load}
                 bookmarked={isBookmarked(snapshot?.profile ?? null, load.id)}
                 bidStatus={(bid?.status as 'pending' | 'accepted' | 'rejected') ?? null}
+                distanceLabel={distanceLabel}
                 onToggleBookmark={() => handleToggleBookmark(load.id)}
                 onBid={() => openBid(load)}
                 onPress={() =>
@@ -380,6 +506,12 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 16,
     paddingTop: 4,
+  },
+  locationNote: {
+    fontSize: 11.5,
+    lineHeight: 16,
+    paddingHorizontal: 16,
+    paddingTop: 6,
   },
   modalOverlay: {
     flex: 1,
