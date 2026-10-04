@@ -530,6 +530,20 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
           approximate, not road distances.
         </Text>
       )}
+      {/* ONE scroll container for the filter panel AND the load list.
+
+          The panel used to be a SIBLING rendered above the list's ScrollView.
+          The root is a `flex: 1` column, so a tall panel (price row + wrapping
+          truck chips + the saved-searches block) took the whole viewport and
+          squeezed the list ScrollView to zero height — the screen stopped
+          scrolling and the lower part of the panel was clipped and unreachable.
+          Putting both inside one ScrollView removes the sibling competition. */}
+      <ScrollView
+        style={styles.listScroll}
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
       {showFilters && (
         <View style={styles.filterPanel}>
           <View style={styles.filtersRow}>
@@ -659,46 +673,46 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
       )}
 
       {visibleLoads.length === 0 ? (
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-          <EmptyState
-            icon="loads"
-            title="No matching loads"
-            message="Adjust the filters or search to see more marketplace loads."
-          />
-        </ScrollView>
-      ) : (
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          showsVerticalScrollIndicator={false}
-        >
-          {visibleLoads.map(load => {
-            const bid = bidForLoad(snapshot?.bids ?? [], load.id);
-            const km =
-              sort === 'nearest' ? distancesById.get(load.id) : undefined;
-            const distanceLabel =
-              sort !== 'nearest'
-                ? null
-                : km === null || km === undefined
-                  ? DISTANCE_UNKNOWN_LABEL
-                  : formatApproxDistanceKm(km);
-            return (
-              <RouteLoadCard
-                key={load.id}
-                load={load}
-                bookmarked={isBookmarked(snapshot?.profile ?? null, load.id)}
-                bidStatus={(bid?.status as 'pending' | 'accepted' | 'rejected') ?? null}
-                distanceLabel={distanceLabel}
-                onToggleBookmark={() => handleToggleBookmark(load.id)}
-                onBid={() => openBid(load)}
-                onPress={() =>
-                  navigation.navigate('TransporterLoadDetails', { loadId: load.id })
-                }
-              />
-            );
-          })}
-          <View style={{ height: 24 }} />
-        </ScrollView>
-      )}
+          <View style={styles.emptyWrap}>
+            <EmptyState
+              icon="loads"
+              title="No matching loads"
+              message="Adjust the filters or search to see more marketplace loads."
+            />
+          </View>
+        ) : (
+          <>
+            {visibleLoads.map(load => {
+              const bid = bidForLoad(snapshot?.bids ?? [], load.id);
+              const km =
+                sort === 'nearest' ? distancesById.get(load.id) : undefined;
+              const distanceLabel =
+                sort !== 'nearest'
+                  ? null
+                  : km === null || km === undefined
+                    ? DISTANCE_UNKNOWN_LABEL
+                    : formatApproxDistanceKm(km);
+              return (
+                <RouteLoadCard
+                  key={load.id}
+                  load={load}
+                  bookmarked={isBookmarked(snapshot?.profile ?? null, load.id)}
+                  bidStatus={
+                    (bid?.status as 'pending' | 'accepted' | 'rejected') ?? null
+                  }
+                  distanceLabel={distanceLabel}
+                  onToggleBookmark={() => handleToggleBookmark(load.id)}
+                  onBid={() => openBid(load)}
+                  onPress={() =>
+                    navigation.navigate('TransporterLoadDetails', { loadId: load.id })
+                  }
+                />
+              );
+            })}
+          </>
+        )}
+        <View style={styles.scrollTail} />
+      </ScrollView>
 
       {/* Place-bid modal */}
       <Modal
@@ -787,6 +801,25 @@ const styles = StyleSheet.create({
   scroll: {
     paddingBottom: 24,
     ...SCREEN_WIDTH,
+  },
+  /**
+   * The single scroll container. `flexGrow: 1` lets it absorb the free space
+   * left under the header/search/chips; `minHeight: 0` is what actually stops
+   * a flex child from refusing to shrink below its content on web — without it
+   * this container overflowed its parent and the page stopped scrolling.
+   */
+  listScroll: {
+    flexGrow: 1,
+    minHeight: 0,
+  },
+  /** Keeps the empty state centred rather than pinned to the top. */
+  emptyWrap: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    ...SCREEN_WIDTH,
+  },
+  scrollTail: {
+    height: 24,
   },
   filterBtn: {
     width: 36,
