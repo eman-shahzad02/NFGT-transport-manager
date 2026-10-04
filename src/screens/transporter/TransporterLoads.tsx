@@ -17,7 +17,8 @@ import {
   TransporterStackParamList,
   TransporterTabParamList,
 } from '../../types/navigation';
-import { Load } from '../../types/data';
+import { Load, SavedLoadSearch } from '../../types/data';
+import { dataRepository } from '../../services/dataRepository';
 import {
   bidForLoad,
   isBookmarked,
@@ -45,7 +46,7 @@ import FormInput from '../../components/forms/FormInput';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import Icon from '../../components/Icon';
-import { ChipGroup } from '../driver/driverWidgets';
+import { ChipGroup, formatMoney } from '../driver/driverWidgets';
 import { RouteLoadCard, SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 
 type LoadsProps = CompositeScreenProps<
@@ -84,6 +85,43 @@ const SORT_OPTIONS = [
 const LOCATION_DENIED_MESSAGE =
   'Location permission is off, so “Nearest first” is unavailable. Enable location for NFGT in your device settings to sort loads by distance.';
 
+/**
+ * Parse a price-bound input. Returns undefined for blank or non-numeric text so
+ * an in-progress or mistyped entry is simply ignored rather than throwing or
+ * silently clamping the board to zero.
+ */
+function parsePrice(text: string): number | undefined {
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  const value = Number(trimmed);
+  return Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+/**
+ * Short one-line summary of what a saved search will re-apply, so the list is
+ * readable without expanding each row.
+ */
+function describeSearch(saved: SavedLoadSearch): string {
+  const parts: string[] = [];
+  if (saved.category && saved.category !== 'all') parts.push(saved.category);
+  if (saved.city && saved.city !== 'all') parts.push(saved.city);
+  if (saved.fromCity) parts.push(`from ${saved.fromCity}`);
+  if (saved.toCity) parts.push(`to ${saved.toCity}`);
+  if (saved.minPrice !== undefined || saved.maxPrice !== undefined) {
+    const lo = saved.minPrice !== undefined ? formatMoney(saved.minPrice) : 'any';
+    const hi = saved.maxPrice !== undefined ? formatMoney(saved.maxPrice) : 'any';
+    parts.push(`${lo}–${hi}`);
+  }
+  if (saved.truckTypes?.length) {
+    parts.push(
+      saved.truckTypes.length === 1
+        ? saved.truckTypes[0]
+        : `${saved.truckTypes.length} truck types`
+    );
+  }
+  return parts.length ? parts.join(' · ') : 'No filters — shows every load';
+}
+
 const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
@@ -100,6 +138,16 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
   const [locating, setLocating] = useState(false);
   const [fromCity, setFromCity] = useState('');
   const [toCity, setToCity] = useState('');
+  /* --- advanced filters (price range, truck type, saved searches) --- */
+  /** Kept as raw text so a half-typed number never clamps the board. */
+  const [minPriceText, setMinPriceText] = useState('');
+  const [maxPriceText, setMaxPriceText] = useState('');
+  /** Selected truckType strings; empty = no truck-type constraint. */
+  const [truckTypes, setTruckTypes] = useState<string[]>([]);
+  const [savedSearches, setSavedSearches] = useState<SavedLoadSearch[]>([]);
+  const [searchName, setSearchName] = useState('');
+  const [savingSearch, setSavingSearch] = useState(false);
+  const [searchError, setSearchError] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [bidLoad, setBidLoad] = useState<Load | null>(null);
   const [amount, setAmount] = useState('');
@@ -185,6 +233,129 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
     return map;
   }, [snapshot, sort, deviceLocation]);
 
+  /**
+   * Distinct truckType values present in the CURRENT load set.
+   *
+   * Deliberately derived from the data instead of `TRANSPORT_TYPES`
+   * (constants/vehicles.ts). That constant is `['Truck','Trailer','Box Truck',
+   * 'Flatbed','Reefer']`, which shares ZERO values with the strings the board
+   * actually stores ('Box - 2 Axle', 'Flatbed 3 Axle-12M', ...), so chips built
+   * from it would match nothing and blank the board.
+   */
+  const truckTypeOptions = useMemo(() => {
+    const distinct = Array.from(new Set((snapshot?.loads ?? []).map(l => l.truckType)));
+    return distinct
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b))
+      .map(t => ({ key: t, label: t }));
+  }, [snapshot]);
+
+  /** Parsed price bounds; undefined = unbounded. Bad input is ignored, not fatal. */
+  const minPrice = useMemo(() => parsePrice(minPriceText), [minPriceText]);
+  const maxPrice = useMemo(() => parsePrice(maxPriceText), [maxPriceText]);
+
+  /** The transporter whose saved searches we show (profile first, then session). */
+  const ownerId = useMemo(
+    () => snapshot?.profile?.id || user?.transporterId || '',
+    [snapshot, user]
+  );
+
+  const refreshSavedSearches = useCallback(async () => {
+    if (!ownerId) {
+      setSavedSearches([]);
+      return;
+    }
+    try {
+      setSavedSearches(await dataRepository.getSavedLoadSearchesFor(ownerId));
+    } catch (error) {
+      console.error('Error loading saved searches:', error);
+    }
+  }, [ownerId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshSavedSearches();
+    }, [refreshSavedSearches])
+  );
+
+  const handleToggleTruckType = useCallback((value: string) => {
+    setTruckTypes(prev =>
+      prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]
+    );
+  }, []);
+
+  const handleSaveSearch = useCallback(async () => {
+    const name = searchName.trim();
+    if (!ownerId) {
+      setSearchError('Sign in as a transporter to save searches.');
+      return;
+    }
+    if (!name) {
+      setSearchError('Give this search a short name.');
+      return;
+    }
+    setSavingSearch(true);
+    setSearchError('');
+    try {
+      await dataRepository.addSavedLoadSearch({
+        transporterId: ownerId,
+        name,
+        category,
+        city,
+        minPrice,
+        maxPrice,
+        truckTypes,
+        fromCity: fromCity.trim() || undefined,
+        toCity: toCity.trim() || undefined,
+        createdAt: new Date().toISOString(),
+      });
+      setSearchName('');
+      await refreshSavedSearches();
+    } catch (error) {
+      console.error('Error saving search:', error);
+      setSearchError('Could not save this search. Please retry.');
+    } finally {
+      setSavingSearch(false);
+    }
+  }, [
+    ownerId,
+    searchName,
+    category,
+    city,
+    minPrice,
+    maxPrice,
+    truckTypes,
+    fromCity,
+    toCity,
+    refreshSavedSearches,
+  ]);
+
+  const handleApplySearch = useCallback((saved: SavedLoadSearch) => {
+    setCategory(saved.category || 'all');
+    setCity(saved.city || 'all');
+    setMinPriceText(saved.minPrice === undefined ? '' : String(saved.minPrice));
+    setMaxPriceText(saved.maxPrice === undefined ? '' : String(saved.maxPrice));
+    setTruckTypes(Array.isArray(saved.truckTypes) ? saved.truckTypes : []);
+    setFromCity(saved.fromCity ?? '');
+    setToCity(saved.toCity ?? '');
+    // Sort and search text are deliberately NOT restored: they are view
+    // preferences, not part of what makes a saved search findable, and
+    // re-applying must never trigger a fresh location permission prompt.
+  }, []);
+
+  const handleDeleteSearch = useCallback(
+    async (id: string) => {
+      try {
+        await dataRepository.deleteSavedLoadSearch(id);
+        await refreshSavedSearches();
+      } catch (error) {
+        console.error('Error deleting saved search:', error);
+        setSearchError('Could not delete this search.');
+      }
+    },
+    [refreshSavedSearches]
+  );
+
   const visibleLoads = useMemo(() => {
     const q = query.trim().toLowerCase();
     let list = snapshot?.loads.filter(l => {
@@ -195,6 +366,12 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
       if (fromCity && !l.from.toLowerCase().includes(fromCity.toLowerCase()))
         return false;
       if (toCity && !l.to.toLowerCase().includes(toCity.toLowerCase())) return false;
+      // Price band on the numeric minPrice. Unbounded sides simply skip the
+      // comparison, so a one-sided filter behaves as expected.
+      if (minPrice !== undefined && l.minPrice < minPrice) return false;
+      if (maxPrice !== undefined && l.minPrice > maxPrice) return false;
+      // Truck type is a multi-select OR; an empty selection means no constraint.
+      if (truckTypes.length > 0 && !truckTypes.includes(l.truckType)) return false;
       if (!q) return true;
       return (
         l.id.toLowerCase().includes(q) ||
@@ -218,7 +395,19 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
       sort === 'trucks' ? b.trucks - a.trucks : b.id.localeCompare(a.id)
     );
     return list;
-  }, [snapshot, query, category, city, fromCity, toCity, sort, distancesById]);
+  }, [
+    snapshot,
+    query,
+    category,
+    city,
+    fromCity,
+    toCity,
+    sort,
+    distancesById,
+    minPrice,
+    maxPrice,
+    truckTypes,
+  ]);
 
   const handleToggleBookmark = async (loadId: string) => {
     if (!user || !snapshot) return;
@@ -342,22 +531,129 @@ const TransporterLoads: React.FC<LoadsProps> = ({ navigation }) => {
         </Text>
       )}
       {showFilters && (
-        <View style={styles.filtersRow}>
-          <View style={styles.flex1}>
-            <FormInput
-              label="From City"
-              value={fromCity}
-              onChangeText={setFromCity}
-              placeholder="e.g. Mussafah"
-            />
+        <View style={styles.filterPanel}>
+          <View style={styles.filtersRow}>
+            <View style={styles.flex1}>
+              <FormInput
+                label="From City"
+                value={fromCity}
+                onChangeText={setFromCity}
+                placeholder="e.g. Mussafah"
+              />
+            </View>
+            <View style={styles.flex1}>
+              <FormInput
+                label="To City"
+                value={toCity}
+                onChangeText={setToCity}
+                placeholder="e.g. Jebel Ali"
+              />
+            </View>
           </View>
-          <View style={styles.flex1}>
+
+          <View style={styles.filtersRow}>
+            <View style={styles.flex1}>
+              <FormInput
+                label="Min Price (AED)"
+                value={minPriceText}
+                onChangeText={setMinPriceText}
+                placeholder="e.g. 500"
+                keyboardType="number-pad"
+              />
+            </View>
+            <View style={styles.flex1}>
+              <FormInput
+                label="Max Price (AED)"
+                value={maxPriceText}
+                onChangeText={setMaxPriceText}
+                placeholder="e.g. 5000"
+                keyboardType="number-pad"
+              />
+            </View>
+          </View>
+
+          {truckTypeOptions.length > 0 && (
+            <View style={styles.filterBlock}>
+              <Text style={[styles.filterLabel, { color: colors.text }]}>
+                Truck Type
+              </Text>
+              <Text
+                style={[styles.filterHint, { color: colors.textSecondary }]}
+              >
+                Select as many as you run. None selected means every truck type.
+              </Text>
+              <ChipGroup
+                options={truckTypeOptions}
+                value=""
+                selectedKeys={truckTypes}
+                onChange={handleToggleTruckType}
+              />
+            </View>
+          )}
+
+          <View style={styles.filterBlock}>
+            <Text style={[styles.filterLabel, { color: colors.text }]}>
+              Saved Searches
+            </Text>
             <FormInput
-              label="To City"
-              value={toCity}
-              onChangeText={setToCity}
-              placeholder="e.g. Jebel Ali"
+              label="Save current filters as"
+              value={searchName}
+              onChangeText={setSearchName}
+              placeholder="e.g. Mussafah box runs"
+              error={searchError || undefined}
             />
+            <PrimaryButton
+              title={savingSearch ? 'Saving…' : 'Save This Search'}
+              onPress={handleSaveSearch}
+              disabled={savingSearch}
+              style={styles.saveSearchBtn}
+            />
+            {savedSearches.length === 0 ? (
+              <Text
+                style={[styles.filterHint, { color: colors.textSecondary }]}
+              >
+                Nothing saved yet. Saved searches re-apply the category, city,
+                price band, truck types and From/To above.
+              </Text>
+            ) : (
+              savedSearches.map(saved => (
+                <View
+                  key={saved.id}
+                  style={[
+                    styles.savedSearchRow,
+                    { backgroundColor: colors.background, borderColor: colors.border },
+                  ]}
+                >
+                  <TouchableOpacity
+                    style={styles.savedSearchApply}
+                    onPress={() => handleApplySearch(saved)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Apply saved search ${saved.name}`}
+                  >
+                    <Text
+                      style={[styles.savedSearchName, { color: colors.text }]}
+                      numberOfLines={1}
+                    >
+                      {saved.name}
+                    </Text>
+                    <Text
+                      style={[styles.savedSearchMeta, { color: colors.textSecondary }]}
+                      numberOfLines={1}
+                    >
+                      {describeSearch(saved)}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    onPress={() => handleDeleteSearch(saved.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Delete saved search ${saved.name}`}
+                  >
+                    <Icon name="close" size={16} color={colors.textMuted} />
+                  </TouchableOpacity>
+                </View>
+              ))
+            )}
           </View>
         </View>
       )}
@@ -506,6 +802,46 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 16,
     paddingTop: 4,
+  },
+  filterPanel: {
+    paddingBottom: 10,
+  },
+  filterBlock: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    gap: 6,
+  },
+  filterLabel: {
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  filterHint: {
+    fontSize: 11.5,
+    lineHeight: 16,
+  },
+  saveSearchBtn: {
+    marginTop: 2,
+  },
+  savedSearchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 9,
+    paddingHorizontal: 11,
+    marginTop: 6,
+  },
+  savedSearchApply: {
+    flex: 1,
+  },
+  savedSearchName: {
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  savedSearchMeta: {
+    fontSize: 11.5,
+    marginTop: 2,
   },
   locationNote: {
     fontSize: 11.5,

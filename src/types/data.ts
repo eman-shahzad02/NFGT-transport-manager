@@ -339,6 +339,41 @@ export interface Load {
   createdAt?: string;
 }
 
+/**
+ * A named, re-appliable set of marketplace filter criteria saved by a
+ * transporter from the Load Board.
+ *
+ * Stored like every other entity in the shared AsyncStorage repository
+ * (`savedLoadSearches` key). Scoped per transporter via `transporterId`, so two
+ * transporters on the same device never see each other's searches.
+ *
+ * The shape deliberately mirrors the Load Board's own filter state rather than
+ * referencing it, so a saved search stays readable after the filter UI changes.
+ * Undefined / empty members mean "no constraint" for that facet — re-applying a
+ * search never clears a facet the user did not save.
+ */
+export interface SavedLoadSearch {
+  id: string; // SS-###
+  /** Owning transporter. Empty string for a legacy row with no owner recorded. */
+  transporterId: string;
+  /** Short user-supplied label (e.g. "Mussafah box runs"). */
+  name: string;
+  /** CATEGORY_FILTERS key ('all' | 'Domestic' | 'Cross Border' | 'saved'). */
+  category: string;
+  /** CITY_FILTERS key ('all' or a city name). */
+  city: string;
+  /** Inclusive lower bound on Load.minPrice in AED; undefined = unbounded. */
+  minPrice?: number;
+  /** Inclusive upper bound on Load.minPrice in AED; undefined = unbounded. */
+  maxPrice?: number;
+  /** Exact truckType strings; empty = no truck-type constraint. */
+  truckTypes: string[];
+  /** Free-text From/To city fragments. */
+  fromCity?: string;
+  toCity?: string;
+  createdAt: string;
+}
+
 export interface Order {
   id: string;
   customer: string;

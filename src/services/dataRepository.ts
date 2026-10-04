@@ -26,6 +26,7 @@ import {
   EquipmentRental,
   Quotation,
   Rating,
+  SavedLoadSearch,
 } from '../types/data';
 
 // Storage keys matching the web application
@@ -54,6 +55,7 @@ const STORAGE_KEYS = {
   equipmentRentals: 'equipmentRentals',
   quotations: 'quotations',
   ratings: 'ratings',
+  savedLoadSearches: 'savedLoadSearches',
 };
 
 class DataRepository {
@@ -505,6 +507,62 @@ class DataRepository {
   async deleteRating(id: string): Promise<void> {
     const ratings = await this.getRatings();
     await this.saveRatings(ratings.filter(item => item.id !== id));
+  }
+
+  // Saved load searches (transporter marketplace filter presets)
+  async getSavedLoadSearches(): Promise<SavedLoadSearch[]> {
+    return this.getData<SavedLoadSearch>(STORAGE_KEYS.savedLoadSearches);
+  }
+
+  async saveSavedLoadSearches(searches: SavedLoadSearch[]): Promise<void> {
+    return this.setData(STORAGE_KEYS.savedLoadSearches, searches);
+  }
+
+  /**
+   * One transporter's saved searches, newest first.
+   *
+   * Filtering happens here rather than in the screen so the scoping rule lives
+   * with the store. A row whose `transporterId` is blank is treated as owned by
+   * nobody and is never returned — safer than handing another user's presets to
+   * the wrong person.
+   */
+  async getSavedLoadSearchesFor(transporterId: string): Promise<SavedLoadSearch[]> {
+    if (!transporterId) return [];
+    const all = await this.getSavedLoadSearches();
+    return all
+      .filter(s => s.transporterId === transporterId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  /**
+   * Id is `SS-###` off the length of the WHOLE store (not the caller's slice),
+   * matching how every other `addX` in this repository allocates ids. Ids can
+   * therefore be reused after a delete — the same pre-existing behaviour as
+   * trips/quotes/ratings.
+   */
+  async addSavedLoadSearch(
+    search: Omit<SavedLoadSearch, 'id'>
+  ): Promise<SavedLoadSearch> {
+    const all = await this.getSavedLoadSearches();
+    const newId = `SS-${String(all.length + 1).padStart(3, '0')}`;
+    const newSearch = { ...search, id: newId };
+    await this.saveSavedLoadSearches([...all, newSearch]);
+    return newSearch;
+  }
+
+  async updateSavedLoadSearch(
+    id: string,
+    updates: Partial<SavedLoadSearch>
+  ): Promise<void> {
+    const all = await this.getSavedLoadSearches();
+    await this.saveSavedLoadSearches(
+      all.map(item => (item.id === id ? { ...item, ...updates } : item))
+    );
+  }
+
+  async deleteSavedLoadSearch(id: string): Promise<void> {
+    const all = await this.getSavedLoadSearches();
+    await this.saveSavedLoadSearches(all.filter(item => item.id !== id));
   }
 
   /**

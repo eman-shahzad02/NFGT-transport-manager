@@ -107,17 +107,24 @@ export const SectionHeader: React.FC<{
  * behaves exactly as before. It exists so a chip can be made visibly
  * unavailable — e.g. "Nearest first" once location permission is denied —
  * without removing it from the row (which would shift the other chips).
+ *
+ * `selectedKeys` is likewise optional. When supplied the group renders as a
+ * MULTI-select (any listed key reads as selected) and `value` is ignored;
+ * when omitted the original single-select behaviour applies.
  */
 export const ChipGroup: React.FC<{
   options: readonly { key: string; label: string; disabled?: boolean }[];
   value: string;
+  selectedKeys?: readonly string[];
   onChange: (key: string) => void;
-}> = ({ options, value, onChange }) => {
+}> = ({ options, value, selectedKeys, onChange }) => {
   const { colors } = useTheme();
   return (
     <View style={styles.chipWrap}>
       {options.map(o => {
-        const active = o.key === value;
+        const active = selectedKeys
+          ? selectedKeys.includes(o.key)
+          : o.key === value;
         const disabled = o.disabled === true;
         return (
           <TouchableOpacity
