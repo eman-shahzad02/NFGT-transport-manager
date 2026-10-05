@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LOCALE } from '../constants/locale';
 import { parseAmount } from '../utils/currency';
+import { DEFAULT_LANGUAGE, resolveLanguage } from '../i18n';
 import {
   Vehicle,
   Driver,
@@ -56,6 +57,17 @@ const STORAGE_KEYS = {
   quotations: 'quotations',
   ratings: 'ratings',
   savedLoadSearches: 'savedLoadSearches',
+};
+
+/**
+ * Settings returned when nothing is stored yet, and the recovery value if
+ * storage is unreadable. `DEFAULT_LANGUAGE` comes from the canonical
+ * registry, so a change of default propagates automatically.
+ */
+const DEFAULT_SETTINGS: AppSettings = {
+  language: DEFAULT_LANGUAGE,
+  theme: 'light',
+  notifications: true,
 };
 
 class DataRepository {
@@ -828,10 +840,20 @@ class DataRepository {
   async getSettings(): Promise<AppSettings> {
     try {
       const settings = await AsyncStorage.getItem(STORAGE_KEYS.settings);
-      return settings ? JSON.parse(settings) : { language: 'en', theme: 'light', notifications: true };
+      if (!settings) return DEFAULT_SETTINGS;
+      const parsed = JSON.parse(settings) as Partial<AppSettings>;
+      // Storage is an untrusted boundary: a value written by an older build
+      // (or hand-edited) may hold a language code this build no longer knows.
+      // Coerce it here so every caller receives a supported code and never
+      // has to defend against `undefined` downstream.
+      return {
+        ...DEFAULT_SETTINGS,
+        ...parsed,
+        language: resolveLanguage(parsed.language),
+      };
     } catch (error) {
       console.error('Error reading settings:', error);
-      return { language: 'en', theme: 'light', notifications: true };
+      return DEFAULT_SETTINGS;
     }
   }
 

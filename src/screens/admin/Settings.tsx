@@ -2,6 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert, Modal, ScrollView, FlatList } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import {
+  SUPPORTED_LANGUAGES,
+  TRANSLATION_STATUS_LABEL,
+  resolveLanguage,
+  type Language,
+} from '../../i18n';
 import { dataRepository } from '../../services/dataRepository';
 import {
   UAE_DOCUMENT_TYPES,
@@ -18,13 +24,12 @@ import PrimaryButton from '../../components/ui/PrimaryButton';
 import StatusBadge from '../../components/ui/StatusBadge';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 
-type Language = 'en' | 'ur' | 'ar';
-
-const LANGUAGES: { key: Language; label: string }[] = [
-  { key: 'en', label: 'English' },
-  { key: 'ur', label: 'Urdu' },
-  { key: 'ar', label: 'Arabic' },
-];
+// NOTE: the local `Language` union and `LANGUAGES` array that used to live
+// here were a THIRD copy of the language list (alongside LanguageContext and
+// AppSettings). They are gone: the canonical registry is
+// `SUPPORTED_LANGUAGES` in src/i18n/languages.ts, re-exported through
+// `src/i18n`. The inline picker below is replaced by a navigation row to the
+// dedicated Language screen (see LanguageScreen).
 
 const USER_ROLES: { key: AdminUser['role']; label: string }[] = [
   { key: 'owner', label: 'Owner' },
@@ -72,10 +77,9 @@ const SECTIONS: { key: SettingsSection; label: string; icon: IconName }[] = [
 
 const Settings: React.FC = () => {
   const { colors, isDark, toggleTheme, darkModeEnabled } = useTheme();
-  const { setLanguage } = useLanguage();
+  const { setLanguage, language } = useLanguage();
   const [section, setSection] = useState<SettingsSection>('preferences');
   const [notifications, setNotifications] = useState(true);
-  const [currentLang, setCurrentLang] = useState<Language>('en');
   
   // Company settings
   const [companySettings, setCompanySettings] = useState<CompanySettings | null>(null);
@@ -128,7 +132,6 @@ const Settings: React.FC = () => {
     try {
       const s = await dataRepository.getSettings();
       setNotifications(s.notifications);
-      setCurrentLang(s.language || 'en');
     } catch (e) {
       console.error('Error loading settings:', e);
     }
@@ -189,13 +192,16 @@ const Settings: React.FC = () => {
     }
   };
 
+  // Persists the choice. `setLanguage` already writes to storage, so this
+  // deliberately does NOT write again (the old code double-saved).
   const changeLanguage = async (lang: Language) => {
     try {
       await setLanguage(lang);
-      setCurrentLang(lang);
-      const settings: AppSettings = await dataRepository.getSettings();
-      await dataRepository.saveSettings({ ...settings, language: lang });
-      Alert.alert('Settings Saved', `Language changed to ${lang.toUpperCase()}.`);
+      const definition = SUPPORTED_LANGUAGES.find((l) => l.code === lang);
+      Alert.alert(
+        'Settings Saved',
+        `Language changed to ${definition?.englishName ?? resolveLanguage(lang)}.`
+      );
     } catch (e) {
       console.error('Error changing language:', e);
     }
@@ -362,15 +368,22 @@ const Settings: React.FC = () => {
             />
           )}
 
+          {/* Interim list — replaced by a nav row to the dedicated
+              LanguageScreen in the next sub-step. */}
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Language</Text>
-          {LANGUAGES.map((l) => (
+          {SUPPORTED_LANGUAGES.map((l) => (
             <TouchableOpacity
-              key={l.key}
+              key={l.code}
               style={[styles.langRow, { backgroundColor: colors.surface, borderColor: colors.border }]}
-              onPress={() => changeLanguage(l.key)}
+              onPress={() => changeLanguage(l.code)}
             >
-              <Text style={[styles.langText, { color: colors.text }]}>{l.label}</Text>
-              <Icon name="check" size={20} color={currentLang === l.key ? colors.primary : colors.textMuted} />
+              <Text style={[styles.langText, { color: colors.text }]}>
+                {l.flag}  {l.nativeName}
+              </Text>
+              <Text style={[styles.langSubText, { color: colors.textMuted }]}>
+                {TRANSLATION_STATUS_LABEL[l.translationStatus]}
+              </Text>
+              <Icon name="check" size={20} color={language === l.code ? colors.primary : colors.textMuted} />
             </TouchableOpacity>
           ))}
         </>
@@ -629,7 +642,8 @@ const styles = StyleSheet.create({
   themeBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
   sectionTitle: { fontSize: 16, fontWeight: '700', marginHorizontal: 20, marginTop: 24, marginBottom: 10 },
   langRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderRadius: 12, borderWidth: 1, marginHorizontal: 16, marginBottom: 10 },
-  langText: { fontSize: 15, fontWeight: '500' },
+  langText: { fontSize: 15, fontWeight: '500', flex: 1 },
+  langSubText: { fontSize: 11.5, marginEnd: 10 },
   footer: { textAlign: 'center', fontSize: 12, marginTop: 24 },
   editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, margin: 16, padding: 16, borderRadius: 14 },
   editBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },

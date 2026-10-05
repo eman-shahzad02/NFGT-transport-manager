@@ -1,5 +1,7 @@
 // Data types matching the existing web application
 
+import type { Language } from '../i18n';
+
 /**
  * UAE statutory document types the platform tracks.
  *
@@ -610,7 +612,15 @@ export interface Notification {
 }
 
 export interface AppSettings {
-  language: 'en' | 'ur' | 'ar';
+  /**
+   * Active UI language. Derived from the canonical `SUPPORTED_LANGUAGES`
+   * registry (src/i18n/languages.ts) — adding a language there widens this
+   * union automatically, with no edit in this file.
+   *
+   * Values come from AsyncStorage, so they are validated with
+   * `resolveLanguage()` on read; an unknown code falls back to English.
+   */
+  language: Language;
   theme: 'light' | 'dark';
   notifications: boolean;
   userId?: string;
