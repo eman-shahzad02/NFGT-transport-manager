@@ -57,6 +57,7 @@ export type IconName =
   | 'notifications-outline'
   | 'settings'
   | 'settings-outline'
+  | 'language'
   | 'profile'
   | 'profile-outline'
   | 'earnings'
@@ -161,6 +162,7 @@ const GLYPHS: Record<IconName, [Family, string]> = {
   'notifications-outline': ['ion', 'notifications-outline'],
   settings: ['ion', 'settings'],
   'settings-outline': ['ion', 'settings-outline'],
+  language: ['ion', 'language-outline'],
   profile: ['ion', 'person'],
   'profile-outline': ['ion', 'person-outline'],
   earnings: ['mci', 'cash-multiple'],

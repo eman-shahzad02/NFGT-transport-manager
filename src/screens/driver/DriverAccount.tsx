@@ -26,6 +26,8 @@ import {
   formatMoney,
 } from './driverWidgets';
 import { APP_VERSION } from '../../constants/app';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { getLanguageDefinition } from '../../i18n';
 
 type AccountProps = CompositeScreenProps<
   BottomTabScreenProps<DriverTabParamList, 'DriverAccount'>,
@@ -120,9 +122,15 @@ const LINKS: {
 const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
   const { user, logout } = useAuth();
   const { colors, isDark, toggleTheme, darkModeEnabled } = useTheme();
+  const { language } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [info, setInfo] = useState<AccountInfo | null>(null);
   const [logoutVisible, setLogoutVisible] = useState(false);
+
+  // Current language shown in the Settings row (native script + flag).
+  const languageDefinition = getLanguageDefinition(language);
+  const currentLanguageName = languageDefinition?.nativeName ?? 'English';
+  const currentFlag = languageDefinition?.flag ?? '🇬🇧';
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -260,9 +268,26 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
 
         {/* Settings */}
         <View style={[styles.linkCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          {/* Language selector — shared across all four panels. */}
+          <TouchableOpacity
+            style={styles.linkRow}
+            onPress={() => navigation.navigate('Language')}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`Language, currently ${currentLanguageName}`}
+          >
+            <Icon name="language" size={19} color={colors.primary} />
+            <Text style={[styles.linkLabel, { color: colors.text, flex: 1 }]}>
+              Language
+            </Text>
+            <Text style={[styles.linkValue, { color: colors.textSecondary }]}>
+              {currentFlag} {currentLanguageName}
+            </Text>
+            <Icon name="chevron-right" size={16} color={colors.textMuted} />
+          </TouchableOpacity>
           {/* Dark mode is disabled in this build, so the switch is hidden. */}
           {darkModeEnabled && (
-            <View style={styles.linkRow}>
+            <View style={[styles.linkRow, { borderTopWidth: 1, borderTopColor: colors.border }]}>
               <Icon name={isDark ? 'moon' : 'sunny'} size={19} color={colors.primary} />
               <Text style={[styles.linkLabel, { color: colors.text, flex: 1 }]}>
                 Dark Mode

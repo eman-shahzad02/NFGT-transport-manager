@@ -29,6 +29,8 @@ import {
 import { dataRepository } from '../../services/dataRepository';
 import { COMPANY_FULL_NAME, COMPANY_SHORT_NAME } from '../../constants/branding';
 import { APP_VERSION } from '../../constants/app';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { getLanguageDefinition } from '../../i18n';
 
 type AccountProps = CompositeScreenProps<
   BottomTabScreenProps<CustomerTabParamList, 'CustomerAccount'>,
@@ -47,12 +49,18 @@ function initials(name: string): string {
 const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
   const { user, logout } = useAuth();
   const { colors, isDark, toggleTheme, darkModeEnabled } = useTheme();
+  const { language } = useLanguage();
   const insets = useSafeAreaInsets();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [pushEnabled, setPushEnabled] = useState(true);
   const [emailEnabled, setEmailEnabled] = useState(false);
   const [logoutVisible, setLogoutVisible] = useState(false);
   const [unreadNotifs, setUnreadNotifs] = useState(0);
+
+  // Current language shown in the Settings row (native script + flag).
+  const languageDefinition = getLanguageDefinition(language);
+  const currentLanguageName = languageDefinition?.nativeName ?? 'English';
+  const currentFlag = languageDefinition?.flag ?? '🇬🇧';
 
   useEffect(() => {
     let active = true;
@@ -226,6 +234,20 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
         {/* Settings */}
         <SectionHeader title="Settings" />
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          {/* Language selector — shared across all four panels. */}
+          <TouchableOpacity
+            style={styles.docRow}
+            onPress={() => navigation.navigate('Language')}
+            accessibilityRole="button"
+            accessibilityLabel={`Language, currently ${currentLanguageName}`}
+          >
+            <Icon name="language" size={18} color={colors.textSecondary} />
+            <Text style={[styles.docLabel, { color: colors.text }]}>Language</Text>
+            <Text style={[styles.docValue, { color: colors.textSecondary }]}>
+              {currentFlag} {currentLanguageName}
+            </Text>
+            <Icon name="chevron-right" size={16} color={colors.textMuted} />
+          </TouchableOpacity>
           {/* Dark mode is disabled in this build, so the switch is hidden. */}
           {darkModeEnabled && (
             <View style={styles.toggleRow}>
@@ -394,6 +416,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     marginLeft: 14,
+  },
+  /** Right-hand value text on a settings/doc row (e.g. current language). */
+  docValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginRight: 8,
   },
   docNote: {
     fontSize: 12,

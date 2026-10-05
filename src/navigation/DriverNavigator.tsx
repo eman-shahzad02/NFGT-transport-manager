@@ -23,6 +23,7 @@ import DriverEditProfile from '../screens/driver/DriverEditProfile';
 import DriverTracking from '../screens/driver/DriverTracking';
 import DriverNotifications from '../screens/driver/DriverNotifications';
 import DriverSupport from '../screens/driver/DriverSupport';
+import LanguageScreen from '../screens/settings/LanguageScreen';
 
 const Tab = createBottomTabNavigator<DriverTabParamList>();
 const Stack = createNativeStackNavigator<DriverStackParamList>();
@@ -85,6 +86,7 @@ const DriverNavigator: React.FC = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="DriverTabs" component={DriverTabs} />
+      <Stack.Screen name="Language" component={LanguageScreen} />
       <Stack.Screen name="DriverJobs" component={DriverJobs} />
       <Stack.Screen name="DriverRecoveryJobs" component={DriverRecoveryJobs} />
       <Stack.Screen name="DriverEquipmentJobs" component={DriverEquipmentJobs} />

@@ -28,6 +28,7 @@ import CustomerLoadDetails from '../screens/customer/CustomerLoadDetails';
 import CustomerAccount from '../screens/customer/CustomerAccount';
 import CustomerNotifications from '../screens/customer/CustomerNotifications';
 import CustomerSupport from '../screens/customer/CustomerSupport';
+import LanguageScreen from '../screens/settings/LanguageScreen';
 
 const Tab = createBottomTabNavigator<CustomerTabParamList>();
 const Stack = createNativeStackNavigator<CustomerStackParamList>();
@@ -90,6 +91,7 @@ const CustomerNavigator: React.FC = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="CustomerTabs" component={CustomerTabs} />
+      <Stack.Screen name="Language" component={LanguageScreen} />
       <Stack.Screen
         name="CustomerCreateLoad"
         component={CustomerCreateLoad}

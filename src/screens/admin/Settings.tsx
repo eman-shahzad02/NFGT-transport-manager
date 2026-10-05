@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert, Modal, ScrollView, FlatList } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { AdminMoreParamList } from '../../types/navigation';
 import {
-  SUPPORTED_LANGUAGES,
-  TRANSLATION_STATUS_LABEL,
-  resolveLanguage,
+  getLanguageDefinition,
   type Language,
 } from '../../i18n';
 import { dataRepository } from '../../services/dataRepository';
@@ -75,9 +75,9 @@ const SECTIONS: { key: SettingsSection; label: string; icon: IconName }[] = [
   { key: 'users', label: 'Users & Permissions', icon: 'customers' },
 ];
 
-const Settings: React.FC = () => {
+const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>> = ({ navigation }) => {
   const { colors, isDark, toggleTheme, darkModeEnabled } = useTheme();
-  const { setLanguage, language } = useLanguage();
+  const { language } = useLanguage();
   const [section, setSection] = useState<SettingsSection>('preferences');
   const [notifications, setNotifications] = useState(true);
   
@@ -194,18 +194,9 @@ const Settings: React.FC = () => {
 
   // Persists the choice. `setLanguage` already writes to storage, so this
   // deliberately does NOT write again (the old code double-saved).
-  const changeLanguage = async (lang: Language) => {
-    try {
-      await setLanguage(lang);
-      const definition = SUPPORTED_LANGUAGES.find((l) => l.code === lang);
-      Alert.alert(
-        'Settings Saved',
-        `Language changed to ${definition?.englishName ?? resolveLanguage(lang)}.`
-      );
-    } catch (e) {
-      console.error('Error changing language:', e);
-    }
-  };
+  const currentLanguageDefinition = getLanguageDefinition(language);
+  const currentLanguageName = currentLanguageDefinition?.nativeName ?? 'English';
+  const currentFlag = currentLanguageDefinition?.flag ?? '🇬🇧';
 
   const saveCompanySettings = async () => {
     try {
@@ -368,24 +359,28 @@ const Settings: React.FC = () => {
             />
           )}
 
-          {/* Interim list — replaced by a nav row to the dedicated
-              LanguageScreen in the next sub-step. */}
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Language</Text>
-          {SUPPORTED_LANGUAGES.map((l) => (
+          {/*
+            Language now lives on its own screen (screens/settings/
+            LanguageScreen). This row is the only admin entry point, so the
+            two can never drift apart or show conflicting state.
+          */}
+          {renderRow(
+            'language',
+            'Language',
+            'Choose your app language',
             <TouchableOpacity
-              key={l.code}
-              style={[styles.langRow, { backgroundColor: colors.surface, borderColor: colors.border }]}
-              onPress={() => changeLanguage(l.code)}
+              style={styles.languageValue}
+              onPress={() => navigation.navigate('Language')}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`Language, currently ${currentLanguageName}`}
             >
-              <Text style={[styles.langText, { color: colors.text }]}>
-                {l.flag}  {l.nativeName}
+              <Text style={[styles.languageValueText, { color: colors.text }]}>
+                {currentFlag} {currentLanguageName}
               </Text>
-              <Text style={[styles.langSubText, { color: colors.textMuted }]}>
-                {TRANSLATION_STATUS_LABEL[l.translationStatus]}
-              </Text>
-              <Icon name="check" size={20} color={language === l.code ? colors.primary : colors.textMuted} />
+              <Icon name="chevron-right" size={16} color={colors.textMuted} />
             </TouchableOpacity>
-          ))}
+          )}
         </>
       )}
 
@@ -641,9 +636,9 @@ const styles = StyleSheet.create({
   themeBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 },
   themeBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
   sectionTitle: { fontSize: 16, fontWeight: '700', marginHorizontal: 20, marginTop: 24, marginBottom: 10 },
-  langRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderRadius: 12, borderWidth: 1, marginHorizontal: 16, marginBottom: 10 },
-  langText: { fontSize: 15, fontWeight: '500', flex: 1 },
-  langSubText: { fontSize: 11.5, marginEnd: 10 },
+  /** Tappable value area of the Language row (chevron + current language). */
+  languageValue: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  languageValueText: { fontSize: 14, fontWeight: '600' },
   footer: { textAlign: 'center', fontSize: 12, marginTop: 24 },
   editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, margin: 16, padding: 16, borderRadius: 14 },
   editBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },

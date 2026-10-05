@@ -51,6 +51,7 @@ type MoreStackRoute = Extract<
   | 'TransporterReverseLoads'
   | 'TransporterSettings'
   | 'TransporterSupport'
+  | 'Language'
 >;
 
 /** Tab routes a More link can switch to. */
@@ -180,6 +181,13 @@ const buildSections = (type: TransporterType | null): { title: string; links: Mo
         sub: 'Owner, business and contact details',
         icon: 'profile',
         route: 'TransporterProfile',
+      },
+      {
+        key: 'language',
+        label: 'Language',
+        sub: 'Choose your app language',
+        icon: 'language',
+        route: 'Language',
       },
       {
         key: 'settings',

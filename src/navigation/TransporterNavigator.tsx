@@ -37,6 +37,7 @@ import TransporterSupport from '../screens/transporter/TransporterSupport';
 import TransporterProfile from '../screens/transporter/TransporterProfile';
 import TransporterRatings from '../screens/transporter/TransporterRatings';
 import TransporterSettings from '../screens/transporter/TransporterSettings';
+import LanguageScreen from '../screens/settings/LanguageScreen';
 
 const Tab = createBottomTabNavigator<TransporterTabParamList>();
 const Stack = createNativeStackNavigator<TransporterStackParamList>();
@@ -138,6 +139,9 @@ const TransporterNavigator: React.FC = () => {
       <Stack.Screen name="TransporterProfile" component={TransporterProfile} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterRatings" component={TransporterRatings} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterSettings" component={TransporterSettings} options={stackScreenOptions(colors)} />
+      {/* LanguageScreen draws its own ScreenHeader, so the native header is
+          hidden here to avoid a duplicated title bar. */}
+      <Stack.Screen name="Language" component={LanguageScreen} options={{ headerShown: false }} />
       <Stack.Screen name="TransporterTrips" component={TransporterTrips} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterLoadDetails" component={TransporterLoadDetails} options={stackScreenOptions(colors)} />
       <Stack.Screen name="TransporterBidDetails" component={TransporterBidDetails} options={stackScreenOptions(colors)} />

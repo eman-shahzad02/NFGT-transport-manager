@@ -47,9 +47,17 @@ export type AdminFleetParamList = {
   Trips: AdminTripsParams | undefined;
 };
 
+/**
+ * Shared Language selector route, pushed from every panel so Admin,
+ * Customer, Driver and Transporter can all change the app language.
+ * Rendered by `screens/settings/LanguageScreen`.
+ */
+export type LanguageRoute = { Language: undefined };
+
 /** Stack living inside the Admin "More" tab (administrative utilities). */
 export type AdminMoreParamList = {
   More: undefined;
+  Language: undefined;
   Customers: undefined;
   Invoices: undefined;
   Expenses: undefined;
@@ -104,6 +112,8 @@ export type CustomerTabParamList = {
 
 export type CustomerStackParamList = {
   CustomerTabs: NavigatorScreenParams<CustomerTabParamList>;
+  /** Language selector (also reachable from the More/Account hub). */
+  Language: undefined;
   CustomerCreateLoad: undefined;
   CustomerTrackShipment: { orderId: string };
   CustomerRecoveryRequest: undefined;
@@ -136,6 +146,8 @@ export type DriverTabParamList = {
 
 export type DriverStackParamList = {
   DriverTabs: NavigatorScreenParams<DriverTabParamList>;
+  /** Language selector (also reachable from the More/Account hub). */
+  Language: undefined;
   /** Assignments board (my assignments + open pool); reached from More. */
   DriverJobs: undefined;
   DriverRecoveryJobs: undefined;
@@ -167,6 +179,8 @@ export type TransporterTabParamList = {
 
 export type TransporterStackParamList = {
   TransporterTabs: NavigatorScreenParams<TransporterTabParamList>;
+  /** Language selector (also reachable from the More hub). */
+  Language: undefined;
   /** Owner-type selection ("Your Journey Starts Here"); required pre-tab gate. */
   TransporterOnboarding: { change?: boolean } | undefined;
       /** Live truck tracking for one of the fleet's running trips. */

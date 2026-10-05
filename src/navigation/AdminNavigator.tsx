@@ -41,6 +41,7 @@ import Settings from '../screens/admin/Settings';
 import Profile from '../screens/admin/Profile';
 import AdminNotifications from '../screens/admin/AdminNotifications';
 import AdminSearch from '../screens/admin/AdminSearch';
+import LanguageScreen from '../screens/settings/LanguageScreen';
 
 const Tab = createBottomTabNavigator<AdminStackParamList>();
 const OperationsStackNav = createNativeStackNavigator<AdminOperationsParamList>();
@@ -137,6 +138,11 @@ const MoreStack: React.FC = () => {
       }}
     >
       <MoreStackNav.Screen name="More" component={More} options={{ title: 'More Options' }} />
+      <MoreStackNav.Screen
+        name="Language"
+        component={LanguageScreen}
+        options={{ title: 'Language', headerShown: false }}
+      />
       <MoreStackNav.Screen name="OrderDetails" component={OrderDetails} options={{ title: 'Order Details' }} />
       <MoreStackNav.Screen name="Customers" component={Customers} options={{ title: 'Customers' }} />
       <MoreStackNav.Screen name="Invoices" component={Invoices} options={{ title: 'Invoices' }} />
