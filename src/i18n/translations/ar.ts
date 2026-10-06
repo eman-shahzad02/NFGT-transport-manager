@@ -9,6 +9,10 @@ export const ar = {
     // Common
     'app.name': 'NFGT',
     'app.tagline': 'الخدمات اللوجستية واستعادة السيارات',
+    'app.description': 'إدارة احترافية للخدمات اللوجستية',
+    // Eye-toggle labels used by the shared InputField.
+    'showPassword': 'إظهار كلمة المرور',
+    'hidePassword': 'إخفاء كلمة المرور',
     'welcome': 'أهلا بك',
     'back': 'رجوع',
     'save': 'حفظ',
@@ -31,28 +35,50 @@ export const ar = {
     'yes': 'نعم',
     'no': 'لا',
     
-    // Auth
-    'login.title': 'أهلا بك مجدداً!',
-    'login.subtitle': 'سجل الدخول لإدارة عمليات الخدمات اللوجستية',
+    // Brand identity — the legal name is transliterated, not translated.
+    'company.fullName': 'نيو فيصل آباد للنقل العام واستعادة السيارات - ذ.م.م',
+    'company.fullNameAnd': 'نيو فيصل آباد للنقل العام واستعادة السيارات - ذ.م.م',
+    'company.fullNameLine1': 'نيو فيصل آباد للنقل العام',
+    'company.fullNameLine2': 'واستعادة السيارات - ذ.م.م',
+
+    // Auth — Login screen
+    'login.title': 'أهلا بك مجدداً',
+    'login.subtitle': 'سجّل الدخول إلى حساب NFGT الخاص بك',
     'login.choosePanel': 'اختر لوحتك',
     'login.signIn': 'تسجيل الدخول',
-    'login.email': 'البريد الإلكتروني أو رقم الهاتف',
+    'login.email': 'البريد الإلكتروني أو رقم الهاتف المحمول',
     'login.password': 'كلمة المرور',
     'login.forgotPassword': 'نسيت كلمة المرور؟',
-    'login.rememberMe': 'تذكرني',
+    'login.rememberMe': 'تذكّرني',
     'login.signUp': 'إنشاء حساب',
+    'login.register': 'التسجيل',
     'login.noAccount': 'ليس لديك حساب؟',
     'login.demoCredentials': 'ملء بيانات تجريبية',
+    'login.changeRole': 'تغيير الدور',
+    'login.emailRequired': 'البريد الإلكتروني أو رقم الهاتف المحمول مطلوب',
+    'login.passwordRequired': 'كلمة المرور مطلوبة',
+    'login.roleRequired.title': 'مطلوب تحديد الدور',
+    'login.roleRequired.message': 'يرجى اختيار دورك للمتابعة',
+    'login.failed.title': 'فشل تسجيل الدخول',
+    'login.failed.message': 'حدث خطأ',
+    'login.forgot.title': 'نسيت كلمة المرور',
+    'login.forgot.message': 'يرجى التواصل مع support@nfgt.ae لإعادة تعيين كلمة المرور.',
+    'login.register.message': 'يُنشئ المسؤول في NFGT الحسابات الجديدة. يرجى التواصل مع support@nfgt.ae لطلب الوصول.',
+
+    // Auth — Role selection screen
+    'roleSelection.title': 'اختر دورك',
+    'roleSelection.subtitle': 'اختر كيفية المتابعة',
+    'roleSelection.continue': 'متابعة',
     
     // Roles
     'role.admin': 'المسؤول / المالك',
     'role.customer': 'العميل',
     'role.driver': 'السائق',
     'role.transporter': 'الناقل / الأسطول',
-    'role.admin.desc': 'إدارة عمليات الأسطول بالكامل',
-    'role.customer.desc': 'حجز وتتبع الشحنات',
-    'role.driver.desc': 'إدارة التسليمات والرحلات',
-    'role.transporter.desc': 'إدارة الأسطول والعروض',
+    'role.admin.desc': 'إدارة العمليات والمستخدمين والمالية والتقارير',
+    'role.customer.desc': 'إنشاء الحمولات وتتبع الطلبات وإدارة الشحنات',
+    'role.driver.desc': 'عرض الرحلات وتتبع المسارات وإدارة الأرباح',
+    'role.transporter.desc': 'قدّم عروض أسعار على الحمولات وأدر أسطولك ونمِّ أعمالك',
     
     // Navigation
     'nav.home': 'الرئيسية',

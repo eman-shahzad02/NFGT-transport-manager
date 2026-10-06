@@ -7,13 +7,11 @@ import {
   Image,
 } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { letterSpacingFor } from '../../i18n';
 import { useAppDimensions } from '../../theme/theme';
 import { BrandLogo } from '../../components/brand/Logo';
-import {
-  COMPANY_FULL_NAME_LINES,
-  COMPANY_SKYLINE,
-  COMPANY_TAGLINE,
-} from '../../constants/branding';
+import { COMPANY_SKYLINE } from '../../constants/branding';
 
 /**
  * Approximate a top-down fade from `colors.chrome` to the splash background.
@@ -41,6 +39,7 @@ const GRADIENT_BANDS = [0.5, 0.34, 0.2, 0.09] as const;
  */
 const SplashScreen: React.FC = () => {
   const { colors } = useTheme();
+  const { t, language } = useLanguage();
   /**
    * `useAppDimensions()` wraps `useWindowDimensions()`, so this re-reads on
    * every resize / rotation, and it clamps `width` to `Layout.contentMaxWidth`
@@ -191,19 +190,33 @@ const SplashScreen: React.FC = () => {
 
         {/* Full company name - two lines, bold dark brown */}
         <View style={[styles.companySection, { marginBottom: companyGap }]}>
-          {COMPANY_FULL_NAME_LINES.map((line, idx) => (
-            <Text
-              key={idx}
-              style={[styles.companyName, { color: colors.primaryDark }]}
-            >
-              {line}
-            </Text>
-          ))}
+          {[t('company.fullNameLine1'), t('company.fullNameLine2')].map(
+            (line, idx) => (
+              <Text
+                key={idx}
+                style={[styles.companyName, { color: colors.primaryDark }]}
+              >
+                {line}
+              </Text>
+            )
+          )}
         </View>
 
-        {/* Tagline - small taupe uppercase, letter-spaced */}
-        <Text style={[styles.tagline, { color: colors.textSecondary }]}>
-          {COMPANY_TAGLINE}
+        {/* Tagline - small taupe uppercase, letter-spaced.
+            Tracking is script-sensitive: at 2.5px over ~34 characters the
+            Arabic/Urdu variants would gain roughly 85px of width and the
+            joined strokes would be torn apart, so `letterSpacingFor` returns
+            0 for those scripts and the Latin/Cyrillic value elsewhere. */}
+        <Text
+          style={[
+            styles.tagline,
+            {
+              color: colors.textSecondary,
+              letterSpacing: letterSpacingFor(language, 2.5),
+            },
+          ]}
+        >
+          {t('app.tagline')}
         </Text>
       </Animated.View>
 
@@ -294,7 +307,12 @@ const styles = StyleSheet.create({
   tagline: {
     fontSize: 10.5,
     fontWeight: '700',
-    letterSpacing: 2.5,
+    // letterSpacing is supplied inline as letterSpacingFor(language, 2.5) so
+    // this StyleSheet, which is built once at module load, never has to know
+    // the active language. The catalogue stores the tagline in sentence case
+    // so Login / Role selection reuse the key verbatim; the splash is the
+    // uppercase variant (matching COMPANY_TAGLINE's all-caps artwork).
+    textTransform: 'uppercase',
     textAlign: 'center',
   },
   progressSection: {

@@ -8,6 +8,8 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { letterSpacingFor } from '../../i18n';
 import { ROLE_META, ROLES } from '../../constants/roles';
 import { UserRole } from '../../types/user';
 import { BrandLogo } from '../../components/brand/Logo';
@@ -21,6 +23,7 @@ interface RoleSelectionScreenProps {
 
 const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({ onRoleSelect }) => {
   const { colors } = useTheme();
+  const { t, language } = useLanguage();
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
 
   const handleContinue = () => {
@@ -38,16 +41,26 @@ const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({ onRoleSelect 
         {/* Header */}
         <View style={styles.header}>
           <BrandLogo size="login" showWordmark={true} />
-          <Text style={[styles.tagline, { color: colors.textSecondary }]}>
-            Logistics & Car Recovery
+          <Text
+            style={[
+              styles.tagline,
+              {
+                color: colors.textSecondary,
+                letterSpacing: letterSpacingFor(language, 2),
+              },
+            ]}
+          >
+            {t('app.tagline')}
           </Text>
         </View>
 
         {/* Welcome Section */}
         <View style={styles.welcomeSection}>
-          <Text style={[styles.welcomeTitle, { color: colors.text }]}>Choose Your Role</Text>
+          <Text style={[styles.welcomeTitle, { color: colors.text }]}>
+            {t('roleSelection.title')}
+          </Text>
           <Text style={[styles.welcomeSubtitle, { color: colors.textSecondary }]}>
-            Select how you want to continue
+            {t('roleSelection.subtitle')}
           </Text>
         </View>
 
@@ -59,8 +72,8 @@ const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({ onRoleSelect 
             return (
               <RoleCard
                 key={role}
-                title={ROLE_META[role].title}
-                description={ROLE_META[role].description}
+                title={t(`role.${role}`)}
+                description={t(`role.${role}.desc`)}
                 icon={ROLE_META[role].iconName}
                 selected={isSelected}
                 onPress={() => setSelectedRole(role)}
@@ -72,7 +85,7 @@ const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({ onRoleSelect 
         {/* Continue Button */}
         <View style={styles.buttonContainer}>
           <PrimaryButton
-            title="Continue"
+            title={t('roleSelection.continue')}
             onPress={handleContinue}
             disabled={!selectedRole}
             style={[
@@ -85,11 +98,21 @@ const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({ onRoleSelect 
         {/* Footer */}
         <View style={styles.footer}>
           <View style={[styles.footerLine, { backgroundColor: colors.border }]} />
-          <Text style={[styles.footerText, { color: colors.textMuted }]}>
-            Professional Logistics Management
+          <Text
+            style={[
+              styles.footerText,
+              { color: colors.textMuted, letterSpacing: letterSpacingFor(language, 1) },
+            ]}
+          >
+            {t('app.description')}
           </Text>
-          <Text style={[styles.footerSubtext, { color: colors.textMuted }]}>
-            New Faisalabad General Transport and Car Recovery - LLC
+          <Text
+            style={[
+              styles.footerSubtext,
+              { color: colors.textMuted, letterSpacing: letterSpacingFor(language, 0.5) },
+            ]}
+          >
+            {t('company.fullNameAnd')}
           </Text>
         </View>
       </ScrollView>
@@ -114,7 +137,7 @@ const styles = StyleSheet.create({
   tagline: {
     fontSize: 13,
     fontWeight: '700',
-    letterSpacing: 2,
+    // letterSpacing is supplied inline as letterSpacingFor(language, 2).
     textTransform: 'uppercase',
     textAlign: 'center',
   },
@@ -157,13 +180,13 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 1,
+    // letterSpacing is supplied inline as letterSpacingFor(language, 1).
     marginBottom: 4,
   },
   footerSubtext: {
     fontSize: 10,
     fontWeight: '600',
-    letterSpacing: 0.5,
+    // letterSpacing is supplied inline as letterSpacingFor(language, 0.5).
   },
 });
 

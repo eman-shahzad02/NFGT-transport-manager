@@ -13,8 +13,9 @@ import {
 } from 'react-native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { letterSpacingFor } from '../../i18n';
 import { ROLE_META, DEMO_USERS } from '../../constants/roles';
-import { COMPANY_TAGLINE } from '../../constants/branding';
 import { TransporterType, UserRole } from '../../types/user';
 import { setTransporterType } from '../../services/transporterTypeService';
 import { BrandLogo } from '../../components/brand/Logo';
@@ -38,6 +39,7 @@ const LoginScreen: React.FC = () => {
 
   const { login } = useAuth();
   const { colors } = useTheme();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     if (!showTypeSelection) return;
@@ -57,13 +59,13 @@ const LoginScreen: React.FC = () => {
   const validate = (): boolean => {
     let valid = true;
     if (!email.trim()) {
-      setEmailError('Email or mobile number is required');
+      setEmailError(t('login.emailRequired'));
       valid = false;
     } else {
       setEmailError('');
     }
     if (!password) {
-      setPasswordError('Password is required');
+      setPasswordError(t('login.passwordRequired'));
       valid = false;
     } else {
       setPasswordError('');
@@ -73,7 +75,7 @@ const LoginScreen: React.FC = () => {
 
   const handleLogin = async () => {
     if (!selectedRole) {
-      Alert.alert('Role Required', 'Please select your role to continue');
+      Alert.alert(t('login.roleRequired.title'), t('login.roleRequired.message'));
       return;
     }
     if (!validate()) return;
@@ -89,7 +91,7 @@ const LoginScreen: React.FC = () => {
         }
       }
     } catch (error) {
-      Alert.alert('Login Failed', error instanceof Error ? error.message : 'An error occurred');
+      Alert.alert(t('login.failed.title'), error instanceof Error ? error.message : t('login.failed.message'));
     } finally {
       setIsLoading(false);
     }
@@ -160,16 +162,26 @@ const LoginScreen: React.FC = () => {
             {/* Header */}
             <View style={styles.header}>
               <BrandLogo size="login" showWordmark={true} orientation="stack" />
-              <Text style={[styles.tagline, { color: colors.textSecondary }]}>
-                {COMPANY_TAGLINE}
+              <Text
+                style={[
+                  styles.tagline,
+                  {
+                    color: colors.textSecondary,
+                    letterSpacing: letterSpacingFor(language, 2),
+                  },
+                ]}
+              >
+                {t('app.tagline')}
               </Text>
             </View>
 
             {/* Welcome */}
             <View style={styles.welcomeSection}>
-              <Text style={[styles.welcomeTitle, { color: colors.text }]}>Welcome Back</Text>
+              <Text style={[styles.welcomeTitle, { color: colors.text }]}>
+                {t('login.title')}
+              </Text>
               <Text style={[styles.welcomeSubtitle, { color: colors.textSecondary }]}>
-                Sign in to your NFGT account
+                {t('login.subtitle')}
               </Text>
             </View>
 
@@ -191,10 +203,10 @@ const LoginScreen: React.FC = () => {
                   </View>
                   <View style={styles.selectedRoleInfo}>
                     <Text style={[styles.selectedRoleTitle, { color: colors.text }]}>
-                      {ROLE_META[selectedRole].title}
+                      {t(`role.${selectedRole}`)}
                     </Text>
                     <Text style={[styles.selectedRoleDescription, { color: colors.textSecondary }]}>
-                      {ROLE_META[selectedRole].description}
+                      {t(`role.${selectedRole}.desc`)}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -202,7 +214,7 @@ const LoginScreen: React.FC = () => {
                     onPress={backToRoleSelection}
                     activeOpacity={0.7}
                     accessibilityRole="button"
-                    accessibilityLabel="Change role"
+                    accessibilityLabel={t('login.changeRole')}
                   >
                     <Icon name="close" size={20} color={colors.textMuted} />
                   </TouchableOpacity>
@@ -217,7 +229,7 @@ const LoginScreen: React.FC = () => {
                 { backgroundColor: colors.surface, borderColor: colors.border },
               ]}
             >
-              <Text style={[styles.formTitle, { color: colors.text }]}>Sign In</Text>
+              <Text style={[styles.formTitle, { color: colors.text }]}>{t('login.signIn')}</Text>
 
               <InputField
                 value={email}
@@ -225,7 +237,7 @@ const LoginScreen: React.FC = () => {
                   setEmail(text);
                   if (emailError) setEmailError('');
                 }}
-                placeholder="Email or mobile number"
+                placeholder={t('login.email')}
                 icon="profile"
                 keyboardType="email-address"
                 autoCapitalize="none"
@@ -239,7 +251,7 @@ const LoginScreen: React.FC = () => {
                   setPassword(text);
                   if (passwordError) setPasswordError('');
                 }}
-                placeholder="Password"
+                placeholder={t('login.password')}
                 icon="lock"
                 password
                 autoComplete="password"
@@ -268,27 +280,27 @@ const LoginScreen: React.FC = () => {
                     {rememberMe && <Icon name="check" size={14} color="#FFFFFF" />}
                   </View>
                   <Text style={[styles.rememberMeText, { color: colors.textSecondary }]}>
-                    Remember me
+                    {t('login.rememberMe')}
                   </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   onPress={() =>
                     Alert.alert(
-                      'Forgot Password',
-                      'Please contact support@nfgt.ae to reset your password.'
+                      t('login.forgot.title'),
+                      t('login.forgot.message')
                     )
                   }
                   activeOpacity={0.7}
                 >
                   <Text style={[styles.forgotPasswordText, { color: colors.primary }]}>
-                    Forgot Password?
+                    {t('login.forgotPassword')}
                   </Text>
                 </TouchableOpacity>
               </View>
 
               <PrimaryButton
-                title="Sign In"
+                title={t('login.signIn')}
                 onPress={handleLogin}
                 loading={isLoading}
                 disabled={isLoading}
@@ -303,28 +315,28 @@ const LoginScreen: React.FC = () => {
                 }}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel="Fill demo credentials"
+                accessibilityLabel={t('login.demoCredentials')}
               >
                 <Icon name="info" size={18} color={colors.primary} />
                 <Text style={[styles.demoButtonText, { color: colors.primary }]}>
-                  Fill Demo Credentials
+                  {t('login.demoCredentials')}
                 </Text>
               </TouchableOpacity>
 
               <View style={styles.signUpSection}>
                 <Text style={[styles.signUpText, { color: colors.textSecondary }]}>
-                  Don't have an account?
+                  {t('login.noAccount')}
                 </Text>
                 <TouchableOpacity
                   onPress={() =>
                     Alert.alert(
-                      'Register',
-                      'New accounts are provisioned by the NFGT administrator. Please contact support@nfgt.ae to request access.'
+                      t('login.register'),
+                      t('login.register.message')
                     )
                   }
                   activeOpacity={0.7}
                 >
-                  <Text style={[styles.signUpLink, { color: colors.primary }]}>Register</Text>
+                  <Text style={[styles.signUpLink, { color: colors.primary }]}>{t('login.register')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -332,11 +344,21 @@ const LoginScreen: React.FC = () => {
             {/* Footer */}
             <View style={styles.footer}>
               <View style={[styles.footerLine, { backgroundColor: colors.border }]} />
-              <Text style={[styles.footerText, { color: colors.textMuted }]}>
-                Professional Logistics Management
+              <Text
+                style={[
+                  styles.footerText,
+                  { color: colors.textMuted, letterSpacing: letterSpacingFor(language, 1) },
+                ]}
+              >
+                {t('app.description')}
               </Text>
-              <Text style={[styles.footerSubtext, { color: colors.textMuted }]}>
-                New Faisalabad General Transport & Car Recovery - LLC
+              <Text
+                style={[
+                  styles.footerSubtext,
+                  { color: colors.textMuted, letterSpacing: letterSpacingFor(language, 0.5) },
+                ]}
+              >
+                {t('company.fullName')}
               </Text>
             </View>
           </ScrollView>
@@ -366,7 +388,7 @@ const styles = StyleSheet.create({
   tagline: {
     fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 2,
+    // letterSpacing is supplied inline as letterSpacingFor(language, 2).
     marginTop: 8,
     textTransform: 'uppercase',
   },
@@ -403,7 +425,9 @@ const styles = StyleSheet.create({
   },
   selectedRoleInfo: {
     flex: 1,
-    marginLeft: 12,
+    // Logical spacing: this sits to the right of the icon tile in LTR and to
+    // its left in RTL (the row's flexDirection flips with the layout).
+    marginStart: 12,
   },
   selectedRoleTitle: {
     fontSize: 16,
@@ -499,13 +523,13 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 1,
+    // letterSpacing is supplied inline as letterSpacingFor(language, 1).
     marginBottom: 4,
   },
   footerSubtext: {
     fontSize: 10,
     fontWeight: '600',
-    letterSpacing: 0.5,
+    // letterSpacing is supplied inline as letterSpacingFor(language, 0.5).
     textAlign: 'center',
   },
 });

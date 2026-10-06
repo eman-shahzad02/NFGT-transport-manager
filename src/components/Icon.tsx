@@ -48,6 +48,7 @@ export type IconName =
   | 'arrow-left'
   | 'arrow-right'
   | 'chevron-right'
+  | 'chevron-left'
   | 'chevron-down'
   | 'chevron-up'
   | 'lock'
@@ -154,6 +155,9 @@ const GLYPHS: Record<IconName, [Family, string]> = {
   'arrow-left': ['ion', 'chevron-back'],
   'arrow-right': ['ion', 'chevron-forward'],
   'chevron-right': ['ion', 'chevron-forward'],
+  // RTL mirror of `chevron-right`: Ionicons' real glyph (not a rotate/scale
+  // transform, which would also mirror the glyph's stroke weight).
+  'chevron-left': ['ion', 'chevron-back'],
   'chevron-down': ['ion', 'chevron-down'],
   'chevron-up': ['ion', 'chevron-up'],
   lock: ['ion', 'lock-closed'],

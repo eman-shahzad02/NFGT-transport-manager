@@ -12,6 +12,10 @@ export const en = {
     // Common
     'app.name': 'NFGT',
     'app.tagline': 'Logistics & Car Recovery',
+    'app.description': 'Professional Logistics Management',
+    // Eye-toggle labels used by the shared InputField.
+    'showPassword': 'Show password',
+    'hidePassword': 'Hide password',
     'welcome': 'Welcome',
     'back': 'Back',
     'save': 'Save',
@@ -34,28 +38,54 @@ export const en = {
     'yes': 'Yes',
     'no': 'No',
     
-    // Auth
-    'login.title': 'Welcome Back!',
-    'login.subtitle': 'Sign in to manage your logistics operations',
+    // Brand identity (mirrors src/constants/branding.ts). The legal name is
+    // transliterated rather than translated, and the line split is what the
+    // splash screen renders.
+    'company.fullName': 'New Faisalabad General Transport & Car Recovery - LLC',
+    // The role-selection footer spells out "and" while login uses "&"; both
+    // spellings are preserved so English output stays byte-identical.
+    'company.fullNameAnd': 'New Faisalabad General Transport and Car Recovery - LLC',
+    'company.fullNameLine1': 'New Faisalabad General Transport',
+    'company.fullNameLine2': '& Car Recovery - LLC',
+
+    // Auth — Login screen
+    'login.title': 'Welcome Back',
+    'login.subtitle': 'Sign in to your NFGT account',
     'login.choosePanel': 'Choose Your Panel',
     'login.signIn': 'Sign In',
-    'login.email': 'Email or Phone Number',
+    'login.email': 'Email or mobile number',
     'login.password': 'Password',
     'login.forgotPassword': 'Forgot Password?',
-    'login.rememberMe': 'Remember Me',
+    'login.rememberMe': 'Remember me',
     'login.signUp': 'Sign Up',
+    'login.register': 'Register',
     'login.noAccount': "Don't have an account?",
     'login.demoCredentials': 'Fill Demo Credentials',
+    'login.changeRole': 'Change role',
+    'login.emailRequired': 'Email or mobile number is required',
+    'login.passwordRequired': 'Password is required',
+    'login.roleRequired.title': 'Role Required',
+    'login.roleRequired.message': 'Please select your role to continue',
+    'login.failed.title': 'Login Failed',
+    'login.failed.message': 'An error occurred',
+    'login.forgot.title': 'Forgot Password',
+    'login.forgot.message': 'Please contact support@nfgt.ae to reset your password.',
+    'login.register.message': 'New accounts are provisioned by the NFGT administrator. Please contact support@nfgt.ae to request access.',
+
+    // Auth — Role selection screen
+    'roleSelection.title': 'Choose Your Role',
+    'roleSelection.subtitle': 'Select how you want to continue',
+    'roleSelection.continue': 'Continue',
     
     // Roles
     'role.admin': 'Admin / Owner',
     'role.customer': 'Customer',
     'role.driver': 'Driver',
     'role.transporter': 'Transporter / Fleet',
-    'role.admin.desc': 'Manage entire fleet operations',
-    'role.customer.desc': 'Book and track shipments',
-    'role.driver.desc': 'Manage deliveries and trips',
-    'role.transporter.desc': 'Manage fleet and bids',
+    'role.admin.desc': 'Manage operations, users, finance and reports',
+    'role.customer.desc': 'Create loads, track orders and manage shipments',
+    'role.driver.desc': 'View trips, track routes and manage earnings',
+    'role.transporter.desc': 'Bid on loads, manage fleet and grow your business',
     
     // Navigation
     'nav.home': 'Home',

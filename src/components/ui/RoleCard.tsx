@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { Layout, Shadows, TypeScale } from '../../theme/theme';
 import Icon, { IconName } from '../Icon';
 
@@ -27,6 +28,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
   onPress,
 }) => {
   const { colors } = useTheme();
+  const { isRTL } = useLanguage();
 
   return (
     <TouchableOpacity
@@ -61,7 +63,13 @@ export const RoleCard: React.FC<RoleCardProps> = ({
       {selected ? (
         <Icon name="check-circle" size={22} color={colors.primary} />
       ) : (
-        <Icon name="chevron-right" size={20} color={colors.textMuted} />
+        // The card is a forward affordance: the chevron must point INTO the
+        // card's reading direction, i.e. right in LTR and left in RTL.
+        <Icon
+          name={isRTL ? 'chevron-left' : 'chevron-right'}
+          size={20}
+          color={colors.textMuted}
+        />
       )}
     </TouchableOpacity>
   );

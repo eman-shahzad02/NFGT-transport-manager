@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { Layout, TypeScale } from '../../theme/theme';
 import Icon, { IconName } from '../Icon';
 
@@ -41,6 +42,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   onSubmitEditing,
 }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(password);
 
@@ -85,7 +87,7 @@ export const InputField: React.FC<InputFieldProps> = ({
             style={styles.eye}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
-            accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+            accessibilityLabel={hidden ? t('showPassword') : t('hidePassword')}
           >
             <Icon
               name={hidden ? 'eye-off' : 'eye'}
@@ -114,7 +116,9 @@ const styles = StyleSheet.create({
     minHeight: 50,
   },
   leading: {
-    paddingLeft: 14,
+    // Logical padding: the leading icon sits at the START of the row, so this
+    // must hug the left edge in LTR and the right edge in RTL.
+    paddingStart: 14,
   },
   input: {
     flex: 1,
@@ -123,7 +127,8 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   eye: {
-    paddingRight: 14,
+    // Logical padding: the eye toggle sits at the END of the row.
+    paddingEnd: 14,
   },
   error: {
     marginTop: 5,

@@ -8,6 +8,10 @@ export const ur = {
     // Common
     'app.name': 'NFGT',
     'app.tagline': 'لاجسٹکس اور کار ری کووری',
+    'app.description': 'پیشہ ور لاجسٹکس منجمندگی',
+    // Eye-toggle labels used by the shared InputField.
+    'showPassword': 'پاس ورڈ دکھائیں',
+    'hidePassword': 'پاس ورڈ چھپائیں',
     'welcome': 'خوش آمدید',
     'back': 'واپس',
     'save': 'محفوظ کریں',
@@ -30,28 +34,50 @@ export const ur = {
     'yes': 'جی ہاں',
     'no': 'نہیں',
     
-    // Auth
-    'login.title': 'خوش آمدید!',
-    'login.subtitle': 'اپنے لاجسٹکس آپریشنز کے انتظام کے لئے سائن ان کریں',
+    // Brand identity — the legal name is transliterated, not translated.
+    'company.fullName': 'نیو فیصل آباد جنرل ٹرانسپورٹ اور کار ریکوری - ایل ایل سی',
+    'company.fullNameAnd': 'نیو فیصل آباد جنرل ٹرانسپورٹ اور کار ریکوری - ایل ایل سی',
+    'company.fullNameLine1': 'نیو فیصل آباد جنرل ٹرانسپورٹ',
+    'company.fullNameLine2': 'اور کار ریکوری - ایل ایل سی',
+
+    // Auth — Login screen
+    'login.title': 'خوش آمدید',
+    'login.subtitle': 'اپنے NFGT اکاؤنٹ میں سائن ان کریں',
     'login.choosePanel': 'اپنا پینل منتخب کریں',
     'login.signIn': 'سائن ان',
-    'login.email': 'ای میل یا فون نمبر',
+    'login.email': 'ای میل یا موبائل نمبر',
     'login.password': 'پاس ورڈ',
     'login.forgotPassword': 'پاس ورڈ بھول گئے؟',
     'login.rememberMe': 'مجھے یاد رکھیں',
     'login.signUp': 'سائن اپ',
+    'login.register': 'رجسٹر کریں',
     'login.noAccount': 'اکاؤنٹ نہیں ہے؟',
     'login.demoCredentials': 'ڈیمو کریڈینشلز بھریں',
+    'login.changeRole': 'کردار تبدیل کریں',
+    'login.emailRequired': 'ای میل یا موبائل نمبر درکار ہے',
+    'login.passwordRequired': 'پاس ورڈ درکار ہے',
+    'login.roleRequired.title': 'کردار درکار ہے',
+    'login.roleRequired.message': 'جاری رکھنے کے لیے اپنا کردار منتخب کریں',
+    'login.failed.title': 'سائن ان ناکام ہو گیا',
+    'login.failed.message': 'ایک خرابی پیدا ہوئی',
+    'login.forgot.title': 'پاس ورڈ بھول گئے',
+    'login.forgot.message': 'اپنا پاس ورڈ ری سیٹ کرنے کے لیے support@nfgt.ae سے رابطہ کریں۔',
+    'login.register.message': 'نئے اکاؤنٹس NFGT منتظم کی جانب سے بنائے جاتے ہیں۔ رسائی کی درخواست کے لیے support@nfgt.ae سے رابطہ کریں۔',
+
+    // Auth — Role selection screen
+    'roleSelection.title': 'اپنا کردار منتخب کریں',
+    'roleSelection.subtitle': 'منتخب کریں کہ آپ کیسے جاری رکھنا چاہتے ہیں',
+    'roleSelection.continue': 'جاری رکھیں',
     
     // Roles
     'role.admin': 'ایڈمن / مالک',
     'role.customer': 'کسٹمر',
     'role.driver': 'ڈرائیور',
     'role.transporter': 'ٹرانسپورٹر / فلیٹ',
-    'role.admin.desc': 'مکمل فلیٹ آپریشنز کا انتظام کریں',
-    'role.customer.desc': 'شپمنٹس بک اور ٹریک کریں',
-    'role.driver.desc': 'ڈیلیوری اور ٹرپس کا انتظام کریں',
-    'role.transporter.desc': 'فلیٹ اور بیدز کا انتظام کریں',
+    'role.admin.desc': 'آپریشنز، صارفین، مالیہ اور رپورٹس کا انتظام کریں',
+    'role.customer.desc': 'لوڈز بنائیں، آرڈرز ٹریک کریں اور شپمنٹس کا انتظام کریں',
+    'role.driver.desc': 'ٹرپس دیکھیں، روٹس ٹریک کریں اور آمدنی کا انتظام کریں',
+    'role.transporter.desc': 'لوڈز پر بید لگائیں، فلیٹ کا انتظام کریں اور اپنا کاروبار بڑھائیں',
     
     // Navigation
     'nav.home': 'ہوم',

@@ -8,6 +8,10 @@ export const hi = {
   // Common
   'app.name': 'NFGT',
   'app.tagline': 'लॉजिस्टिक्स और कार रिकवरी',
+  'app.description': 'पेशेवर लॉजिस्टिक्स प्रबंधन',
+  // Eye-toggle labels used by the shared InputField.
+  'showPassword': 'पासवर्ड दिखाएँ',
+  'hidePassword': 'पासवर्ड छिपाएँ',
   'welcome': 'स्वागत है',
   'back': 'वापस',
   'save': 'सहेजें',
@@ -30,28 +34,50 @@ export const hi = {
   'yes': 'हाँ',
   'no': 'नहीं',
 
-  // Auth
-  'login.title': 'वापसी पर स्वागत है!',
-  'login.subtitle': 'अपने लॉजिस्टिक्स संचालन को प्रबंधित करने के लिए साइन इन करें',
+  // Brand identity — the legal name is transliterated, not translated.
+  'company.fullName': 'न्यू फैसलाबाद जनरल ट्रांसपोर्ट एंड कार रिकवरी - एलएलसी',
+  'company.fullNameAnd': 'न्यू फैसलाबाद जनरल ट्रांसपोर्ट एंड कार रिकवरी - एलएलसी',
+  'company.fullNameLine1': 'न्यू फैसलाबाद जनरल ट्रांसपोर्ट',
+  'company.fullNameLine2': 'एंड कार रिकवरी - एलएलसी',
+
+  // Auth — Login screen
+  'login.title': 'वापसी पर स्वागत है',
+  'login.subtitle': 'अपने NFGT खाते में साइन इन करें',
   'login.choosePanel': 'अपना पैनल चुनें',
   'login.signIn': 'साइन इन करें',
-  'login.email': 'ईमेल या फ़ोन नंबर',
+  'login.email': 'ईमेल या मोबाइल नंबर',
   'login.password': 'पासवर्ड',
   'login.forgotPassword': 'पासवर्ड भूल गए?',
   'login.rememberMe': 'मुझे याद रखें',
   'login.signUp': 'साइन अप करें',
+  'login.register': 'पंजीकरण करें',
   'login.noAccount': 'खाता नहीं है?',
   'login.demoCredentials': 'डेमो क्रेडेंशियल भरें',
+  'login.changeRole': 'भूमिका बदलें',
+  'login.emailRequired': 'ईमेल या मोबाइल नंबर आवश्यक है',
+  'login.passwordRequired': 'पासवर्ड आवश्यक है',
+  'login.roleRequired.title': 'भूमिका आवश्यक है',
+  'login.roleRequired.message': 'जारी रखने के लिए कृपया अपनी भूमिका चुनें',
+  'login.failed.title': 'साइन इन विफल रहा',
+  'login.failed.message': 'एक त्रुटि हुई',
+  'login.forgot.title': 'पासवर्ड भूल गए',
+  'login.forgot.message': 'अपना पासवर्ड रीसेट करने के लिए support@nfgt.ae से संपर्क करें।',
+  'login.register.message': 'नए खाते NFGT प्रशासक द्वारा बनाए जाते हैं। कृपया पहुँच के लिए support@nfgt.ae से संपर्क करें।',
+
+  // Auth — Role selection screen
+  'roleSelection.title': 'अपनी भूमिका चुनें',
+  'roleSelection.subtitle': 'चुनें कि आप कैसे जारी रखना चाहते हैं',
+  'roleSelection.continue': 'जारी रखें',
 
   // Roles
   'role.admin': 'एडमिन / मालिक',
   'role.customer': 'ग्राहक',
   'role.driver': 'ड्राइवर',
   'role.transporter': 'ट्रांसपोर्टर / बेड़ा',
-  'role.admin.desc': 'पूरे बेड़े के संचालन का प्रबंधन करें',
-  'role.customer.desc': 'शिपमेंट बुक करें और ट्रैक करें',
-  'role.driver.desc': 'डिलीवरी और यात्राओं का प्रबंधन करें',
-  'role.transporter.desc': 'बेड़े और बोलियों का प्रबंधन करें',
+  'role.admin.desc': 'संचालन, उपयोगकर्ता, वित्त और रिपोर्ट प्रबंधित करें',
+  'role.customer.desc': 'लोड बनाएँ, ऑर्डर ट्रैक करें और शिपमेंट प्रबंधित करें',
+  'role.driver.desc': 'यात्राएँ देखें, मार्ग ट्रैक करें और कमाई प्रबंधित करें',
+  'role.transporter.desc': 'लोड पर बोली लगाएँ, बेड़े का प्रबंधन करें और अपना व्यवसाय बढ़ाएँ',
 
   // Navigation
   'nav.home': 'होम',

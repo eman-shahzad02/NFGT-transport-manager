@@ -33,6 +33,12 @@ export interface LanguageDefinition {
   englishName: string;
   /** Text direction. Drives I18nManager.forceRTL and row/label alignment. */
   direction: 'ltr' | 'rtl';
+  /**
+   * Writing system of the language's OWN script. Drives script-sensitive
+   * typography — chiefly whether decorative `letterSpacing` is safe to apply
+   * (see `supportsLetterSpacing` below).
+   */
+  script: 'latin' | 'cyrillic' | 'arabic' | 'devanagari' | 'bengali';
   /** BCP-47 tag used for date/number formatting. */
   localeTag: string;
   /** Translation completeness, surfaced as a badge in the Language screen. */
@@ -55,6 +61,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
     nativeName: 'English',
     englishName: 'English',
     direction: 'ltr',
+    script: 'latin',
     localeTag: 'en-AE',
     translationStatus: 'complete',
     flag: '🇬🇧',
@@ -64,6 +71,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
     nativeName: 'عربي',
     englishName: 'Arabic',
     direction: 'rtl',
+    script: 'arabic',
     localeTag: 'ar-AE',
     translationStatus: 'complete',
     flag: '🇦🇪',
@@ -73,6 +81,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
     nativeName: 'اردو',
     englishName: 'Urdu',
     direction: 'rtl',
+    script: 'arabic',
     localeTag: 'ur-AE',
     translationStatus: 'complete',
     flag: '🇵🇰',
@@ -82,6 +91,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
     nativeName: 'हिंदी',
     englishName: 'Hindi',
     direction: 'ltr',
+    script: 'devanagari',
     localeTag: 'hi-AE',
     translationStatus: 'complete',
     flag: '🇮🇳',
@@ -91,6 +101,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
     nativeName: 'বাংলা',
     englishName: 'Bengali',
     direction: 'ltr',
+    script: 'bengali',
     localeTag: 'bn-AE',
     translationStatus: 'coming-soon',
     flag: '🇧🇩',
@@ -100,6 +111,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
     nativeName: 'Tagalog',
     englishName: 'Tagalog (Filipino)',
     direction: 'ltr',
+    script: 'latin',
     localeTag: 'fil-AE',
     translationStatus: 'coming-soon',
     flag: '🇵🇭',
@@ -109,6 +121,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
     nativeName: 'Türkçe',
     englishName: 'Turkish',
     direction: 'ltr',
+    script: 'latin',
     localeTag: 'tr-AE',
     translationStatus: 'coming-soon',
     flag: '🇹🇷',
@@ -118,6 +131,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageDefinition[] = [
     nativeName: 'Русский',
     englishName: 'Russian',
     direction: 'ltr',
+    script: 'cyrillic',
     localeTag: 'ru-AE',
     translationStatus: 'coming-soon',
     flag: '🇷🇺',
@@ -161,6 +175,35 @@ export const getLanguageDefinition = (
 /** True when the language is written right-to-left. */
 export const isRTLLanguage = (code: string): boolean =>
   getLanguageDefinition(code)?.direction === 'rtl';
+
+/**
+ * True when decorative `letterSpacing` renders correctly in this language.
+ *
+ * Connected scripts (Arabic/Urdu) and Brahmic scripts (Devanagari/Bengali)
+ * are drawn as joined strokes with a headline; inserting space BETWEEN glyph
+ * clusters tears those joins apart and, worse, adds real width to every
+ * string. On the splash tagline that is 2.5px x ~34 chars ≈ 85px of extra
+ * width inside a ~326px content column — enough to wrap an English one-liner.
+ *
+ * Latin and Cyrillic are unjoined and spacing-safe, so they keep the
+ * reference design's tracking. Script style belongs HERE, not in the screens:
+ * a screen asks one question and never hardcodes a language list.
+ */
+export const supportsLetterSpacing = (code: string): boolean => {
+  const script = getLanguageDefinition(code)?.script;
+  return script === 'latin' || script === 'cyrillic';
+};
+
+/**
+ * Decorative tracking value for the current language: the designer's value
+ * when the script supports it, 0 otherwise. Use inline so a `StyleSheet`
+ * (built once at module load) never has to know the active language.
+ *
+ * @param code      Active language code.
+ * @param value     Tracking in px the style would use for Latin text.
+ */
+export const letterSpacingFor = (code: string, value: number): number =>
+  supportsLetterSpacing(code) ? value : 0;
 
 /** BCP-47 tag for `Intl` date/number formatting, defaulting to en-AE. */
 export const getLocaleTag = (code: string): string =>
