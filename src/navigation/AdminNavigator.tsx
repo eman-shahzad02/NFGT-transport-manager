@@ -9,6 +9,7 @@ import {
   AdminMoreParamList,
 } from '../types/navigation';
 import { useTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { createTabBarStyles } from './createTabBarStyles';
 import Icon, { IconName } from '../components/Icon';
 import AdminDashboard from '../screens/admin/AdminDashboard';
@@ -50,6 +51,7 @@ const MoreStackNav = createNativeStackNavigator<AdminMoreParamList>();
 
 const FleetStack: React.FC = () => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <FleetStackNav.Navigator
@@ -64,27 +66,27 @@ const FleetStack: React.FC = () => {
       <FleetStackNav.Screen
         name="Fleet"
         component={Fleet}
-        options={{ title: 'Fleet Management' }}
+        options={{ title: t('nav.fleetManagement') }}
       />
       <FleetStackNav.Screen
         name="Drivers"
         component={Drivers}
-        options={{ title: 'Drivers' }}
+        options={{ title: t('nav.drivers') }}
       />
       <FleetStackNav.Screen
         name="Vehicles"
         component={Vehicles}
-        options={{ title: 'Vehicles' }}
+        options={{ title: t('nav.vehicles') }}
       />
       <FleetStackNav.Screen
         name="Transporters"
         component={Transporters}
-        options={{ title: 'Transporters' }}
+        options={{ title: t('nav.transporters') }}
       />
       <FleetStackNav.Screen
         name="Trips"
         component={Trips}
-        options={{ title: 'Trips' }}
+        options={{ title: t('nav.trips') }}
       />
     </FleetStackNav.Navigator>
   );
@@ -96,6 +98,7 @@ const FleetStack: React.FC = () => {
  */
 const OperationsStack: React.FC = () => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <OperationsStackNav.Navigator screenOptions={{ headerShown: false }}>
@@ -103,6 +106,7 @@ const OperationsStack: React.FC = () => {
         name="Operations"
         component={Operations}
         options={{
+          title: t('nav.operations'),
           headerShown: true,
           headerStyle: { backgroundColor: colors.surface },
           headerTintColor: colors.text,
@@ -125,6 +129,7 @@ const OperationsStack: React.FC = () => {
 
 const MoreStack: React.FC = () => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <MoreStackNav.Navigator
@@ -137,34 +142,35 @@ const MoreStack: React.FC = () => {
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
-      <MoreStackNav.Screen name="More" component={More} options={{ title: 'More Options' }} />
+      <MoreStackNav.Screen name="More" component={More} options={{ title: t('nav.moreOptions') }} />
       <MoreStackNav.Screen
         name="Language"
         component={LanguageScreen}
-        options={{ title: 'Language', headerShown: false }}
+        options={{ title: t('nav.language'), headerShown: false }}
       />
-      <MoreStackNav.Screen name="OrderDetails" component={OrderDetails} options={{ title: 'Order Details' }} />
-      <MoreStackNav.Screen name="Customers" component={Customers} options={{ title: 'Customers' }} />
-      <MoreStackNav.Screen name="Invoices" component={Invoices} options={{ title: 'Invoices' }} />
-      <MoreStackNav.Screen name="Expenses" component={Expenses} options={{ title: 'Expenses' }} />
-      <MoreStackNav.Screen name="Documents" component={Documents} options={{ title: 'Documents' }} />
+      <MoreStackNav.Screen name="OrderDetails" component={OrderDetails} options={{ title: t('nav.orderDetails') }} />
+      <MoreStackNav.Screen name="Customers" component={Customers} options={{ title: t('nav.customers') }} />
+      <MoreStackNav.Screen name="Invoices" component={Invoices} options={{ title: t('nav.invoices') }} />
+      <MoreStackNav.Screen name="Expenses" component={Expenses} options={{ title: t('nav.expenses') }} />
+      <MoreStackNav.Screen name="Documents" component={Documents} options={{ title: t('nav.documents') }} />
       <MoreStackNav.Screen
         name="AdminDocumentExpiry"
         component={AdminDocumentExpiry}
-        options={{ title: 'Document Expiry' }}
+        options={{ title: t('nav.documentExpiry') }}
       />
-      <MoreStackNav.Screen name="Support" component={Support} options={{ title: 'Support' }} />
-      <MoreStackNav.Screen name="AdminNotifications" component={AdminNotifications} options={{ title: 'Notifications' }} />
-      <MoreStackNav.Screen name="AdminSearch" component={AdminSearch} options={{ title: 'Search' }} />
-      <MoreStackNav.Screen name="AIAssistant" component={AIAssistant} options={{ title: 'AI Assistant' }} />
-      <MoreStackNav.Screen name="Settings" component={Settings} options={{ title: 'Settings' }} />
-      <MoreStackNav.Screen name="Profile" component={Profile} options={{ title: 'Profile' }} />
+      <MoreStackNav.Screen name="Support" component={Support} options={{ title: t('nav.support') }} />
+      <MoreStackNav.Screen name="AdminNotifications" component={AdminNotifications} options={{ title: t('nav.notifications') }} />
+      <MoreStackNav.Screen name="AdminSearch" component={AdminSearch} options={{ title: t('nav.search') }} />
+      <MoreStackNav.Screen name="AIAssistant" component={AIAssistant} options={{ title: t('nav.aiAssistant') }} />
+      <MoreStackNav.Screen name="Settings" component={Settings} options={{ title: t('nav.settings') }} />
+      <MoreStackNav.Screen name="Profile" component={Profile} options={{ title: t('nav.profile') }} />
     </MoreStackNav.Navigator>
   );
 };
 
 const AdminNavigator: React.FC = () => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
 
   const icon = (name: IconName, focusedName: IconName) =>
@@ -192,7 +198,7 @@ const AdminNavigator: React.FC = () => {
         name="AdminDashboard"
         component={AdminDashboard}
         options={{
-          title: 'Home',
+          title: t('nav.home'),
           tabBarIcon: icon('home-outline', 'home'),
         }}
       />
@@ -200,7 +206,7 @@ const AdminNavigator: React.FC = () => {
         name="Operations"
         component={OperationsStack}
         options={{
-          title: 'Operations',
+          title: t('nav.operations'),
           tabBarIcon: icon('route', 'route'),
         }}
       />
@@ -208,7 +214,7 @@ const AdminNavigator: React.FC = () => {
         name="Finance"
         component={Finance}
         options={{
-          title: 'Finance',
+          title: t('nav.finance'),
           tabBarIcon: icon('wallet', 'wallet'),
         }}
       />
@@ -216,7 +222,7 @@ const AdminNavigator: React.FC = () => {
         name="Reports"
         component={Reports}
         options={{
-          title: 'Reports',
+          title: t('nav.reports'),
           tabBarIcon: icon('reports', 'reports'),
         }}
       />
@@ -224,7 +230,7 @@ const AdminNavigator: React.FC = () => {
         name="More"
         component={MoreStack}
         options={{
-          title: 'More',
+          title: t('nav.more'),
           tabBarIcon: icon('more-outline', 'more'),
         }}
       />

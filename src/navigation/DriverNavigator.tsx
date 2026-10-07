@@ -7,6 +7,7 @@ import {
   DriverTabParamList,
 } from '../types/navigation';
 import { useTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { createTabBarStyles } from './createTabBarStyles';
 import Icon, { IconName } from '../components/Icon';
 import DriverHome from '../screens/driver/DriverHome';
@@ -30,6 +31,7 @@ const Stack = createNativeStackNavigator<DriverStackParamList>();
 
 const DriverTabs: React.FC = () => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
 
   const icon = (name: IconName, focusedName: IconName) =>
@@ -56,27 +58,27 @@ const DriverTabs: React.FC = () => {
       <Tab.Screen
         name="DriverHome"
         component={DriverHome}
-        options={{ title: 'Home', tabBarIcon: icon('home-outline', 'home') }}
+        options={{ title: t('nav.home'), tabBarIcon: icon('home-outline', 'home') }}
       />
       <Tab.Screen
         name="DriverMyTrip"
         component={DriverActiveTrip}
-        options={{ title: 'Trips', tabBarIcon: icon('trips-outline', 'trips') }}
+        options={{ title: t('nav.trips'), tabBarIcon: icon('trips-outline', 'trips') }}
       />
       <Tab.Screen
         name="DriverTracking"
         component={DriverTracking}
-        options={{ title: 'Tracking', tabBarIcon: icon('location', 'tracking') }}
+        options={{ title: t('nav.tracking'), tabBarIcon: icon('location', 'tracking') }}
       />
       <Tab.Screen
         name="DriverEarnings"
         component={DriverEarnings}
-        options={{ title: 'Earnings', tabBarIcon: icon('earnings', 'earnings') }}
+        options={{ title: t('nav.earnings'), tabBarIcon: icon('earnings', 'earnings') }}
       />
       <Tab.Screen
         name="DriverAccount"
         component={DriverAccount}
-        options={{ title: 'More', tabBarIcon: icon('more-outline', 'more') }}
+        options={{ title: t('nav.more'), tabBarIcon: icon('more-outline', 'more') }}
       />
     </Tab.Navigator>
   );

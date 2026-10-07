@@ -7,6 +7,7 @@ import {
   CustomerTabParamList,
 } from '../types/navigation';
 import { useTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { createTabBarStyles } from './createTabBarStyles';
 import Icon, { IconName } from '../components/Icon';
 import CustomerDashboard from '../screens/customer/CustomerDashboard';
@@ -35,6 +36,7 @@ const Stack = createNativeStackNavigator<CustomerStackParamList>();
 
 const CustomerTabs: React.FC = () => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
 
   const icon = (name: IconName, focusedName: IconName) =>
@@ -61,27 +63,27 @@ const CustomerTabs: React.FC = () => {
       <Tab.Screen
         name="CustomerHome"
         component={CustomerDashboard}
-        options={{ title: 'Home', tabBarIcon: icon('home-outline', 'home') }}
+        options={{ title: t('nav.home'), tabBarIcon: icon('home-outline', 'home') }}
       />
       <Tab.Screen
         name="CustomerLoads"
         component={CustomerLoads}
-        options={{ title: 'Loads', tabBarIcon: icon('loads-outline', 'loads') }}
+        options={{ title: t('nav.loads'), tabBarIcon: icon('loads-outline', 'loads') }}
       />
       <Tab.Screen
         name="CustomerOrders"
         component={CustomerOrders}
-        options={{ title: 'Orders', tabBarIcon: icon('orders-outline', 'orders') }}
+        options={{ title: t('nav.orders'), tabBarIcon: icon('orders-outline', 'orders') }}
       />
       <Tab.Screen
         name="CustomerTracking"
         component={CustomerTracking}
-        options={{ title: 'Tracking', tabBarIcon: icon('location', 'tracking') }}
+        options={{ title: t('nav.tracking'), tabBarIcon: icon('location', 'tracking') }}
       />
       <Tab.Screen
         name="CustomerAccount"
         component={CustomerAccount}
-        options={{ title: 'More', tabBarIcon: icon('more-outline', 'more') }}
+        options={{ title: t('nav.more'), tabBarIcon: icon('more-outline', 'more') }}
       />
     </Tab.Navigator>
   );
