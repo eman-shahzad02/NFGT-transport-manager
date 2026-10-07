@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import Icon, { IconName } from '../Icon';
 
 interface ScreenHeaderProps {
@@ -32,6 +33,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   safeAreaTop = true,
 }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
 
   return (
@@ -52,7 +54,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
               onPress={onBackPress}
               style={styles.iconButton}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityLabel={isModal ? 'Close' : 'Back'}
+              accessibilityLabel={isModal ? t('shared.close') : t('shared.back')}
               accessibilityRole="button"
             >
               <Icon name={isModal ? 'close' : 'back'} size={24} color={colors.text} />
@@ -63,7 +65,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
               onPress={onLeftPress}
               style={styles.iconButton}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityLabel="Action"
+              accessibilityLabel={t('shared.action')}
               accessibilityRole="button"
             >
               <Icon name={leftIcon} size={24} color={colors.text} />

@@ -14,6 +14,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import {
   TransporterStackParamList,
   TransporterStackRouteName,
@@ -210,6 +211,7 @@ const buildSections = (type: TransporterType | null): { title: string; links: Mo
 const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
   const { user, logout } = useAuth();
   const { colors, isDark, toggleTheme, darkModeEnabled } = useTheme();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [snapshot, setSnapshot] = useState<TransporterSnapshot | null>(null);
@@ -249,15 +251,15 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
   if (loading || !snapshot) {
     return (
       <View style={[styles.flex, { backgroundColor: colors.background }]}>
-        <TransporterScreenHeader title="More" subtitle="Business toolkit" />
-        <LoadingState message="Loading…" />
+        <TransporterScreenHeader title={t('transporterMore.more')} subtitle={t('transporterMore.subtitle')} />
+        <LoadingState />
       </View>
     );
   }
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <TransporterScreenHeader title="More" subtitle="Business toolkit" />
+      <TransporterScreenHeader title={t('transporterMore.more')} subtitle={t('transporterMore.subtitle')} />
 
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: 24 + insets.bottom }]}
@@ -288,7 +290,7 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
               style={[styles.roleChip, { backgroundColor: `${colors.roleTransporter}1A` }]}
             >
               <Text style={[styles.roleChipText, { color: colors.roleTransporter }]}>
-                TRANSPORTER
+                {t('transporterMore.transporter')}
               </Text>
             </View>
           </View>
@@ -305,14 +307,14 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
           <View style={styles.earningRow}>
             <Icon name="wallet" size={18} color={colors.accent} />
             <Text style={[styles.earningLabel, { color: colors.textSecondary }]}>
-              Pending collections
+              {t('transporterMore.pendingCollections')}
             </Text>
             <Text style={[styles.earningValue, { color: colors.text }]}>
               {formatMoney(pendingEarnings)}
             </Text>
           </View>
           <Text style={[styles.earningNote, { color: colors.textMuted }]}>
-            Orders delivered but not yet paid by customers.
+            {t('transporterMore.pendingCollectionsNote')}
           </Text>
         </View>
 
@@ -375,7 +377,7 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
         {/* Appearance - the dark mode switch is hidden while dark mode is off. */}
         {darkModeEnabled && (
           <>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Appearance</Text>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('transporterMore.appearance')}</Text>
             <View
               style={[
                 styles.linkCard,
@@ -389,9 +391,9 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
                   <Icon name={isDark ? 'moon' : 'sunny'} size={17} color={colors.accent} />
                 </View>
                 <View style={styles.linkMain}>
-                  <Text style={[styles.linkLabel, { color: colors.text }]}>Dark mode</Text>
+                  <Text style={[styles.linkLabel, { color: colors.text }]}>{t('transporterMore.darkMode')}</Text>
                   <Text style={[styles.linkSub, { color: colors.textSecondary }]}>
-                    {isDark ? 'Dark theme active' : 'Light theme active'}
+                    {isDark ? t('transporterMore.darkActive') : t('transporterMore.lightActive')}
                   </Text>
                 </View>
                 <Switch
@@ -405,7 +407,7 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
         )}
 
         {/* Support */}
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Support</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('transporterMore.support')}</Text>
         <View
           style={[
             styles.linkCard,
@@ -434,7 +436,7 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
           onPress={() => setLogoutVisible(true)}
         >
           <Icon name="logout" size={17} color={colors.error} />
-          <Text style={[styles.logoutText, { color: colors.error }]}>Log out</Text>
+          <Text style={[styles.logoutText, { color: colors.error }]}>{t('transporterMore.logOut')}</Text>
         </TouchableOpacity>
 
         <Text style={[styles.footerNote, { color: colors.textMuted }]}>
@@ -444,9 +446,9 @@ const TransporterMore: React.FC<MoreProps> = ({ navigation }) => {
 
       <ConfirmModal
         visible={logoutVisible}
-        title="Log out?"
-        message="You will need to sign in again to manage your fleet."
-        confirmText="Logout"
+        title={t('transporterMore.logOutTitle')}
+        message={t('transporterMore.logOutMessage')}
+        confirmText={t('transporterMore.logOut')}
         onConfirm={logout}
         onCancel={() => setLogoutVisible(false)}
       />

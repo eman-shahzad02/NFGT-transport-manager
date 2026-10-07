@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import Icon, { IconName } from '../Icon';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface ConfirmModalProps {
   visible: boolean;
@@ -18,13 +19,14 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   visible,
   title,
   message,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText,
+  cancelText,
   onConfirm,
   onCancel,
   type = 'danger',
 }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   const getTypeStyles = (): { confirmBg: string; iconName: IconName } => {
     switch (type) {
@@ -60,13 +62,13 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
               style={[styles.button, styles.cancelButton, { borderColor: colors.border }]}
               onPress={onCancel}
             >
-              <Text style={[styles.buttonText, { color: colors.text }]}>{cancelText}</Text>
+              <Text style={[styles.buttonText, { color: colors.text }]}>{cancelText ?? t('cancel')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.button, styles.confirmButton, { backgroundColor: confirmBg }]}
               onPress={onConfirm}
             >
-              <Text style={styles.confirmButtonText}>{confirmText}</Text>
+              <Text style={styles.confirmButtonText}>{confirmText ?? t('confirm')}</Text>
             </TouchableOpacity>
           </View>
         </View>

@@ -49,7 +49,7 @@ function initials(name: string): string {
 const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
   const { user, logout } = useAuth();
   const { colors, isDark, toggleTheme, darkModeEnabled } = useTheme();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [pushEnabled, setPushEnabled] = useState(true);
@@ -114,7 +114,7 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <CustomerScreenHeader title="More" subtitle="Account & settings" />
+      <CustomerScreenHeader title={t('customerAccount.more')} subtitle={t('customerAccount.subtitle')} />
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {/* Profile card */}
@@ -124,38 +124,38 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
           </View>
           <View style={styles.profileInfo}>
             <Text style={[styles.profileName, { color: colors.text }]} numberOfLines={1}>
-              {customer?.name ?? user?.name ?? 'Customer'}
+              {customer?.name ?? user?.name ?? t('customerAccount.customer')}
             </Text>
             <Text style={[styles.profileEmail, { color: colors.textSecondary }]} numberOfLines={1}>
               {user?.email}
             </Text>
             <View style={[styles.roleChip, { backgroundColor: `${colors.accent}1A` }]}>
-              <Text style={[styles.roleChipText, { color: colors.accent }]}>CUSTOMER</Text>
+              <Text style={[styles.roleChipText, { color: colors.accent }]}>{t('customerAccount.customer').toUpperCase()}</Text>
             </View>
           </View>
         </View>
 
         {/* Company / customer info */}
-        <SectionHeader title="Company Information" />
+        <SectionHeader title={t('customerAccount.companyInformation')} />
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <InfoRow iconName="customers-outline" label="Company" value={customer?.name ?? user?.name ?? COMPANY_SHORT_NAME} />
-          <InfoRow iconName="profile-outline" label="Customer ID" value={user?.customerId ?? '—'} />
-          <InfoRow iconName="phone" label="Phone" value={customer?.phone ?? 'Not provided'} />
-          <InfoRow iconName="mail" label="Email" value={user?.email ?? '—'} />
-          <InfoRow iconName="location" label="Address" value={customer?.address ?? 'Not provided'} />
+          <InfoRow iconName="customers-outline" label={t('customerAccount.company')} value={customer?.name ?? user?.name ?? COMPANY_SHORT_NAME} />
+          <InfoRow iconName="profile-outline" label={t('customerAccount.customerId')} value={user?.customerId ?? '—'} />
+          <InfoRow iconName="phone" label={t('customerAccount.phone')} value={customer?.phone ?? t('customerAccount.notProvided')} />
+          <InfoRow iconName="mail" label={t('customerAccount.email')} value={user?.email ?? '—'} />
+          <InfoRow iconName="location" label={t('customerAccount.address')} value={customer?.address ?? t('customerAccount.notProvided')} />
         </View>
 
         {/* Quick links */}
-        <SectionHeader title="Quick Links" />
+        <SectionHeader title={t('customerAccount.quickLinks')} />
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <TouchableOpacity
             style={styles.docRow}
             onPress={() => navigation.navigate('CustomerNotifications')}
             accessibilityRole="button"
-            accessibilityLabel="Notifications"
+            accessibilityLabel={t('customerAccount.notifications')}
           >
             <Icon name="notifications-outline" size={18} color={colors.textSecondary} />
-            <Text style={[styles.docLabel, { color: colors.text }]}>Notifications</Text>
+            <Text style={[styles.docLabel, { color: colors.text }]}>{t('customerAccount.notifications')}</Text>
             {unreadNotifs > 0 && (
               <View style={[styles.notifBadge, { backgroundColor: colors.accent }]}>
                 <Text style={styles.notifBadgeText}>
@@ -169,62 +169,62 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
             style={[styles.docRow, { borderTopWidth: 1, borderTopColor: colors.border }]}
             onPress={() => navigation.navigate('CustomerSupport')}
             accessibilityRole="button"
-            accessibilityLabel="Support"
+            accessibilityLabel={t('customerAccount.support')}
           >
             <Icon name="support" size={18} color={colors.textSecondary} />
-            <Text style={[styles.docLabel, { color: colors.text }]}>Support</Text>
+            <Text style={[styles.docLabel, { color: colors.text }]}>{t('customerAccount.support')}</Text>
             <Icon name="chevron-right" size={16} color={colors.textMuted} />
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.docRow, { borderTopWidth: 1, borderTopColor: colors.border }]}
             onPress={() => navigation.navigate('CustomerMyRentals')}
             accessibilityRole="button"
-            accessibilityLabel="My Rentals"
+            accessibilityLabel={t('customerAccount.myRentals')}
           >
             <Icon name="crane" size={18} color={colors.textSecondary} />
-            <Text style={[styles.docLabel, { color: colors.text }]}>My Rentals</Text>
+            <Text style={[styles.docLabel, { color: colors.text }]}>{t('customerAccount.myRentals')}</Text>
             <Icon name="chevron-right" size={16} color={colors.textMuted} />
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.docRow, { borderTopWidth: 1, borderTopColor: colors.border }]}
             onPress={() => navigation.navigate('CustomerEquipmentCatalog')}
             accessibilityRole="button"
-            accessibilityLabel="Equipment Rental"
+            accessibilityLabel={t('customerAccount.equipmentRental')}
           >
             <Icon name="forklift" size={18} color={colors.textSecondary} />
-            <Text style={[styles.docLabel, { color: colors.text }]}>Equipment Rental</Text>
+            <Text style={[styles.docLabel, { color: colors.text }]}>{t('customerAccount.equipmentRental')}</Text>
             <Icon name="chevron-right" size={16} color={colors.textMuted} />
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.docRow, { borderTopWidth: 1, borderTopColor: colors.border }]}
             onPress={() => navigation.navigate('CustomerRFQList')}
             accessibilityRole="button"
-            accessibilityLabel="My Quotations"
+            accessibilityLabel={t('customerAccount.myQuotations')}
           >
             <Icon name="quotation" size={18} color={colors.textSecondary} />
-            <Text style={[styles.docLabel, { color: colors.text }]}>My Quotations</Text>
+            <Text style={[styles.docLabel, { color: colors.text }]}>{t('customerAccount.myQuotations')}</Text>
             <Icon name="chevron-right" size={16} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
 
         {/* Documents */}
-        <SectionHeader title="Documents" />
+        <SectionHeader title={t('customerAccount.documents')} />
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <DocRow label="Trade License" note="Upload coming soon" />
-          <DocRow label="VAT / Tax Certificate" note="Upload coming soon" />
+          <DocRow label={t('customerAccount.tradeLicense')} note={t('customerAccount.uploadComingSoon')} />
+          <DocRow label={t('customerAccount.vatCertificate')} note={t('customerAccount.uploadComingSoon')} />
         </View>
 
         {/* Notifications */}
-        <SectionHeader title="Notifications" />
+        <SectionHeader title={t('customerAccount.notifications')} />
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <ToggleRow
-            label="Shipment status updates"
+            label={t('customerAccount.shipmentUpdates')}
             value={pushEnabled}
             onChange={setPushEnabled}
             trackColor={colors.primary}
           />
           <ToggleRow
-            label="Email summaries"
+            label={t('customerAccount.emailSummaries')}
             value={emailEnabled}
             onChange={setEmailEnabled}
             trackColor={colors.primary}
@@ -232,17 +232,17 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
         </View>
 
         {/* Settings */}
-        <SectionHeader title="Settings" />
+        <SectionHeader title={t('customerAccount.settings')} />
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {/* Language selector — shared across all four panels. */}
           <TouchableOpacity
             style={styles.docRow}
             onPress={() => navigation.navigate('Language')}
             accessibilityRole="button"
-            accessibilityLabel={`Language, currently ${currentLanguageName}`}
+            accessibilityLabel={`${t('settings.language')}, ${currentLanguageName}`}
           >
             <Icon name="language" size={18} color={colors.textSecondary} />
-            <Text style={[styles.docLabel, { color: colors.text }]}>Language</Text>
+            <Text style={[styles.docLabel, { color: colors.text }]}>{t('settings.language')}</Text>
             <Text style={[styles.docValue, { color: colors.textSecondary }]}>
               {currentFlag} {currentLanguageName}
             </Text>
@@ -252,7 +252,7 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
           {darkModeEnabled && (
             <View style={styles.toggleRow}>
               <Icon name={isDark ? 'moon' : 'sunny'} size={18} color={colors.textSecondary} />
-              <Text style={[styles.toggleLabel, { color: colors.text }]}>Dark mode</Text>
+              <Text style={[styles.toggleLabel, { color: colors.text }]}>{t('customerAccount.darkMode')}</Text>
               <Switch
                 value={isDark}
                 onValueChange={toggleTheme}
@@ -261,10 +261,10 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
               />
             </View>
           )}
-          <InfoRow iconName="info" label="App version" value={`v${APP_VERSION}`} />
+          <InfoRow iconName="info" label={t('customerAccount.appVersion')} value={`v${APP_VERSION}`} />
           <InfoRow
             iconName="documents"
-            label="Operated by"
+            label={t('customerAccount.operatedBy')}
             value={COMPANY_FULL_NAME.length > 26 ? COMPANY_SHORT_NAME : COMPANY_FULL_NAME}
           />
         </View>
@@ -276,7 +276,7 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
           activeOpacity={0.8}
         >
           <Icon name="logout" size={19} color={colors.error} />
-          <Text style={[styles.logoutText, { color: colors.error }]}>Log Out</Text>
+          <Text style={[styles.logoutText, { color: colors.error }]}>{t('customerAccount.logOut')}</Text>
         </TouchableOpacity>
 
         <Text style={[styles.footerNote, { color: colors.textMuted }]}>
@@ -286,10 +286,10 @@ const CustomerAccount: React.FC<AccountProps> = ({ navigation }) => {
 
       <ConfirmModal
         visible={logoutVisible}
-        title="Log Out"
-        message="Are you sure you want to log out of your account?"
-        confirmText="Log Out"
-        cancelText="Cancel"
+        title={t('customerAccount.logOutTitle')}
+        message={t('customerAccount.logOutMessage')}
+        confirmText={t('customerAccount.logOut')}
+        cancelText={t('cancel')}
         type="danger"
         onConfirm={handleLogout}
         onCancel={() => setLogoutVisible(false)}

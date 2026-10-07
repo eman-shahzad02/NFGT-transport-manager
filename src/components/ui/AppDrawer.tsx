@@ -14,6 +14,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { AnimationDuration, ScreenDimensions, TypeScale } from '../../theme/theme';
 import Icon, { IconName } from '../Icon';
 import Logo from '../brand/Logo';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 /** One tappable row inside the drawer. */
 export interface AppDrawerItem {
@@ -57,6 +58,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({
   footerText,
 }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const slide = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const [rendered, setRendered] = useState(visible);
@@ -103,7 +105,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({
           style={styles.backdrop}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Close navigation menu"
+          accessibilityLabel={t('shared.closeMenu')}
         />
         <Animated.View
           style={[

@@ -4,6 +4,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { Layout, TypeScale } from '../../theme/theme';
 import Icon from '../Icon';
 import { BrandLogo } from '../brand/Logo';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface AppHeaderProps {
   /** Screen title. Optional when the branded header row is used instead. */
@@ -73,6 +74,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   avatarColor,
 }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <View
@@ -88,7 +90,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
             style={styles.iconButton}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t('shared.back')}
           >
             <Icon name="back" size={24} color={colors.text} />
           </TouchableOpacity>
@@ -99,7 +101,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
               style={styles.iconButton}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityRole="button"
-              accessibilityLabel="Open navigation menu"
+              accessibilityLabel={t('shared.openMenu')}
             >
               <Icon name="menu" size={24} color={colors.text} />
             </TouchableOpacity>
@@ -140,7 +142,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
             style={styles.iconButton}
             hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
             accessibilityRole="button"
-            accessibilityLabel="Search"
+            accessibilityLabel={t('shared.search')}
           >
             <Icon name="search" size={22} color={colors.text} />
           </TouchableOpacity>
@@ -153,8 +155,8 @@ const AppHeader: React.FC<AppHeaderProps> = ({
             accessibilityRole="button"
             accessibilityLabel={
               notificationCount > 0
-                ? `Notifications, ${notificationCount} unread`
-                : 'Notifications'
+                ? t('shared.notificationsUnread', { count: notificationCount })
+                : t('shared.notifications')
             }
           >
             <Icon
@@ -177,7 +179,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
             ]}
             activeOpacity={0.8}
             accessibilityRole="button"
-            accessibilityLabel={avatarLabel ?? 'Account'}
+            accessibilityLabel={avatarLabel ?? t('shared.account')}
           >
             <Text style={styles.avatarText}>{avatarInitials ?? 'NF'}</Text>
           </TouchableOpacity>

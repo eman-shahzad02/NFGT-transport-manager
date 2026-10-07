@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Layout } from '../../theme/theme';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 type StatusType =
   | 'live'
@@ -34,6 +35,7 @@ const StatusChip: React.FC<StatusChipProps> = ({
   style,
 }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   /**
    * Warm chip palette. In-progress style statuses (In Progress / Spot Bid /
@@ -77,6 +79,19 @@ const StatusChip: React.FC<StatusChipProps> = ({
   };
 
   const statusStyle = getStatusStyle(status);
+  const translatedStatus = (() => {
+    const key = status.toLowerCase().replace(/-/g, '');
+    const known: Record<string, string> = {
+      pending: 'status.pending',
+      active: 'status.active',
+      completed: 'status.completed',
+      cancelled: 'status.cancelled',
+      available: 'status.available',
+      maintenance: 'status.maintenance',
+      'intransit': 'status.inTransit',
+    };
+    return known[key] ? t(known[key] as never) : statusStyle.label;
+  })();
   const verticalPad = size === 'small' ? 3 : 5;
   const horizontalPad = size === 'small' ? 9 : 11;
   const fontSize = size === 'small' ? 11 : 12;
@@ -95,7 +110,7 @@ const StatusChip: React.FC<StatusChipProps> = ({
       ]}
     >
       <Text style={[styles.text, { color: statusStyle.color, fontSize }]}>
-        {statusStyle.label.charAt(0).toUpperCase() + statusStyle.label.slice(1)}
+        {translatedStatus.charAt(0).toUpperCase() + translatedStatus.slice(1)}
       </Text>
     </View>
   );

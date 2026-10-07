@@ -77,7 +77,7 @@ const SECTIONS: { key: SettingsSection; label: string; icon: IconName }[] = [
 
 const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>> = ({ navigation }) => {
   const { colors, isDark, toggleTheme, darkModeEnabled } = useTheme();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [section, setSection] = useState<SettingsSection>('preferences');
   const [notifications, setNotifications] = useState(true);
   
@@ -186,7 +186,7 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
     try {
       const settings: AppSettings = await dataRepository.getSettings();
       await dataRepository.saveSettings({ ...settings, notifications: value });
-      Alert.alert('Settings Saved', 'Notification preferences updated.');
+      Alert.alert(t('adminSettings.settingsSaved'), t('adminSettings.notificationUpdated'));
     } catch (e) {
       console.error('Error saving settings:', e);
     }
@@ -230,16 +230,16 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
       await dataRepository.saveCompanySettings(updated);
       setCompanySettings(updated);
       setShowCompanyModal(false);
-      Alert.alert('Success', 'Company settings saved successfully.');
+      Alert.alert(t('adminSettings.success'), t('adminSettings.companySaved'));
     } catch (e) {
       console.error('Error saving company settings:', e);
-      Alert.alert('Error', 'Could not save company settings.');
+      Alert.alert(t('adminSettings.error'), t('adminSettings.companySaveFailed'));
     }
   };
 
   const addUser = async () => {
     if (!userForm.name || !userForm.email) {
-      Alert.alert('Required', 'Name and email are required');
+      Alert.alert(t('adminSettings.required'), t('adminSettings.nameEmailRequired'));
       return;
     }
     try {
@@ -254,10 +254,10 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
       setShowUserModal(false);
       setUserForm({ name: '', email: '', role: 'manager' as AdminUser['role'], permissions: ['*'] });
       loadUsers();
-      Alert.alert('Success', 'User added successfully.');
+      Alert.alert(t('adminSettings.success'), t('adminSettings.userAdded'));
     } catch (e) {
       console.error('Error adding user:', e);
-      Alert.alert('Error', 'Could not add user.');
+      Alert.alert(t('adminSettings.error'), t('adminSettings.userAddFailed'));
     }
   };
 
@@ -268,10 +268,10 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
       setShowDeleteUserModal(false);
       setUserToDelete(null);
       loadUsers();
-      Alert.alert('Success', 'User deleted successfully.');
+      Alert.alert(t('adminSettings.success'), t('adminSettings.userDeleted'));
     } catch (e) {
       console.error('Error deleting user:', e);
-      Alert.alert('Error', 'Could not delete user.');
+      Alert.alert(t('adminSettings.error'), t('adminSettings.userDeleteFailed'));
     }
   };
 
@@ -314,7 +314,7 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
         }}
       >
         <Icon name="delete" size={16} color={colors.error} />
-        <Text style={[styles.deleteUserText, { color: colors.error }]}>Delete</Text>
+        <Text style={[styles.deleteUserText, { color: colors.error }]}>{t('delete')}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -329,7 +329,9 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
             style={[styles.sectionChip, { borderColor: colors.border }, section === s.key && { backgroundColor: colors.primary, borderColor: colors.primary }]}
             onPress={() => setSection(s.key)}
           >
-            <Text style={[styles.sectionChipText, { color: section === s.key ? '#FFFFFF' : colors.text }]}>{s.label}</Text>
+            <Text style={[styles.sectionChipText, { color: section === s.key ? '#FFFFFF' : colors.text }]}>
+              {s.key === 'preferences' ? t('adminSettings.preferences') : s.key === 'company' ? t('adminSettings.companySettings') : t('adminSettings.usersPermissions')}
+            </Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -349,7 +351,7 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
 
           {renderRow(
             'notifications-outline',
-            'Notifications',
+            t('adminSettings.notifications'),
             'Receive alerts for important updates',
             <Switch
               value={notifications}
@@ -366,14 +368,14 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
           */}
           {renderRow(
             'language',
-            'Language',
+            t('adminSettings.language'),
             'Choose your app language',
             <TouchableOpacity
               style={styles.languageValue}
               onPress={() => navigation.navigate('Language')}
               activeOpacity={0.7}
               accessibilityRole="button"
-              accessibilityLabel={`Language, currently ${currentLanguageName}`}
+              accessibilityLabel={`${t('adminSettings.language')}, ${currentLanguageName}`}
             >
               <Text style={[styles.languageValueText, { color: colors.text }]}>
                 {currentFlag} {currentLanguageName}
@@ -568,7 +570,7 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
               <TouchableOpacity style={[styles.modalBtn, styles.cancelBtn, { borderColor: colors.border }]} onPress={() => setShowCompanyModal(false)}>
                 <Text style={[styles.modalBtnText, { color: colors.text }]}>Cancel</Text>
               </TouchableOpacity>
-              <PrimaryButton title="Save" onPress={saveCompanySettings} />
+              <PrimaryButton title={t('adminSettings.save')} onPress={saveCompanySettings} />
             </View>
           </View>
         </View>
@@ -599,7 +601,7 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
               <TouchableOpacity style={[styles.modalBtn, styles.cancelBtn, { borderColor: colors.border }]} onPress={() => setShowUserModal(false)}>
                 <Text style={[styles.modalBtnText, { color: colors.text }]}>Cancel</Text>
               </TouchableOpacity>
-              <PrimaryButton title="Add User" onPress={addUser} />
+              <PrimaryButton title={t('adminSettings.addUser')} onPress={addUser} />
             </View>
           </View>
         </View>
@@ -607,9 +609,9 @@ const Settings: React.FC<NativeStackScreenProps<AdminMoreParamList, 'Settings'>>
 
       <ConfirmModal
         visible={showDeleteUserModal}
-        title="Delete User"
-        message="Are you sure you want to delete this user? This action cannot be undone."
-        confirmText="Delete"
+        title={t('adminSettings.deleteUserTitle')}
+        message={t('adminSettings.deleteUserMessage')}
+        confirmText={t('delete')}
         cancelText="Cancel"
         type="danger"
         onConfirm={deleteUser}

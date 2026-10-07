@@ -122,7 +122,7 @@ const LINKS: {
 const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
   const { user, logout } = useAuth();
   const { colors, isDark, toggleTheme, darkModeEnabled } = useTheme();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [info, setInfo] = useState<AccountInfo | null>(null);
   const [logoutVisible, setLogoutVisible] = useState(false);
@@ -172,7 +172,7 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <DriverScreenHeader title="More" subtitle="Account & settings" />
+      <DriverScreenHeader title={t('driverAccount.more')} subtitle={t('driverAccount.subtitle')} />
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {/* Profile card */}
@@ -185,13 +185,13 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
           <Avatar uri={info?.photoUri} name={info?.name ?? user?.name ?? 'DR'} size={58} />
           <View style={styles.profileInfo}>
             <Text style={[styles.profileName, { color: colors.text }]} numberOfLines={1}>
-              {info?.name ?? user?.name ?? 'Driver'}
+              {info?.name ?? user?.name ?? t('driverAccount.driver')}
             </Text>
             <Text style={[styles.profileEmail, { color: colors.textSecondary }]} numberOfLines={1}>
               {user?.email}
             </Text>
             <View style={[styles.roleChip, { backgroundColor: `${colors.accent}1A` }]}>
-              <Text style={[styles.roleChipText, { color: colors.accent }]}>DRIVER</Text>
+              <Text style={[styles.roleChipText, { color: colors.accent }]}>{t('driverAccount.driver').toUpperCase()}</Text>
             </View>
           </View>
           {info?.rating != null && (
@@ -218,7 +218,7 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
                 {info.completedTrips}
               </Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
-                Completed trips
+                {t('driverAccount.completedTrips')}
               </Text>
             </View>
             <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
@@ -228,7 +228,7 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
                 {formatMoney(info.monthEarnings)}
               </Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
-                This month
+                {t('driverAccount.thisMonth')}
               </Text>
             </View>
             <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
@@ -238,7 +238,7 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
                 {info.vehicleNumber}
               </Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
-                Vehicle
+                {t('driverAccount.vehicle')}
               </Text>
             </View>
           </View>
@@ -274,11 +274,11 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
             onPress={() => navigation.navigate('Language')}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel={`Language, currently ${currentLanguageName}`}
+            accessibilityLabel={`${t('driverAccount.language')}, ${currentLanguageName}`}
           >
             <Icon name="language" size={19} color={colors.primary} />
             <Text style={[styles.linkLabel, { color: colors.text, flex: 1 }]}>
-              Language
+              {t('driverAccount.language')}
             </Text>
             <Text style={[styles.linkValue, { color: colors.textSecondary }]}>
               {currentFlag} {currentLanguageName}
@@ -290,7 +290,7 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
             <View style={[styles.linkRow, { borderTopWidth: 1, borderTopColor: colors.border }]}>
               <Icon name={isDark ? 'moon' : 'sunny'} size={19} color={colors.primary} />
               <Text style={[styles.linkLabel, { color: colors.text, flex: 1 }]}>
-                Dark Mode
+                {t('driverAccount.darkMode')}
               </Text>
               <Switch
                 value={isDark}
@@ -302,14 +302,14 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
           )}
           <View style={[styles.linkRow, { borderTopWidth: 1, borderTopColor: colors.border }]}>
             <Icon name="phone" size={19} color={colors.primary} />
-            <Text style={[styles.linkLabel, { color: colors.text, flex: 1 }]}>Phone</Text>
+            <Text style={[styles.linkLabel, { color: colors.text, flex: 1 }]}>{t('driverAccount.phone')}</Text>
             <Text style={[styles.linkValue, { color: colors.textSecondary }]}>
               {info?.phone ?? '-'}
             </Text>
           </View>
           <View style={[styles.linkRow, { borderTopWidth: 1, borderTopColor: colors.border }]}>
             <Icon name="driver" size={19} color={colors.primary} />
-            <Text style={[styles.linkLabel, { color: colors.text, flex: 1 }]}>License</Text>
+            <Text style={[styles.linkLabel, { color: colors.text, flex: 1 }]}>{t('driverAccount.license')}</Text>
             <Text style={[styles.linkValue, { color: colors.textSecondary }]}>
               {info?.license ?? '-'}
             </Text>
@@ -322,19 +322,19 @@ const DriverAccount: React.FC<AccountProps> = ({ navigation }) => {
           onPress={() => setLogoutVisible(true)}
         >
           <Icon name="logout" size={18} color={colors.error} />
-          <Text style={[styles.logoutText, { color: colors.error }]}>Logout</Text>
+          <Text style={[styles.logoutText, { color: colors.error }]}>{t('driverAccount.logOut')}</Text>
         </TouchableOpacity>
 
         <Text style={[styles.footerNote, { color: colors.textMuted }]}>
-          NFGT Driver App · v{APP_VERSION}
+          {t('driverAccount.footer')} · v{APP_VERSION}
         </Text>
       </ScrollView>
 
       <ConfirmModal
         visible={logoutVisible}
-        title="Log out?"
-        message="You will need to sign in again to see your jobs and trips."
-        confirmText="Logout"
+        title={t('driverAccount.logOutTitle')}
+        message={t('driverAccount.logOutMessage')}
+        confirmText={t('driverAccount.logOut')}
         onConfirm={logout}
         onCancel={() => setLogoutVisible(false)}
       />
@@ -470,7 +470,6 @@ const styles = StyleSheet.create({
 });
 
 export default DriverAccount;
-
 
 
 
