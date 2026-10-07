@@ -73,7 +73,7 @@ export const hi = {
   'role.admin': 'एडमिन / मालिक',
   'role.customer': 'ग्राहक',
   'role.driver': 'ड्राइवर',
-  'role.transporter': 'ट्रांसपोर्टर / बेड़ा',
+  'role.transporter': 'ट्रांसपोर्टर / फ्लीट',
   'role.admin.desc': 'संचालन, उपयोगकर्ता, वित्त और रिपोर्ट प्रबंधित करें',
   'role.customer.desc': 'लोड बनाएँ, ऑर्डर ट्रैक करें और शिपमेंट प्रबंधित करें',
   'role.driver.desc': 'यात्राएँ देखें, मार्ग ट्रैक करें और कमाई प्रबंधित करें',

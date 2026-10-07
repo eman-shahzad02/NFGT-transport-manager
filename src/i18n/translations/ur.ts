@@ -41,7 +41,7 @@ export const ur = {
     'company.fullNameLine2': 'اور کار ریکوری - ایل ایل سی',
 
     // Auth — Login screen
-    'login.title': 'خوش آمدید',
+    'login.title': 'دوبارہ خوش آمدید',
     'login.subtitle': 'اپنے NFGT اکاؤنٹ میں سائن ان کریں',
     'login.choosePanel': 'اپنا پینل منتخب کریں',
     'login.signIn': 'سائن ان',
