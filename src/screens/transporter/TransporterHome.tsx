@@ -15,6 +15,8 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import type { TranslationKey } from '../../i18n';
 import {
   TransporterStackParamList,
   TransporterStackRouteName,
@@ -83,7 +85,7 @@ type QuickActionStackRoute = Extract<
 /** Quick actions rendered 4-per-row, wrapping responsively on any width. */
 const QUICK_ACTIONS: {
   key: string;
-  label: string;
+  labelKey: TranslationKey;
   icon: IconName;
   /** Tab route (switch tab) or root-stack route (push a screen). */
   route: QuickActionTabRoute | QuickActionStackRoute;
@@ -92,40 +94,40 @@ const QUICK_ACTIONS: {
   /** Shown only for Multiple Fleet (fleet company) owners. */
   fleetOnly?: boolean;
 }[] = [
-  { key: 'loads', label: 'Find Loads', icon: 'loads', route: 'TLoads' },
-  { key: 'bids', label: 'My Bids', icon: 'note', route: 'TransporterMyBids' },
-  { key: 'bm', label: 'Bookmarks', icon: 'bookmark', route: 'TransporterBookmarks' },
-  { key: 'fleet', label: 'My Fleet', icon: 'fleet', route: 'TFleet' },
+  { key: 'loads', labelKey: 'dashboard.findLoads', icon: 'loads', route: 'TLoads' },
+  { key: 'bids', labelKey: 'transporter.myBids', icon: 'note', route: 'TransporterMyBids' },
+  { key: 'bm', labelKey: 'dashboard.bookmarks', icon: 'bookmark', route: 'TransporterBookmarks' },
+  { key: 'fleet', labelKey: 'dashboard.myFleet', icon: 'fleet', route: 'TFleet' },
   {
     key: 'drivers',
-    label: 'Drivers',
+    labelKey: 'dashboard.drivers',
     icon: 'driver',
     route: 'TransporterDrivers',
     fleetOnly: true,
   },
   {
     key: 'track',
-    label: 'Truck Tracking',
+    labelKey: 'dashboard.truckTracking',
     icon: 'tracking',
     route: 'TFleet',
     fleetScreen: 'TransporterTracking',
   },
-  { key: 'orders', label: 'Orders', icon: 'orders', route: 'TOrders' },
+  { key: 'orders', labelKey: 'dashboard.orders', icon: 'orders', route: 'TOrders' },
   {
     key: 'earn',
-    label: 'Earnings',
+    labelKey: 'dashboard.earnings',
     icon: 'earnings',
     route: 'TransporterEarnings',
   },
   {
     key: 'alerts',
-    label: 'Alerts',
+    labelKey: 'dashboard.alerts',
     icon: 'notifications',
     route: 'TransporterNotifications',
   },
   {
     key: 'docs',
-    label: 'Documents',
+    labelKey: 'dashboard.documents',
     icon: 'documents',
     route: 'TransporterCompliance',
   },
@@ -140,6 +142,7 @@ type HomeTab = (typeof TAB_FILTERS)[number]['key'];
 const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -325,7 +328,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
         >
           <Logo size="sm" />
         </View>
-        <LoadingState message="Loading fleet overview…" />
+        <LoadingState message={t('dashboard.loadingFleet')} />
       </View>
     );
   }
@@ -379,7 +382,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
               load();
             }}
           >
-            <Text style={styles.retryText}>Try again</Text>
+            <Text style={styles.retryText}>{t('dashboard.retry')}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -391,7 +394,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
           <View style={styles.greetingRow}>
             <View style={styles.flex1}>
               <Text style={[styles.greetingHi, { color: colors.textMuted }]}>
-                Welcome back
+                {t('dashboard.welcomeBack')}
               </Text>
               <Text style={[styles.greetingName, { color: colors.text }]} numberOfLines={1}>
                 {name}
@@ -486,7 +489,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
                 <Text style={[styles.statValue, { color: colors.text }]}>
                   {fleetOverview.onTrip}
                 </Text>
-                <Text style={[styles.statLabel, { color: colors.textMuted }]}>On Trip</Text>
+                <Text style={[styles.statLabel, { color: colors.textMuted }]}>{t('dashboard.activeTrips')}</Text>
               </View>
               <View
                 style={[
@@ -497,7 +500,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
                 <Text style={[styles.statValue, { color: colors.text }]}>
                   {fleetOverview.drivers}
                 </Text>
-                <Text style={[styles.statLabel, { color: colors.textMuted }]}>Drivers</Text>
+                <Text style={[styles.statLabel, { color: colors.textMuted }]}>{t('dashboard.drivers')}</Text>
               </View>
             </View>
           )}
@@ -516,7 +519,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
                 <Text style={[styles.earnValue, { color: colors.text }]}>
                   {formatMoney(earningsSummary.today)}
                 </Text>
-                <Text style={[styles.earnLabel, { color: colors.textMuted }]}>Today</Text>
+                <Text style={[styles.earnLabel, { color: colors.textMuted }]}>{t('dashboard.today')}</Text>
               </View>
               <View style={[styles.earnDivider, { backgroundColor: colors.border }]} />
               <View style={styles.earnCell}>
@@ -552,7 +555,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
           {/* Quick actions */}
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              Quick Actions
+              {t('dashboard.quickActions')}
             </Text>
           </View>
           <View style={styles.quickGrid}>
@@ -578,7 +581,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
                   style={[styles.quickLabel, { color: colors.text }]}
                   numberOfLines={2}
                 >
-                  {action.label}
+                  {t(action.labelKey)}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -891,7 +894,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
                   style={[styles.emptyCta, { backgroundColor: colors.accent }]}
                   onPress={() => navigation.navigate('TLoads')}
                 >
-                  <Text style={styles.emptyCtaText}>Browse Load Board</Text>
+                  <Text style={styles.emptyCtaText}>{t('dashboard.browseLoadBoard')}</Text>
                 </TouchableOpacity>
               }
             />
@@ -976,7 +979,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
                         onPress={() => setStepOrder(o)}
                       >
                         <Icon name="check" size={13} color="#FFFFFF" />
-                        <Text style={styles.orderBtnText}>Update Status</Text>
+                        <Text style={styles.orderBtnText}>{t('dashboard.updateStatus')}</Text>
                       </TouchableOpacity>
                     ) : !hasVehicle ? (
                       <TouchableOpacity
@@ -984,7 +987,7 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
                         onPress={() => navigation.navigate('TOrders')}
                       >
                         <Icon name="vehicle" size={13} color="#FFFFFF" />
-                        <Text style={styles.orderBtnText}>Assign Truck</Text>
+                        <Text style={styles.orderBtnText}>{t('dashboard.assignTruck')}</Text>
                       </TouchableOpacity>
                     ) : (
                       <View style={styles.orderBtnGhost} />

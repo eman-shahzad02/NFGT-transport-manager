@@ -12,6 +12,9 @@
  *    2. English catalogue (always complete)
  *    3. the key itself
  *
+ * An optional second argument substitutes `{{name}}` placeholders after the
+ * lookup, so each locale can position numbers to suit its word order.
+ *
  * Because English is total and step 3 is the key string, `t()` can never
  * return `undefined`, never throw and never render blank — which is what
  * makes the not-yet-translated locales (bn/tl/tr/ru) safe to expose today.
@@ -53,20 +56,45 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 export type TranslationKey = keyof typeof en;
 
 /**
+ * Optional substitutions for `{{name}}` placeholders in a catalogue string.
+ *
+ * Needed wherever a sentence contains a number whose position differs per
+ * language — e.g. "5 documents expiring within 30 days" puts the day count
+ * last in English but Arabic/Urdu re-order the whole clause. Concatenating at
+ * the call site would freeze English word order, so the placeholder is
+ * substituted AFTER translation, letting each locale place `{{days}}` where
+ * its grammar wants it.
+ *
+ * Purely additive: every existing `t(key)` call keeps working unchanged.
+ */
+export type TranslationVars = Record<string, string | number>;
+
+/** Replace `{{name}}` occurrences. Unknown names are left verbatim (loud, not blank). */
+const interpolate = (template: string, vars?: TranslationVars): string => {
+  if (!vars) return template;
+  return template.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, (match, name: string) => {
+    const value = vars[name];
+    return value === undefined ? match : String(value);
+  });
+};
+
+/**
  * Translate `key` into `language`.
  *
  * @param language Requested locale. Unrecognised values fall back to English.
  * @param key      Catalogue key. Falls back to the key text if unknown.
+ * @param vars     Optional `{{name}}` substitutions (see TranslationVars).
  */
 export const translate = (
   language: string,
-  key: TranslationKey
+  key: TranslationKey,
+  vars?: TranslationVars
 ): string => {
   const safeLanguage = resolveLanguage(language);
   const catalogue = TRANSLATIONS[safeLanguage];
   const english = TRANSLATIONS[DEFAULT_LANGUAGE];
   // Step 1 -> requested locale, step 2 -> English, step 3 -> key itself.
-  return catalogue[key] ?? english[key] ?? key;
+  return interpolate(catalogue[key] ?? english[key] ?? key, vars);
 };
 
 /**

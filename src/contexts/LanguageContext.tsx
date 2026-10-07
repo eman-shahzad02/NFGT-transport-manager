@@ -17,6 +17,7 @@ import {
   translate,
   type Language,
   type TranslationKey,
+  type TranslationVars,
 } from '../i18n';
 
 type Direction = 'ltr' | 'rtl';
@@ -29,7 +30,12 @@ interface LanguageContextType {
   /** The full picker registry, so screens never hardcode a language list. */
   supportedLanguages: typeof SUPPORTED_LANGUAGES;
   setLanguage: (lang: Language) => Promise<void>;
-  t: (key: TranslationKey) => string;
+  /**
+   * Translate `key`, optionally substituting `{{name}}` placeholders with
+   * `vars`. The second argument is optional so every existing `t(key)` call
+   * is untouched.
+   */
+  t: (key: TranslationKey, vars?: TranslationVars) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(
@@ -100,7 +106,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const t = useCallback(
-    (key: TranslationKey) => translate(language, key),
+    (key: TranslationKey, vars?: TranslationVars) => translate(language, key, vars),
     [language]
   );
 

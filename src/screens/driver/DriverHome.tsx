@@ -107,7 +107,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
     return (
       <View style={[styles.flex, { backgroundColor: colors.background }]}>
         <DriverScreenHeader />
-        <LoadingState message="Loading your dashboard…" />
+        <LoadingState message={t('dashboard.loadingDriver')} />
       </View>
     );
   }
@@ -171,7 +171,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
           <Avatar uri={snapshot.driver?.photoUri} name={driverName} size={54} />
           <View style={styles.flex1}>
             <Text style={[styles.greetingHi, { color: colors.textSecondary }]}>
-              Welcome back,
+              {t('dashboard.welcomeBack')}
             </Text>
             <Text style={[styles.greetingName, { color: colors.text }]} numberOfLines={1}>
               {driverName}
@@ -198,7 +198,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
             onPress={() => navigation.navigate('DriverMyTrip')}
           >
             <View style={styles.activeTopRow}>
-              <Text style={styles.inactiveLabel}>ACTIVE TRIP</Text>
+              <Text style={styles.inactiveLabel}>{t('dashboard.activeTrip')}</Text>
               <StatusBadge status={effectiveWorkflowStatus(activeOrder)} />
             </View>
             <Text style={styles.activeRoute} numberOfLines={1}>
@@ -220,7 +220,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
                 {activeOrder.progressPct ?? 0}% complete
               </Text>
               <View style={[styles.openCta, { backgroundColor: colors.accent }]}>
-                <Text style={styles.openCtaText}>Manage Trip</Text>
+                <Text style={styles.openCtaText}>{t('dashboard.manageTrip')}</Text>
                 <Icon name="forward" size={14} color="#FFFFFF" />
               </View>
             </View>
@@ -247,7 +247,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
               onPress={() => navigation.navigate('DriverJobs')}
               style={[styles.idleBtn, { backgroundColor: colors.accent }]}
             >
-              <Text style={styles.idleBtnText}>Jobs</Text>
+              <Text style={styles.idleBtnText}>{t('dashboard.jobs')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -262,7 +262,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
           />
           <StatCard
             iconName={rating.count > 0 ? 'star' : 'driver'}
-            label="Rating"
+            label={t('dashboard.rating')}
             value={rating.count > 0 ? rating.average.toFixed(1) : 'New'}
             color={colors.accent}
           />
@@ -277,7 +277,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
           >
             <Icon name="star" size={18} color={colors.accent} />
             <View style={styles.flex1}>
-              <Text style={[styles.ratingLabel, { color: colors.text }]}>Your customer rating</Text>
+              <Text style={[styles.ratingLabel, { color: colors.text }]}>{t('dashboard.customerRating')}</Text>
               <Text style={[styles.ratingMeta, { color: colors.textSecondary }]}>
                 Average of {rating.count} completed deliver{rating.count === 1 ? 'y' : 'ies'}
               </Text>
@@ -288,13 +288,13 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
         <View style={styles.statsRow}>
           <StatCard
             iconName="earnings"
-            label="This Week"
+            label={t('dashboard.thisWeek')}
             value={formatMoney(stats.earningsWeek)}
             color={colors.primary}
           />
           <StatCard
             iconName="loads"
-            label="Pending Jobs"
+            label={t('dashboard.pendingJobs')}
             value={stats.pendingJobs}
             color={colors.warning}
           />
@@ -325,7 +325,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
         </TouchableOpacity>
 
         {/* Quick actions */}
-        <SectionHeader title="Quick Actions" />
+        <SectionHeader title={t('dashboard.quickActions')} />
         <View style={styles.quickGrid}>
           {QUICK_ACTIONS.map(action => (
             <TouchableOpacity
@@ -352,7 +352,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
             onPress={() => navigation.navigate('DriverJobs')}
           >
             <Icon name="loads" size={22} color={colors.primary} />
-            <Text style={[styles.quickLabel, { color: colors.text }]}>Jobs</Text>
+            <Text style={[styles.quickLabel, { color: colors.text }]}>{t('dashboard.jobs')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -385,7 +385,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
 
         {/* AI Suggestions */}
         {suggestions.length > 0 && (
-          <SectionHeader title="AI Suggestions" />
+          <SectionHeader title={t('dashboard.aiSuggestions')} />
         )}
         {suggestions.length > 0 && (
           <View
@@ -447,7 +447,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
           onPress={() => setLogoutVisible(true)}
         >
           <Icon name="logout" size={18} color="#FFFFFF" />
-          <Text style={styles.logoutButtonText}>Logout</Text>
+          <Text style={styles.logoutButtonText}>{t('dashboard.logout')}</Text>
         </TouchableOpacity>
 
         <Text style={[styles.footerNote, { color: colors.textMuted }]}>
@@ -457,7 +457,7 @@ const DriverHome: React.FC<HomeProps> = ({ navigation }) => {
 
       <ConfirmModal
         visible={logoutVisible}
-        title="Log out?"
+        title={t('dashboard.logoutQuestion')}
         message="You will need to sign in again to see your jobs and trips."
         confirmText="Logout"
         onConfirm={logout}
@@ -742,7 +742,5 @@ const styles = StyleSheet.create({
 });
 
 export default DriverHome;
-
-
 
 

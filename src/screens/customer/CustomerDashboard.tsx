@@ -71,11 +71,11 @@ function timeAgo(date: Date | null): string {
   return date.toLocaleDateString();
 }
 
-function greeting(): string {
+function greeting(): 'dashboard.goodMorning' | 'dashboard.goodAfternoon' | 'dashboard.goodEvening' {
   const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (h < 12) return 'dashboard.goodMorning';
+  if (h < 17) return 'dashboard.goodAfternoon';
+  return 'dashboard.goodEvening';
 }
 
 const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
@@ -189,7 +189,7 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
   if (loading) {
     return (
       <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <LoadingState message="Loading your shipments…" />
+        <LoadingState message={t('dashboard.loadingShipments')} />
       </View>
     );
   }
@@ -216,43 +216,43 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
     {
       key: 'create',
       icon: 'add',
-      label: 'Create Load',
+      label: t('dashboard.createLoad'),
       onPress: () => navigation.navigate('CustomerCreateLoad'),
     },
     {
       key: 'loads',
       icon: 'loads',
-      label: 'My Loads',
+      label: t('nav.loads'),
       onPress: () => navigation.navigate('CustomerLoads'),
     },
     {
       key: 'orders',
       icon: 'orders',
-      label: 'My Orders',
+      label: t('nav.orders'),
       onPress: () => navigation.navigate('CustomerOrders'),
     },
     {
       key: 'track',
       icon: 'map',
-      label: 'Track Shipment',
+      label: t('dashboard.track'),
       onPress: () => navigation.navigate('CustomerTracking'),
     },
     {
       key: 'recovery',
       icon: 'tow-truck',
-      label: 'Car Recovery',
+      label: t('customer.recovery'),
       onPress: () => navigation.navigate('CustomerRecoveryRequest'),
     },
     {
       key: 'equipment',
       icon: 'crane',
-      label: 'Equipment Rental',
+      label: t('customer.equipmentRental'),
       onPress: () => navigation.navigate('CustomerEquipmentCatalog'),
     },
     {
       key: 'rfq',
       icon: 'quotation',
-      label: 'Request a Quote',
+      label: t('customer.requestQuote'),
       onPress: () => navigation.navigate('CustomerRFQRequest'),
     },
   ];
@@ -260,7 +260,7 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
   return (
     <View style={[styles.flex, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <CustomerScreenHeader
-        title={`${greeting()}, ${firstName}`}
+        title={`${t(greeting())}, ${firstName}`}
         subtitle={COMPANY_LINE}
         showNotification
         notificationCount={unreadNotifs}
@@ -280,14 +280,14 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
         </View>
 
         {/* Overview stats */}
-        <SectionHeader title="Overview" />
+        <SectionHeader title={t('dashboard.overview')} />
         <View style={styles.statRow}>
-          <StatCard iconName="loads" label="Active Loads" value={stats.activeLoads} color={colors.primary} />
-          <StatCard iconName="orders" label="Active Orders" value={stats.activeOrders} color={colors.accent} />
+          <StatCard iconName="loads" label={t('dashboard.activeLoads')} value={stats.activeLoads} color={colors.primary} />
+          <StatCard iconName="orders" label={t('dashboard.activeOrders')} value={stats.activeOrders} color={colors.accent} />
         </View>
         <View style={styles.statRow}>
-          <StatCard iconName="check-circle" label="Completed Orders" value={stats.completedOrders} color={colors.success} />
-          <StatCard iconName="wallet" label="Pending Payments" value={formatAmount(stats.pendingPayments)} color={colors.warning} />
+          <StatCard iconName="check-circle" label={t('dashboard.completedOrders')} value={stats.completedOrders} color={colors.success} />
+          <StatCard iconName="wallet" label={t('dashboard.pendingPayments')} value={formatAmount(stats.pendingPayments)} color={colors.warning} />
         </View>
 
         {/* Quotations awaiting the customer's decision (real bid data) */}
@@ -306,7 +306,7 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
 
         {/* Active shipment */}
         <SectionHeader
-          title="Active Shipment"
+          title={t('dashboard.activeShipment')}
           actionLabel={activeShipment ? 'All orders' : undefined}
           onAction={activeShipment ? () => navigation.navigate('CustomerOrders') : undefined}
         />
@@ -345,7 +345,7 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
               </Text>
               <View style={[styles.trackInline, { backgroundColor: colors.accent }]}>
                 <Icon name="map" size={14} color="#FFFFFF" />
-                <Text style={styles.trackInlineText}>Track</Text>
+                <Text style={styles.trackInlineText}>{t('dashboard.track')}</Text>
               </View>
             </View>
           </TouchableOpacity>
@@ -356,7 +356,7 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
         )}
 
         {/* Recent activity */}
-        <SectionHeader title="Recent Activity" />
+        <SectionHeader title={t('dashboard.recentActivity')} />
         {activity.length === 0 ? (
           <Text style={[styles.emptyNote, { color: colors.textMuted }]}>
             Your requests and orders will appear here.
@@ -380,7 +380,7 @@ const CustomerDashboard: React.FC<DashboardProps> = ({ navigation }) => {
 
         {/* AI Suggestions */}
         {suggestions.length > 0 && (
-          <SectionHeader title="AI Suggestions" />
+          <SectionHeader title={t('dashboard.aiSuggestions')} />
         )}
         {suggestions.length > 0 && (
           <View style={[styles.activityCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>

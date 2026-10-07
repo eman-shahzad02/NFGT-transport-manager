@@ -6,6 +6,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { Layout, TypeScale } from '../../theme/theme';
 import { dataRepository } from '../../services/dataRepository';
 import { aiSuggestionService } from '../../services/aiSuggestions';
@@ -47,6 +48,7 @@ type DashNavigation = NativeStackNavigationProp<AdminStackParamList>;
 const AdminDashboard: React.FC = () => {
   const { user, logout } = useAuth();
   const { colors, toggleTheme, isDark, darkModeEnabled } = useTheme();
+  const { t } = useLanguage();
   const navigation = useNavigation<DashNavigation>();
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -254,7 +256,7 @@ const AdminDashboard: React.FC = () => {
   if (loading) {
     return (
       <ScreenContainer>
-        <LoadingState message="Loading dashboard..." />
+        <LoadingState message={t('dashboard.loadingDashboard')} />
       </ScreenContainer>
     );
   }
@@ -266,7 +268,7 @@ const AdminDashboard: React.FC = () => {
   return (
     <ScreenContainer scrollable={false}>
       <AppHeader
-        title="Admin / Owner"
+        title={t('dashboard.adminOwner')}
         subtitle={user?.name}
         showLogo
         showNotification
@@ -287,78 +289,78 @@ const AdminDashboard: React.FC = () => {
             <Logo size="sm" />
           </View>
           <Text style={[styles.greeting, { color: colors.textSecondary }]}>
-            Welcome back,
+            {t('dashboard.welcomeBack')}
           </Text>
           <Text style={[styles.userName, { color: colors.text }]}>
             {user?.name}
           </Text>
           <Text style={[styles.userRole, { color: colors.primary }]}>
-            Admin / Owner
+          {t('dashboard.adminOwner')}
           </Text>
         </View>
 
         {/* Business Overview */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Business Overview</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('dashboard.businessOverview')}</Text>
           <StatRow>
-            <StatCard iconName="customers" label="Total Customers" value={customers.length} color={colors.primary} onPress={() => goMore('Customers')} />
-            <StatCard iconName="transporter" label="Active Transporters" value={activeTransporters} color={colors.warning} onPress={() => goFleet('Transporters')} />
+            <StatCard iconName="customers" label={t('dashboard.totalCustomers')} value={customers.length} color={colors.primary} onPress={() => goMore('Customers')} />
+            <StatCard iconName="transporter" label={t('dashboard.activeTransporters')} value={activeTransporters} color={colors.warning} onPress={() => goFleet('Transporters')} />
           </StatRow>
           <View style={{ height: 8 }} />
           <StatRow>
-            <StatCard iconName="driver" label="Active Drivers" value={activeDrivers} color={colors.info} onPress={() => goFleet('Drivers')} />
-            <StatCard iconName="vehicle" label="Total Trucks" value={totalTrucks} color={colors.secondary} onPress={() => goFleet('Vehicles')} />
+            <StatCard iconName="driver" label={t('dashboard.activeDrivers')} value={activeDrivers} color={colors.info} onPress={() => goFleet('Drivers')} />
+            <StatCard iconName="vehicle" label={t('dashboard.totalTrucks')} value={totalTrucks} color={colors.secondary} onPress={() => goFleet('Vehicles')} />
           </StatRow>
         </View>
 {/* Operations Overview */}
         <View style={styles.section}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={[styles.sectionTitle, { color: colors.text, marginHorizontal: 0 }]}>Operations</Text>
+            <Text style={[styles.sectionTitle, { color: colors.text, marginHorizontal: 0 }]}>{t('dashboard.operations')}</Text>
             <TouchableOpacity onPress={() => navigation.navigate('Operations', { screen: 'Operations' })}>
-              <Text style={[styles.sectionLink, { color: colors.primary }]}>Open Operations →</Text>
+              <Text style={[styles.sectionLink, { color: colors.primary }]}>{t('dashboard.openOperations')}</Text>
             </TouchableOpacity>
           </View>
           <StatRow>
-            <StatCard iconName="calendar" label="Today's Loads" value={todaysLoads} color={colors.primary} onPress={() => goOperations('Loads', { date: 'today' })} />
-            <StatCard iconName="loads" label="Pending Loads" value={pendingLoads} color={colors.warning} onPress={() => goOperations('Loads', { status: 'Available' })} />
-            <StatCard iconName="orders" label="Active Orders" value={activeOrders} color={colors.info} onPress={() => goOperations('Orders', { status: 'All' })} />
+            <StatCard iconName="calendar" label={t('dashboard.todaysLoads')} value={todaysLoads} color={colors.primary} onPress={() => goOperations('Loads', { date: 'today' })} />
+            <StatCard iconName="loads" label={t('dashboard.pendingLoads')} value={pendingLoads} color={colors.warning} onPress={() => goOperations('Loads', { status: 'Available' })} />
+            <StatCard iconName="orders" label={t('dashboard.activeOrders')} value={activeOrders} color={colors.info} onPress={() => goOperations('Orders', { status: 'All' })} />
           </StatRow>
           <View style={{ height: 8 }} />
           <StatRow>
             <StatCard iconName="check-circle" label="Completed" value={completedOrders} color={colors.success} onPress={() => goOperations('Orders', { status: 'completed' })} />
             <StatCard iconName="close-circle" label="Cancelled" value={cancelledOrders} color={colors.error} onPress={() => goOperations('Orders', { status: 'cancelled' })} />
-            <StatCard iconName="trips" label="Active Trips" value={activeTrips} color={colors.accent} onPress={() => goFleet('Trips', { status: 'in-transit' })} />
+            <StatCard iconName="trips" label={t('dashboard.activeTrips')} value={activeTrips} color={colors.accent} onPress={() => goFleet('Trips', { status: 'in-transit' })} />
           </StatRow>
           <View style={{ height: 8 }} />
           <StatRow>
-            <StatCard iconName="vehicle" label="Trucks Moving" value={trucksMoving} color={colors.primary} onPress={() => goFleet('Trips', { status: 'in-transit' })} />
-            <StatCard iconName="time" label="Awaiting Trip" value={pendingTrips} color={colors.warning} onPress={() => goFleet('Trips', { status: 'pending' })} />
+            <StatCard iconName="vehicle" label={t('dashboard.trucksMoving')} value={trucksMoving} color={colors.primary} onPress={() => goFleet('Trips', { status: 'in-transit' })} />
+            <StatCard iconName="time" label={t('dashboard.awaitingTrip')} value={pendingTrips} color={colors.warning} onPress={() => goFleet('Trips', { status: 'pending' })} />
           </StatRow>
         </View>
 
         {/* Financial Overview */}
         <View style={styles.section}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={[styles.sectionTitle, { color: colors.text, marginHorizontal: 0 }]}>Finance</Text>
+            <Text style={[styles.sectionTitle, { color: colors.text, marginHorizontal: 0 }]}>{t('dashboard.finance')}</Text>
             <TouchableOpacity onPress={() => openFinance('overview')}>
-              <Text style={[styles.sectionLink, { color: colors.primary }]}>Open Finance →</Text>
+              <Text style={[styles.sectionLink, { color: colors.primary }]}>{t('dashboard.openFinance')}</Text>
             </TouchableOpacity>
           </View>
           <StatRow>
-            <StatCard iconName="earnings" label="Revenue" value={`${formatCurrency(totalRevenue)}`} color={colors.success} onPress={() => openFinance('receipts')} />
-            <StatCard iconName="expenses" label="Expenses" value={`${formatCurrency(totalExpenses)}`} color={colors.error} onPress={() => goMore('Expenses')} />
+            <StatCard iconName="earnings" label={t('dashboard.revenue')} value={`${formatCurrency(totalRevenue)}`} color={colors.success} onPress={() => openFinance('receipts')} />
+            <StatCard iconName="expenses" label={t('dashboard.expenses')} value={`${formatCurrency(totalExpenses)}`} color={colors.error} onPress={() => goMore('Expenses')} />
           </StatRow>
           <View style={{ height: 8 }} />
           <StatRow>
-            <StatCard iconName="trending-up" label="Profit" value={`${formatCurrency(netProfit)}`} color={netProfit >= 0 ? colors.secondary : colors.error} onPress={() => navigation.navigate('Reports', { report: 'profit' })} />
-            <StatCard iconName="time" label="Pending Payments" value={`${formatCurrency(pendingPaymentAmount)}`} color={colors.warning} onPress={() => openFinance('customer')} />
+            <StatCard iconName="trending-up" label={t('dashboard.profit')} value={`${formatCurrency(netProfit)}`} color={netProfit >= 0 ? colors.secondary : colors.error} onPress={() => navigation.navigate('Reports', { report: 'profit' })} />
+            <StatCard iconName="time" label={t('dashboard.pendingPayments')} value={`${formatCurrency(pendingPaymentAmount)}`} color={colors.warning} onPress={() => openFinance('customer')} />
           </StatRow>
         </View>
 
 {/* Alerts & Attention */}
         {(maintenanceVehicles > 0 || pendingTrips > 0 || expiringDocs > 0 || expiredDocs > 0 || pendingDocs > 0 || openComplaints > 0) && (
           <View style={[styles.alertsSection, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.sectionTitle, { color: colors.text, marginHorizontal: 0 }]}>Alerts & Attention</Text>
+            <Text style={[styles.sectionTitle, { color: colors.text, marginHorizontal: 0 }]}>{t('dashboard.alertsAttention')}</Text>
             {maintenanceVehicles > 0 && (
               <TouchableOpacity style={styles.alertItem} onPress={() => goFleet('Vehicles')}>
                 <Icon name="maintenance" size={20} color={colors.warning} style={styles.alertIcon} />
@@ -426,7 +428,7 @@ const AdminDashboard: React.FC = () => {
         )}
 {/* Quick Actions */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Quick Actions</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('dashboard.quickActions')}</Text>
           <View style={styles.quickActionsGrid}>
             <TouchableOpacity
               style={[styles.quickActionButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
@@ -435,19 +437,19 @@ const AdminDashboard: React.FC = () => {
               accessibilityLabel="Add customer"
             >
               <Icon name="user-plus" size={24} color={colors.primary} />
-              <Text style={[styles.quickActionText, { color: colors.text }]}>Add Customer</Text>
+              <Text style={[styles.quickActionText, { color: colors.text }]}>{t('dashboard.addCustomer')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.quickActionButton, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={handleAddDriver}>
               <Icon name="driver-plus" size={24} color={colors.primary} />
-              <Text style={[styles.quickActionText, { color: colors.text }]}>Add Driver</Text>
+              <Text style={[styles.quickActionText, { color: colors.text }]}>{t('dashboard.addDriver')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.quickActionButton, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={handleAddTransporter}>
               <Icon name="transporter-plus" size={24} color={colors.primary} />
-              <Text style={[styles.quickActionText, { color: colors.text }]}>Add Transporter</Text>
+              <Text style={[styles.quickActionText, { color: colors.text }]}>{t('dashboard.addTransporter')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.quickActionButton, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={handleAddVehicle}>
               <Icon name="vehicle-plus" size={24} color={colors.primary} />
-              <Text style={[styles.quickActionText, { color: colors.text }]}>Add Vehicle</Text>
+              <Text style={[styles.quickActionText, { color: colors.text }]}>{t('dashboard.addVehicle')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.quickActionButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
@@ -456,7 +458,7 @@ const AdminDashboard: React.FC = () => {
               accessibilityLabel="Create load"
             >
               <Icon name="load-plus" size={24} color={colors.primary} />
-              <Text style={[styles.quickActionText, { color: colors.text }]}>Create Load</Text>
+              <Text style={[styles.quickActionText, { color: colors.text }]}>{t('dashboard.createLoad')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.quickActionButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
@@ -465,7 +467,7 @@ const AdminDashboard: React.FC = () => {
               accessibilityLabel="Create order"
             >
               <Icon name="order-plus" size={24} color={colors.primary} />
-              <Text style={[styles.quickActionText, { color: colors.text }]}>Create Order</Text>
+              <Text style={[styles.quickActionText, { color: colors.text }]}>{t('dashboard.createOrder')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.quickActionButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
@@ -474,7 +476,7 @@ const AdminDashboard: React.FC = () => {
               accessibilityLabel="View loads"
             >
               <Icon name="map" size={24} color={colors.primary} />
-              <Text style={[styles.quickActionText, { color: colors.text }]}>View Loads</Text>
+              <Text style={[styles.quickActionText, { color: colors.text }]}>{t('dashboard.viewLoads')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -482,7 +484,7 @@ const AdminDashboard: React.FC = () => {
         {/* AI Suggestions */}
         {suggestions.length > 0 && (
           <View style={[styles.section, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 12, padding: 16, marginHorizontal: 16 }]}>
-            <Text style={[styles.sectionTitle, { color: colors.text, marginHorizontal: 0 }]}>AI Suggestions</Text>
+            <Text style={[styles.sectionTitle, { color: colors.text, marginHorizontal: 0 }]}>{t('dashboard.aiSuggestions')}</Text>
             {suggestions.map((suggestion, index) => (
               <TouchableOpacity
                 key={suggestion.id || index}
@@ -523,7 +525,7 @@ const AdminDashboard: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel="Log out"
           >
-            <Text style={styles.logoutButtonText}>Logout</Text>
+            <Text style={styles.logoutButtonText}>{t('dashboard.logout')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -541,7 +543,7 @@ const AdminDashboard: React.FC = () => {
 
       <ConfirmModal
         visible={logoutVisible}
-        title="Log out?"
+        title={t('dashboard.logoutQuestion')}
         message="You will need to sign in again to manage operations."
         confirmText="Logout"
         onConfirm={logout}
