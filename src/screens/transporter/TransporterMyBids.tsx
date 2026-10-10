@@ -12,7 +12,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { TransporterStackParamList } from '../../types/navigation';
 import { Bid, Load } from '../../types/data';
-import { dataRepository } from '../../services/dataRepository';
 import {
   deriveBidStatus,
   loadTransporterSnapshot,

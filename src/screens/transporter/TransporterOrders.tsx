@@ -29,7 +29,6 @@ import SearchBar from '../../components/ui/SearchBar';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import AlertBanner from '../../components/ui/AlertBanner';
-import ConfirmModal from '../../components/ui/ConfirmModal';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import FormInput from '../../components/forms/FormInput';
 import Icon from '../../components/Icon';
@@ -41,16 +40,6 @@ type OrdersProps = CompositeScreenProps<
   NativeStackScreenProps<TransporterStackParamList, 'TransporterTabs'>
 >;
 
-const TABS = [
-  { key: 'ongoing', label: 'Ongoing' },
-  { key: 'completed', label: 'Completed' },
-];
-
-const SORT_OPTIONS = [
-  { key: 'recent', label: 'Sort: Recent' },
-  { key: 'amount', label: 'Sort: Value' },
-];
-
 const TransporterOrders: React.FC<OrdersProps> = ({ navigation }) => {
   const { user } = useAuth();
   const { colors } = useTheme();
@@ -61,7 +50,7 @@ const TransporterOrders: React.FC<OrdersProps> = ({ navigation }) => {
   const [fromCity, setFromCity] = useState('');
   const [toCity, setToCity] = useState('');
   const [showFilters, setShowFilters] = useState(false);
-  const [sort, setSort] = useState<string>('recent');
+  const [sort] = useState<string>('recent');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [assignOrder, setAssignOrder] = useState<Order | null>(null);
   const [assignPlate, setAssignPlate] = useState('');

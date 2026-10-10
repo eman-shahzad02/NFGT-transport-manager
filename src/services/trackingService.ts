@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 export interface Location {
   lat: number;
@@ -182,7 +182,7 @@ class TrackingService {
 export const trackingService = new TrackingService();
 
 // React hook for using tracking service
-export const useTracking = (orderId?: string) => {
+export const useTracking = (_orderId?: string) => {
   const [trackingData, setTrackingData] = useState<TrackingData | null>(null);
   const [isTracking, setIsTracking] = useState(false);
 

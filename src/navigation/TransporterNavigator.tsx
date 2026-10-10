@@ -45,7 +45,7 @@ const Stack = createNativeStackNavigator<TransporterStackParamList>();
 
 const stackScreenOptions = (
   colors: { surface: string; text: string; border: string },
-  title: string
+  _title: string
 ) => ({
   headerShown: true,
   headerStyle: { backgroundColor: colors.surface },

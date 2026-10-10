@@ -11,7 +11,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CompositeScreenProps,
-  useNavigation,
 } from '@react-navigation/native';
 import {
   BottomTabScreenProps,
@@ -28,7 +27,6 @@ import {
   CustomerStackParamList,
   CustomerTabParamList,
 } from '../../types/navigation';
-import { Load, Order } from '../../types/data';
 import { dataRepository } from '../../services/dataRepository';
 import StatCard from '../../components/ui/StatCard';
 import Icon from '../../components/Icon';

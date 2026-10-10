@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, StyleSheet, TextProps, TextStyle } from 'react-native';
+import { Text, TextProps, TextStyle } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 
 interface MoneyTextProps extends TextProps {

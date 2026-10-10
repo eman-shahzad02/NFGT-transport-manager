@@ -12,7 +12,7 @@ import {
   Vehicle,
 } from '../types/data';
 import { User } from '../types/user';
-import { TRIP_BY_WORKFLOW, legacyToWorkflow, workflowProgressPct } from '../constants/orderStatus';
+import { TRIP_BY_WORKFLOW, workflowProgressPct } from '../constants/orderStatus';
 import { effectiveWorkflowStatus, transition } from './orderTransition';
 import { normalizeDocType } from './documentService';
 

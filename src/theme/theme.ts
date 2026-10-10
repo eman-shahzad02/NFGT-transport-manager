@@ -1,4 +1,4 @@
-import { StyleSheet, Dimensions as RNDimensions, Platform, useWindowDimensions } from 'react-native';
+import { Dimensions as RNDimensions, Platform, useWindowDimensions } from 'react-native';
 
 const rawWindow = RNDimensions.get('window');
 
@@ -123,7 +123,6 @@ export const getStatusColors = (
 ): { backgroundColor: string; color: string } => {
   const danger = { backgroundColor: isDark ? 'rgba(197,48,48,0.18)' : 'rgba(178,58,46,0.10)', color: isDark ? '#FC8181' : '#B23A2E' };
   const success = { backgroundColor: isDark ? 'rgba(47,133,90,0.18)' : 'rgba(74,124,89,0.12)', color: isDark ? '#68D391' : '#4A7C59' };
-  const infoBlue = { backgroundColor: isDark ? 'rgba(49,130,206,0.18)' : 'rgba(74,110,138,0.10)', color: isDark ? '#63B3ED' : '#4A6E8A' };
   const neutral = { backgroundColor: isDark ? 'rgba(122,112,102,0.22)' : 'rgba(113,101,90,0.10)', color: isDark ? '#B5ADA3' : '#71655A' };
   const amber = { backgroundColor: isDark ? 'rgba(214,158,46,0.18)' : 'rgba(150,102,26,0.12)', color: isDark ? '#F6E05E' : '#96661A' };
   const brandHighlight = { backgroundColor: isDark ? 'rgba(212,140,54,0.18)' : 'rgba(139,90,43,0.10)', color: isDark ? '#F6AD55' : '#8B5A2B' };

@@ -21,7 +21,7 @@ interface StarRowProps {
 }
 
 /** Read-only row of stars. Filled up to `stars`, outlined for the rest. */
-export const StarRow: React.FC<StarRowProps> = ({ stars, size = 16, gap = 3 }) => {
+export const StarRow: React.FC<StarRowProps> = ({ stars, size = 16 }) => {
   const { colors } = useTheme();
   const filled = Math.min(5, Math.max(0, Math.round(stars)));
 

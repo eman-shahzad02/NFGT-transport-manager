@@ -15,7 +15,6 @@ import ScreenContainer from '../../components/ui/ScreenContainer';
 import StatusBadge from '../../components/ui/StatusBadge';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import EmptyState from '../../components/ui/EmptyState';
-import LoadingState from '../../components/ui/LoadingState';
 import Icon from '../../components/Icon';
 import { DriverScreenHeader, InfoRow } from './driverWidgets';
 import { useBackNavigation } from '../../hooks/useBackNavigation';
@@ -33,7 +32,7 @@ const DriverRecoveryJobs: React.FC<Props> = ({ navigation }) => {
   const { colors } = useTheme();
   const [requests, setRequests] = useState<RecoveryRequest[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const goBack = useBackNavigation(() =>
     navigation.navigate('DriverTabs', { screen: 'DriverHome' })

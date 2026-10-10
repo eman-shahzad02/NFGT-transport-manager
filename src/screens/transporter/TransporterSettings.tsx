@@ -7,7 +7,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { TransporterStackParamList } from '../../types/navigation';
 import { User } from '../../types/user';
-import { setTransporterType } from '../../services/transporterTypeService';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import Icon from '../../components/Icon';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
@@ -18,17 +17,8 @@ const TransporterSettings: React.FC<Props> = ({ navigation }) => {
   const { user, logout } = useAuth();
   const { colors, toggleTheme, isDark, darkModeEnabled } = useTheme();
   const nav = useNavigation<NativeStackNavigationProp<TransporterStackParamList>>();
-  const [ownerType, setOwnerType] = useState<User['transporterType']>(user?.transporterType);
+  const [ownerType] = useState<User['transporterType']>(user?.transporterType);
   const [logoutVisible, setLogoutVisible] = useState(false);
-
-  const handleSwitchType = async (type: 'fleet' | 'individual') => {
-    if (!user) return;
-    try {
-      await setTransporterType(user, type);
-      setOwnerType(type);
-      nav.navigate('TransporterOnboarding', { change: true });
-    } catch (error) { console.error('Failed to switch owner type:', error); }
-  };
 
   return (
     <View style={[s.flex, { backgroundColor: colors.background }]}>

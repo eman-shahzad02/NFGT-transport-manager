@@ -94,7 +94,7 @@ const TransporterLoadDetails: React.FC<LoadDetailsProps> = ({ route, navigation 
   const [message, setMessage] = useState('');
   const [bidError, setBidError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [submittedBid, setSubmittedBid] = useState<Bid | null>(null);
+  const [, setSubmittedBid] = useState<Bid | null>(null);
 
   const load = useCallback(async () => {
     if (!user) return;

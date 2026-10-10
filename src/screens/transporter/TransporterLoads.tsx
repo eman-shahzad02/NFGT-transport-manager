@@ -44,7 +44,6 @@ import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import FormInput from '../../components/forms/FormInput';
 import PrimaryButton from '../../components/ui/PrimaryButton';
-import ConfirmModal from '../../components/ui/ConfirmModal';
 import Icon from '../../components/Icon';
 import { ChipGroup, formatMoney } from '../driver/driverWidgets';
 import { RouteLoadCard, SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';

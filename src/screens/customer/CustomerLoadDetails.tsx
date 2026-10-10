@@ -81,10 +81,6 @@ const CustomerLoadDetails: React.FC<DetailsProps> = ({ route, navigation }) => {
     () => bids.find(b => b.status === 'accepted') ?? null,
     [bids]
   );
-  const pendingBids = useMemo(
-    () => bids.filter(b => b.status === 'pending'),
-    [bids]
-  );
   const canAward = !!load && load.status !== 'Cancelled' && !assignedBid;
 
   const handleAccept = async () => {

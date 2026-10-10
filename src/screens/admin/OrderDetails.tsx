@@ -9,11 +9,10 @@ import {
   ScrollView,
   Image,
   Alert,
-  Platform,
   DimensionValue,
 } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
+import { useRoute, RouteProp } from '@react-navigation/native';
 import { dataRepository } from '../../services/dataRepository';
 import { LOCALE } from '../../constants/locale';
 import {
@@ -177,7 +176,6 @@ const EntityPickerModal: React.FC<EntityPickerModalProps> = ({
 const OrderDetails: React.FC = () => {
   const { colors } = useTheme();
   const route = useRoute<OrderDetailsRouteProp>();
-  const navigation = useNavigation();
   const { id } = route.params;
 
   const [order, setOrder] = useState<Order | null>(null);

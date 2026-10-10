@@ -6,7 +6,6 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminMoreParamList } from '../../types/navigation';
 import {
   getLanguageDefinition,
-  type Language,
 } from '../../i18n';
 import { dataRepository } from '../../services/dataRepository';
 import {

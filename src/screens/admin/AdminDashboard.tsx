@@ -7,7 +7,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { Layout, TypeScale } from '../../theme/theme';
+import { Layout } from '../../theme/theme';
 import { dataRepository } from '../../services/dataRepository';
 import { aiSuggestionService } from '../../services/aiSuggestions';
 import StatCard from '../../components/ui/StatCard';

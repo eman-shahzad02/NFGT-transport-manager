@@ -28,7 +28,6 @@ class AISuggestionService {
       const vehicles = await dataRepository.getVehicles();
       const drivers = await dataRepository.getDrivers();
       const invoices = await dataRepository.getInvoices();
-      const transporters = await dataRepository.getTransporters();
       
       // Role-specific suggestions
       if (userRole === 'admin') {

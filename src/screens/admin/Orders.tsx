@@ -13,7 +13,6 @@ import StatusChip from '../../components/ui/StatusChip';
 import { formatCurrency } from '../../utils/currency';
 import DataCard from '../../components/ui/DataCard';
 import Icon from '../../components/Icon';
-import Fab from '../../components/ui/Fab';
 import BottomSheet from '../../components/ui/BottomSheet';
 import ChipGroup from '../../components/ui/ChipGroup';
 import SecondaryButton from '../../components/ui/SecondaryButton';

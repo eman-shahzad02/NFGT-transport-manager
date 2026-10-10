@@ -10,7 +10,6 @@ import { loadTransporterSnapshot, TransporterSnapshot } from '../../services/tra
 import { effectiveWorkflowStatus } from '../../services/driverService';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
-import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';
 

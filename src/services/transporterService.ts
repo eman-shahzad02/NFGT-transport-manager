@@ -22,8 +22,7 @@ import {
   currentStepIndex,
 } from './driverService';
 import { TRIP_BY_WORKFLOW } from '../constants/orderStatus';
-import { effectiveWorkflowStatus, transition } from './orderTransition';
-import type { IconName } from '../components/Icon';
+import { effectiveWorkflowStatus } from './orderTransition';
 import type { ActivityItem } from '../components/ui/ActivityFeed';
 
 /**

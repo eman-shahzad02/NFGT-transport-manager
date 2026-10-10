@@ -9,7 +9,6 @@ import ScreenContainer from '../../components/ui/ScreenContainer';
 import LoadingState from '../../components/ui/LoadingState';
 import StatCard from '../../components/ui/StatCard';
 import Icon, { IconName } from '../../components/Icon';
-import StatusBadge from '../../components/ui/StatusBadge';
 
 /** Every route inside the admin Fleet stack except the "Fleet" hub itself. */
 type AdminFleetChildRoute = Exclude<keyof AdminFleetParamList, 'Fleet'>;

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
   SafeAreaView,
 } from 'react-native';
@@ -13,7 +12,6 @@ import { letterSpacingFor } from '../../i18n';
 import { ROLE_META, ROLES } from '../../constants/roles';
 import { UserRole } from '../../types/user';
 import { BrandLogo } from '../../components/brand/Logo';
-import Icon from '../../components/Icon';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import RoleCard from '../../components/ui/RoleCard';
 

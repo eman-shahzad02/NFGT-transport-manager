@@ -8,7 +8,6 @@ import { TransporterStackParamList } from '../../types/navigation';
 import { loadTransporterSnapshot, summarizePayments, TransporterPaymentRow } from '../../services/transporterService';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
-import Icon from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { ChipGroup, formatMoney } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader } from './transporterWidgets';

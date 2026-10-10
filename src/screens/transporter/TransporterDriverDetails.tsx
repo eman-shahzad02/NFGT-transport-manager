@@ -6,7 +6,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { TransporterStackParamList } from '../../types/navigation';
 import { Driver, DriverDocument } from '../../types/data';
-import { dataRepository } from '../../services/dataRepository';
 import { driverOperationalStatus, loadTransporterSnapshot, onTripDriverNames, TransporterSnapshot } from '../../services/transporterService';
 import { getEntityRatingSummary } from '../../services/ratingService';
 import { StarRating } from '../../components/ui/StarRating';

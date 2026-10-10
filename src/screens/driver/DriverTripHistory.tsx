@@ -21,7 +21,6 @@ import StatusBadge from '../../components/ui/StatusBadge';
 import LoadingState from '../../components/ui/LoadingState';
 import EmptyState from '../../components/ui/EmptyState';
 import SearchBar from '../../components/ui/SearchBar';
-import ConfirmModal from '../../components/ui/ConfirmModal';
 import { DriverScreenHeader } from './driverWidgets';
 import { useBackNavigation } from '../../hooks/useBackNavigation';
 

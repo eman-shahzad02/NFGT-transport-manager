@@ -17,7 +17,6 @@ import {
 import { Vehicle } from '../../types/data';
 import {
   addFleetVehicle,
-  assignDriverToVehicle,
   computeStats,
   deleteFleetVehicle,
   loadTransporterSnapshot,
@@ -34,13 +33,6 @@ import { ChipGroup } from '../driver/driverWidgets';
 import { SCREEN_WIDTH, TransporterScreenHeader, TruckCard } from './transporterWidgets';
 
 type FleetProps = BottomTabScreenProps<TransporterTabParamList, 'TFleet'>;
-
-const TAB_FILTERS = [
-  { key: 'all', label: 'All' },
-  { key: 'available', label: 'Available' },
-  { key: 'ontrip', label: 'On Trip' },
-  { key: 'maintenance', label: 'Maintenance' },
-];
 
 const VEHICLE_TYPES = [
   'Truck',

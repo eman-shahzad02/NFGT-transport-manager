@@ -19,7 +19,6 @@ import Icon from '../../components/Icon';
 import FormInput from '../../components/forms/FormInput';
 import PrimaryButton from '../../components/ui/PrimaryButton';
 import SecondaryButton from '../../components/ui/SecondaryButton';
-import ConfirmModal from '../../components/ui/ConfirmModal';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingState from '../../components/ui/LoadingState';
 import Fab from '../../components/ui/Fab';
@@ -59,8 +58,8 @@ const Customers: React.FC = () => {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [customerToDelete, setCustomerToDelete] = useState<Customer | null>(null);
+  const [, setShowDeleteModal] = useState(false);
+  const [, setCustomerToDelete] = useState<Customer | null>(null);
 
   // Reload every time the screen regains focus so customers added from the
   // dashboard quick actions (or any other flow) always show up here.
@@ -156,21 +155,6 @@ const Customers: React.FC = () => {
       Alert.alert('Error', 'Failed to save customer');
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!customerToDelete) return;
-    try {
-      await dataRepository.deleteCustomer(customerToDelete.id);
-      setShowDeleteModal(false);
-      setCustomerToDelete(null);
-      setSelectedCustomer(null);
-      setShowDetailsModal(false);
-      await refresh();
-    } catch (error) {
-      console.error('Error deleting customer:', error);
-      Alert.alert('Error', 'Failed to delete customer');
     }
   };
 

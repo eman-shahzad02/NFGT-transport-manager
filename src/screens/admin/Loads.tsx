@@ -52,8 +52,8 @@ const Loads: React.FC = () => {
   const [filteredLoads, setFilteredLoads] = useState<Load[]>([]);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState(route.params?.status ?? 'All');
-  const [dateFilter, setDateFilter] = useState(route.params?.date ?? 'All');
+  const [statusFilter] = useState(route.params?.status ?? 'All');
+  const [dateFilter] = useState(route.params?.date ?? 'All');
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedLoad, setSelectedLoad] = useState<Load | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);

@@ -7,7 +7,6 @@ import ScreenContainer from '../../components/ui/ScreenContainer';
 import Icon, { IconName } from '../../components/Icon';
 import StatusBadge from '../../components/ui/StatusBadge';
 import FormInput from '../../components/forms/FormInput';
-import PrimaryButton from '../../components/ui/PrimaryButton';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingState from '../../components/ui/LoadingState';
 

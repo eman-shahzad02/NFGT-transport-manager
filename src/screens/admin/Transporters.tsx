@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { formatCurrency } from '../../utils/currency';
 import { useFocusEffect } from '@react-navigation/native';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useNavigation } from '@react-navigation/native';
 import { dataRepository } from '../../services/dataRepository';
 import { Transporter } from '../../types/data';
 import ScreenContainer from '../../components/ui/ScreenContainer';
@@ -28,7 +27,6 @@ const TRANSPORTERS_STATUS_FILTERS = [
 
 const Transporters: React.FC = () => {
   const { colors } = useTheme();
-  const navigation = useNavigation();
   const [transporters, setTransporters] = useState<Transporter[]>([]);
   const [filteredTransporters, setFilteredTransporters] = useState<Transporter[]>([]);
   const [search, setSearch] = useState('');

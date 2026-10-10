@@ -216,11 +216,6 @@ const TransporterHome: React.FC<HomeProps> = ({ navigation }) => {
     return findReverseLoads(snapshot.loads, snapshot.orders);
   }, [snapshot]);
 
-  const tripFor = useCallback(
-    (o: Order) => snapshot?.trips.find(t => t.orderId === o.id) ?? null,
-    [snapshot]
-  );
-
   /** Pending work items: bids awaiting response + orders needing assignment/step. */
   const pendingActions = useMemo(() => {
     if (!snapshot) return { bids: [], assign: [], steps: [] as Order[] };
