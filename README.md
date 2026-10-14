@@ -115,7 +115,7 @@ src/
 
 ## Author
 
-**Eman Shahzad** — Computer Science background; developing this project as an academic and portfolio project.
+**Eman Shahzad** —Contributing to the development of the company's logistics and fleet management application.
 
 ## License
 
